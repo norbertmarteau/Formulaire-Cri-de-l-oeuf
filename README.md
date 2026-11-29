@@ -14,5 +14,7 @@ fourchettes de prix, créneaux de livraison), tableaux de bord, suivi des paieme
 - `HISTORIQUE.md` : demandes et décisions.
 - `JOURNAL.md` : versions et séances.
 - `A_FAIRE.md` : tâches en attente.
+- `INSTALLATION.md` : installer le module sur un autre Paheko.
+- `docs/` : planche des icônes (PDF) ; `outils/icones.py` : source des icônes.
 
 **Aucune donnée personnelle de client dans ce dépôt.**

@@ -7,6 +7,9 @@ Le dépôt contient :
 - `modules/roue_solidaire/` — le module, **version 0.15 validée par Norbert le 29/11/2026** (39 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (3 lots de fichiers)
+- `docs/icones_roue_solidaire_v0.15.pdf` — planche des 42 icônes avec leur nom dans le menu déroulant (et leur code)
+- `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) : y ajouter une icône puis régénérer
+  `_icone.html`, `_icones_options.html` et `_icones_palette.html` (et la planche PDF)
 - `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association)
 - `DROITS.md` — matrice des droits (qui voit / fait quoi), à tenir à jour
 - `HISTORIQUE.md` — demandes de Norbert, décisions, démarche (le « pourquoi »)

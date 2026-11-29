@@ -14,3 +14,7 @@
 | 29/11/2026 | 0.13 | testée | « sacs » → « préparation des commandes » (`preparation.html`) |
 | 29/11/2026 | 0.14 | testée | Bon de commande papier (PDF) + saisie des commandes papier dans la console |
 | 29/11/2026 | 0.15 | **validée** par Norbert — code dans `modules/` | Bouton PDF hors du soulignement des titres ; prix producteur sur le bon papier ; zip d'installation complète + `INSTALLATION.md` |
+
+## Séance du 29/11/2026 (soir)
+- v0.15 validée par Norbert et envoyée sur `main`.
+- Planche PDF des icônes (`docs/icones_roue_solidaire_v0.15.pdf`) et source des icônes (`outils/icones.py`) ajoutées.

@@ -44,3 +44,7 @@
 - **Développement important** : bon de commande **papier** à imprimer + **saisie des commandes papier** par les gestionnaires.
 - Prix producteur ajouté sur le bon papier. Demande d'installation sur un autre Paheko (zip complet + instructions).
 - La v0.10 du catalogue a été « mise de côté » à la demande de Norbert puis intégrée dans la v0.11.
+
+## 29/11/2026 — soir
+- Norbert valide la v0.15 (« je valide la 0.15 ») → code sur `main`.
+- Demande d'un PDF listant toutes les icônes avec le nom associé dans le menu déroulant → `docs/icones_roue_solidaire_v0.15.pdf`.

@@ -12,6 +12,6 @@
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
 - [ ] Effacement RGPD des coordonnées des clients après une période (bouton dans la console)
 - [ ] Page « Icônes » pour les administrateurs : ajouter une icône en collant un tracé SVG (bibliothèque libre type Tabler, MIT) — proposée, non demandée
-- [ ] Nouvelles icônes à dessiner à la demande (ajouter dans `_icone.html`, `_icones_options.html`, `_icones_palette.html`)
+- [ ] Nouvelles icônes à dessiner à la demande (ajouter dans `outils/icones.py`, puis régénérer `_icone.html`, `_icones_options.html`, `_icones_palette.html` et la planche `docs/`)
 - [ ] Photos des produits (vérifier ce que permet un module Paheko)
 - [ ] Lien éventuel avec la compta Paheko (recettes de la période)
