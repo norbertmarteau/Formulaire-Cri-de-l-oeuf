@@ -5,7 +5,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 
 Le dépôt contient :
 - `modules/roue_solidaire/` — le module (code livré en .zip à Norbert, **sur `main` seulement quand une version est validée**)
-- **branche `en-test`** : dernière version livrée mais pas encore validée (v0.15 au 29/11/2026) — c'est le code à reprendre
+- ⚠ Au 29/11/2026, le code de la v0.15 (en test, non validée) **n'est pas dans ce dépôt** : il est dans les zips livrés à Norbert
+  (`roue_solidaire_v0.15_installation_complete.zip`) et sur Andernach. À la reprise, partir de ce zip (le demander à Norbert)
+  ou du code installé ; le pousser sur `main` dès validation.
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (3 lots de fichiers)
 - `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association)
 - `DROITS.md` — matrice des droits (qui voit / fait quoi), à tenir à jour

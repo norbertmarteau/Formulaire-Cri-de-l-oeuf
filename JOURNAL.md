@@ -13,4 +13,4 @@
 | 29/11/2026 | 0.12 | testée | Menu déroulant d'icônes, « Compléter les icônes manquantes », PDF bons de commande (1 page / producteur), PDF préparation par lieu |
 | 29/11/2026 | 0.13 | testée | « sacs » → « préparation des commandes » (`preparation.html`) |
 | 29/11/2026 | 0.14 | testée | Bon de commande papier (PDF) + saisie des commandes papier dans la console |
-| 29/11/2026 | 0.15 | livrée, **en test** (branche `en-test`, pas encore validée) | Bouton PDF hors du soulignement des titres ; prix producteur sur le bon papier ; zip d'installation complète + `INSTALLATION.md` |
+| 29/11/2026 | 0.15 | livrée, **en test** (pas encore validée, code hors dépôt) | Bouton PDF hors du soulignement des titres ; prix producteur sur le bon papier ; zip d'installation complète + `INSTALLATION.md` |
