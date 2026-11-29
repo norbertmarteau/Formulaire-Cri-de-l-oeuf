@@ -1,0 +1,31 @@
+{{:http type="text/csv; charset=utf-8" download="roue_solidaire_commandes.csv"}}{{*
+	Export CSV des commandes d'une période : une ligne par produit commandé (séparateur « ; », UTF-8 avec BOM,
+	s'ouvre directement dans LibreOffice / Excel). Réservé aux gestionnaires. :http doit rester tout en haut.
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}﻿"N°";"Date";"Nom";"Prénom";"E-mail";"Téléphone";"Adhésion";"Retrait";"Règlement";"Payé";"Producteur";"Produit";"Conditionnement";"Précision";"Quantité";"Prix unitaire";"Montant";"Prix producteur";"Total commande";"Remarques";"Origine"
+{{#select
+	json_extract(d.document, '$.numero') AS numero,
+	json_extract(d.document, '$.date') AS date,
+	CASE WHEN substr(json_extract(d.document, '$.nom'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.nom') ELSE json_extract(d.document, '$.nom') END AS nom,
+	CASE WHEN substr(json_extract(d.document, '$.prenom'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.prenom') ELSE json_extract(d.document, '$.prenom') END AS prenom,
+	CASE WHEN substr(json_extract(d.document, '$.email'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.email') ELSE json_extract(d.document, '$.email') END AS email,
+	CASE WHEN substr(json_extract(d.document, '$.tel'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.tel') ELSE json_extract(d.document, '$.tel') END AS tel,
+	CASE json_extract(d.document, '$.adhesion') WHEN 'a_jour' THEN 'à jour' WHEN 'incertain' THEN 'pas sûr·e' ELSE 'souhaite adhérer' END AS adhesion,
+	json_extract(d.document, '$.creneau_txt') AS creneau,
+	CASE json_extract(d.document, '$.paiement') WHEN 'especes' THEN 'espèces' WHEN 'cheque' THEN 'chèque' WHEN 'gentiane_papier' THEN 'Gentiane papier' WHEN 'gentiane_numerique' THEN 'Gentiane numérique' ELSE 'Gentiane' END AS paiement,
+	CASE WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN 'oui' ELSE 'non' END AS paye,
+	(SELECT json_extract(g.value, '$.nom') FROM json_each(:gr) AS g WHERE json_extract(g.value, '$.id') = json_extract(l.value, '$.groupe')) AS producteur,
+	json_extract(l.value, '$.nom') AS produit,
+	json_extract(l.value, '$.conditionnement') AS cond,
+	CASE WHEN substr(json_extract(l.value, '$.precision'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(l.value, '$.precision') ELSE json_extract(l.value, '$.precision') END AS precision,
+	json_extract(l.value, '$.qte_txt') AS qte,
+	json_extract(l.value, '$.prix_txt') AS prix,
+	json_extract(l.value, '$.montant_txt') AS montant,
+	replace(printf('%.2f', json_extract(l.value, '$.prix_prod')), '.', ',') AS prix_prod,
+	json_extract(d.document, '$.total_txt') AS total,
+	CASE WHEN json_extract(d.document, '$.source') = 'papier' THEN 'papier' ELSE 'en ligne' END AS origine,
+	CASE WHEN l.key != 0 THEN '' WHEN substr(json_extract(d.document, '$.commentaire'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.commentaire') ELSE json_extract(d.document, '$.commentaire') END AS commentaire
+	FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+	WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+	ORDER BY CAST(json_extract(d.document, '$.numero') AS INTEGER), l.key;
+	:pid=$per.id :gr=$per.groupes|json_encode}}"{{$numero}}";"{{$date}}";"{{$nom|replace:'"':'""'|raw}}";"{{$prenom|replace:'"':'""'|raw}}";"{{$email|replace:'"':'""'|raw}}";"{{$tel|replace:'"':'""'|raw}}";"{{$adhesion}}";"{{$creneau|replace:'"':'""'|raw}}";"{{$paiement}}";"{{$paye}}";"{{$producteur|replace:'"':'""'|raw}}";"{{$produit|replace:'"':'""'|raw}}";"{{$cond|replace:'"':'""'|raw}}";"{{$precision|replace:'"':'""'|raw}}";"{{$qte}}";"{{$prix}}";"{{$montant}}";"{{$prix_prod}}";"{{$total}}";"{{$commentaire|replace:'"':'""'|raw}}";"{{$origine}}"
+{{/select}}

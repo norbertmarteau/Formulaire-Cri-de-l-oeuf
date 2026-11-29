@@ -1,0 +1,290 @@
+{{:include file="_gestion.html"}}
+{{*
+	Période de vente : création (periode.html), modification (?id=), duplication de la précédente (?copie=).
+	Contient : titre, date limite, ouverture, texte d'accueil, lieux / créneaux de livraison, producteurs / catégories.
+*}}
+{{:assign per=null}}
+{{:assign src=null}}
+{{if $_GET.id}}
+	{{#load type="periode" id=$_GET.id|intval}}{{:assign .="per"}}{{/load}}
+	{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+{{elseif $_GET.copie}}
+	{{#load type="periode" id=$_GET.copie|intval}}{{:assign .="src"}}{{/load}}
+	{{if !$src}}{{:redirect url="./index.html"}}{{/if}}
+{{/if}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+{{:assign t=$now|date:"U"}}
+
+{{* ======================= SUPPRESSION ======================= *}}
+{{#form on="delete"}}
+	{{if !$per}}{{:error message="Période introuvable."}}{{/if}}
+	{{if !$_POST.confirme}}{{:error message="Cochez la case de confirmation pour supprimer la période."}}{{/if}}
+	{{:delete type="commande" periode_id=$per.id}}
+	{{:delete type="produit" periode_id=$per.id}}
+	{{:delete id=$per.id}}
+	{{:redirect url="./index.html?ok=supprime"}}
+{{/form}}
+
+{{* ======================= ENREGISTREMENT ======================= *}}
+{{#form on="save"}}
+	{{:assign titre=$_POST.titre|trim}}
+	{{if !$titre}}{{:error message="Indiquez un titre (ex. : Décembre 2026)."}}{{/if}}
+
+	{{#select datetime(replace(:d, 'T', ' ')) IS NOT NULL AS ok; :d=$_POST.date_limite|trim}}
+		{{:assign .="dl"}}
+	{{/select}}
+	{{if !$dl.ok}}{{:error message="Indiquez une date limite de commande valide."}}{{/if}}
+
+	{{* Créneaux : on garde les lignes avec un lieu ; les nouvelles lignes reçoivent un identifiant *}}
+	{{#select json_group_array(json(x.o)) AS liste FROM (
+		SELECT json_object(
+			'id', CASE WHEN trim(COALESCE(json_extract(value, '$.id'), '')) = '' THEN 'c' || :t || '_' || key ELSE json_extract(value, '$.id') END,
+			'lieu', trim(json_extract(value, '$.lieu')),
+			'adresse', trim(COALESCE(json_extract(value, '$.adresse'), '')),
+			'quand', trim(COALESCE(json_extract(value, '$.quand'), ''))) AS o
+		FROM json_each(:c)
+		WHERE trim(COALESCE(json_extract(value, '$.lieu'), '')) != ''
+		ORDER BY CAST(COALESCE(NULLIF(json_extract(value, '$.ordre'), ''), 999) AS REAL), key) AS x;
+		:c=$_POST.cr|json_encode :t=$t}}
+		{{:assign .="creneaux"}}
+	{{/select}}
+
+	{{* Producteurs / catégories, dans l'ordre choisi *}}
+	{{#select json_group_array(json(x.o)) AS liste FROM (
+		SELECT json_object(
+			'id', CASE WHEN trim(COALESCE(json_extract(value, '$.id'), '')) = '' THEN 'g' || :t || '_' || key ELSE json_extract(value, '$.id') END,
+			'nom', trim(json_extract(value, '$.nom')),
+			'lieu', trim(COALESCE(json_extract(value, '$.lieu'), '')),
+			'icone', CASE WHEN trim(COALESCE(json_extract(value, '$.icone'), '')) GLOB '[a-z]*' AND NOT trim(json_extract(value, '$.icone')) GLOB '*[^a-z_]*' THEN trim(json_extract(value, '$.icone')) ELSE '' END) AS o
+		FROM json_each(:g)
+		WHERE trim(COALESCE(json_extract(value, '$.nom'), '')) != ''
+		ORDER BY CAST(COALESCE(NULLIF(json_extract(value, '$.ordre'), ''), 999) AS REAL), key) AS x;
+		:g=$_POST.gr|json_encode :t=$t}}
+		{{:assign .="groupes"}}
+	{{/select}}
+
+	{{if $per}}
+		{{* Un producteur qui a encore des produits ne peut pas être retiré *}}
+		{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS p
+			WHERE json_extract(p.document, '$.type') = 'produit'
+			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND COALESCE(json_extract(p.document, '$.groupe'), '') NOT IN (SELECT json_extract(value, '$.id') FROM json_each(:l));
+			:pid=$per.id :l=$groupes.liste}}
+			{{:assign .="orph"}}
+		{{/select}}
+		{{if $orph.n}}{{:error message="Un producteur que vous avez vidé a encore des produits : supprimez ou déplacez d'abord ses produits."}}{{/if}}
+
+		{{:save id=$per.id
+			titre=$titre
+			livraison=$_POST.livraison|trim
+			date_limite=$_POST.date_limite|trim
+			ouverte=$_POST.ouverte|boolval
+			intro=$_POST.intro
+			creneaux=$creneaux.liste|json_decode
+			groupes=$groupes.liste|json_decode
+			modifie_le=$now|date:"Y-m-d H:i"
+			modifie_par=$moi._name
+		}}
+		{{:redirect url="./periode.html?id=%d&ok=1"|args:$per.id}}
+	{{else}}
+		{{:assign jeton=""|uuid}}
+		{{:save type="periode"
+			titre=$titre
+			livraison=$_POST.livraison|trim
+			date_limite=$_POST.date_limite|trim
+			ouverte=$_POST.ouverte|boolval
+			intro=$_POST.intro
+			jeton=$jeton
+			creneaux=$creneaux.liste|json_decode
+			groupes=$groupes.liste|json_decode
+			cree_le=$now|date:"Y-m-d H:i"
+			cree_par=$moi._name
+			assign_new_id="nouvel_id"
+		}}
+		{{if !$nouvel_id}}{{:error message="La période n'a pas pu être enregistrée (numéro introuvable)."}}{{/if}}
+
+		{{* Duplication : on recopie aussi les produits de la période d'origine *}}
+		{{if $_POST.copie_de && $_POST.copier_produits}}
+			{{#select json_group_array(json(x.document)) AS docs FROM (
+				SELECT document FROM module_data_roue_solidaire
+				WHERE json_extract(document, '$.type') = 'produit' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:src AS INTEGER)
+				ORDER BY id) AS x;
+				:src=$_POST.copie_de|intval}}
+				{{:assign .="a_copier"}}
+			{{/select}}
+			{{:assign docs=$a_copier.docs|json_decode}}
+			{{#foreach from=$docs item="d"}}
+				{{:assign up=""|uuid}}
+				{{:assign cle_p="prod_%s"|args:$up}}
+				{{:save key=$cle_p
+					type="produit"
+					periode_id=$nouvel_id|intval
+					groupe=$d.groupe
+					ordre=$d.ordre
+					nom=$d.nom
+					icone=$d.icone
+					conditionnement=$d.conditionnement
+					prix_cdp=$d.prix_cdp
+					prix_prod=$d.prix_prod
+					prix_sol=$d.prix_sol
+					libelle_prix=$d.libelle_prix
+					local=$d.local
+					bio=$d.bio
+					precision=$d.precision
+					description=$d.description
+					stock=$d.stock
+					actif=$d.actif
+				}}
+			{{/foreach}}
+		{{/if}}
+		{{:redirect url="./periode.html?id=%d&ok=1"|args:$nouvel_id}}
+	{{/if}}
+{{/form}}
+
+{{* ======================= AFFICHAGE ======================= *}}
+{{:assign f=$per}}
+{{if $src}}
+	{{:assign f=$src}}
+	{{:assign var="f.titre" value="%s (copie)"|args:$src.titre}}
+	{{:assign var="f.ouverte" value=false}}
+	{{:assign var="f.date_limite" value=""}}
+{{/if}}
+
+{{if $per}}
+	{{:admin_header title="Période : %s"|args:$per.titre}}
+{{elseif $src}}
+	{{:admin_header title="Nouvelle période (copie de « %s »)"|args:$src.titre}}
+{{else}}
+	{{:admin_header title="Nouvelle période"}}
+{{/if}}
+{{:include file="_style.html"}}
+{{:include file="_icones.html"}}
+
+<div class="rs">
+<p class="actions">
+	{{:linkbutton shape="left" label="Retour" href="index.html"}}
+	{{if $per}}
+		{{:linkbutton shape="edit" label="Produits" href="produits.html?periode=%d"|args:$per.id}}
+		{{:linkbutton shape="eye" label="Commandes" href="commandes.html?periode=%d"|args:$per.id}}
+	{{/if}}
+</p>
+
+{{if $_GET.ok}}<p class="block confirm" style="clear: both;">Période enregistrée.</p>{{/if}}
+{{:form_errors}}
+
+{{if $per}}
+	{{:assign lien_public="%sm/roue_solidaire/public.html?p=%s"|args:$root_url:$per.jeton}}
+	{{:assign lien_pdf="%sm/roue_solidaire/catalogue.html?p=%s"|args:$root_url:$per.jeton}}
+	{{:include file="_lien.html" per=$per}}
+	<p class="help">Catalogue PDF : <a href="{{$lien_pdf}}" target="_blank">télécharger</a> — version web : <a href="catalogue_web.html?p={{$per.jeton}}" target="_blank">aperçu</a></p>
+{{/if}}
+
+<form method="post" action="">
+	{{if $src}}<input type="hidden" name="copie_de" value="{{$src.id}}" />{{/if}}
+
+	<fieldset style="clear: both;">
+		<legend>La période</legend>
+		<dl>
+			<dt><label for="f_titre">Titre</label> <b>(obligatoire)</b></dt>
+			<dd><input type="text" name="titre" id="f_titre" size="40" value="{{$_POST.titre|or:$f.titre}}" required="required" placeholder="Décembre 2026" /></dd>
+			<dt><label for="f_livraison">Sous-titre / livraison</label></dt>
+			<dd><input type="text" name="livraison" id="f_livraison" size="50" value="{{$_POST.livraison|or:$f.livraison}}" placeholder="Livraison à partir du 8 décembre 2026" /></dd>
+			<dt><label for="f_dl">Date limite de commande</label> <b>(obligatoire)</b></dt>
+			<dd><input type="datetime-local" name="date_limite" id="f_dl" value="{{$_POST.date_limite|or:$f.date_limite}}" required="required" /></dd>
+			{{:assign coche=$f.ouverte}}
+			{{if $_POST.titre}}{{:assign coche=$_POST.ouverte}}{{/if}}
+			<dt>
+				<input type="checkbox" name="ouverte" id="f_ouverte" value="1" {{if $coche}}checked="checked"{{/if}} />
+				<label for="f_ouverte">Commandes ouvertes (le lien public fonctionne jusqu'à la date limite)</label>
+			</dt>
+			<dt><label for="f_intro">Texte d'accueil de la page de commande</label></dt>
+			<dd class="help">Mise en forme simple possible : **gras**, listes avec « - ».</dd>
+			<dd><textarea name="intro" id="f_intro" cols="70" rows="6">{{$_POST.intro|or:$f.intro}}</textarea></dd>
+		</dl>
+		{{if $src}}
+			<p>
+				<input type="checkbox" name="copier_produits" id="f_copier" value="1" checked="checked" />
+				<label for="f_copier">Recopier aussi les produits et leurs prix de « {{$src.titre}} »</label>
+			</p>
+		{{/if}}
+	</fieldset>
+
+	<fieldset>
+		<legend>Lieux et créneaux de livraison</legend>
+		<p class="help">Une ligne par créneau. Videz le lieu pour retirer un créneau. « Ordre » : 1, 2, 3… pour l'ordre d'affichage.</p>
+		<table class="list">
+			<thead><tr><th>Ordre</th><th>Lieu</th><th>Adresse / précision</th><th>Quand</th></tr></thead>
+			<tbody>
+			{{#foreach from=$f.creneaux key="i" item="c"}}
+				<tr>
+					<td><input type="number" name="cr[{{$i}}][ordre]" value="{{"%d+1"|math:$i}}" min="0" step="1" style="width: 4em;" />
+						<input type="hidden" name="cr[{{$i}}][id]" value="{{if !$src}}{{$c.id}}{{/if}}" /></td>
+					<td><input type="text" name="cr[{{$i}}][lieu]" value="{{$c.lieu}}" size="28" /></td>
+					<td><input type="text" name="cr[{{$i}}][adresse]" value="{{$c.adresse}}" size="28" /></td>
+					<td><input type="text" name="cr[{{$i}}][quand]" value="{{$c.quand}}" size="28" placeholder="Mardi 8 décembre, 17h – 19h" /></td>
+				</tr>
+			{{/foreach}}
+			{{#foreach count=3 key="i"}}
+				<tr>
+					<td><input type="number" name="cr[n{{$i}}][ordre]" value="" min="0" step="1" style="width: 4em;" /></td>
+					<td><input type="text" name="cr[n{{$i}}][lieu]" value="" size="28" placeholder="Nouveau lieu" /></td>
+					<td><input type="text" name="cr[n{{$i}}][adresse]" value="" size="28" /></td>
+					<td><input type="text" name="cr[n{{$i}}][quand]" value="" size="28" /></td>
+				</tr>
+			{{/foreach}}
+			</tbody>
+		</table>
+	</fieldset>
+
+	<fieldset>
+		<legend>Producteurs et catégories</legend>
+		<p class="help">
+			Les produits sont rangés sous ces titres, dans cet ordre (ex. « Didier Bunaz » / « Cruseilles (74) », ou « Produits d'hygiène »).
+			Pour retirer un producteur, videz son nom (il ne doit plus avoir de produits).
+			Icône facultative, affichée devant le nom (page de commande, console, catalogue PDF).
+		</p>
+		<table class="list">
+			<thead><tr><th>Ordre</th><th>Icône</th><th>Nom</th><th>Lieu</th></tr></thead>
+			<tbody>
+			{{#foreach from=$f.groupes key="i" item="g"}}
+				<tr>
+					<td><input type="number" name="gr[{{$i}}][ordre]" value="{{"%d+1"|math:$i}}" min="0" step="1" style="width: 4em;" />
+						<input type="hidden" name="gr[{{$i}}][id]" value="{{$g.id}}" /></td>
+					<td>{{:assign champ_ico="gr[%s][icone]"|args:$i}}{{:include file="_icones_select.html" champ=$champ_ico choix=$g.icone}}</td>
+					<td><input type="text" name="gr[{{$i}}][nom]" value="{{$g.nom}}" size="35" /></td>
+					<td><input type="text" name="gr[{{$i}}][lieu]" value="{{$g.lieu}}" size="25" /></td>
+				</tr>
+			{{/foreach}}
+			{{#foreach count=3 key="i"}}
+				<tr>
+					<td><input type="number" name="gr[n{{$i}}][ordre]" value="" min="0" step="1" style="width: 4em;" /></td>
+					<td>{{:assign champ_ico="gr[n%s][icone]"|args:$i}}{{:include file="_icones_select.html" champ=$champ_ico choix=""}}</td>
+					<td><input type="text" name="gr[n{{$i}}][nom]" value="" size="35" placeholder="Nouveau producteur ou catégorie" /></td>
+					<td><input type="text" name="gr[n{{$i}}][lieu]" value="" size="25" /></td>
+				</tr>
+			{{/foreach}}
+			</tbody>
+		</table>
+	</fieldset>
+
+	<p class="submit">{{:button type="submit" name="save" label="Enregistrer la période" shape="right" class="main"}}</p>
+</form>
+
+{{if $per}}
+<form method="post" action="" style="margin-top: 3em;">
+	<fieldset>
+		<legend>Supprimer la période</legend>
+		<p class="help">La période, ses produits <strong>et toutes ses commandes</strong> seront définitivement supprimés.</p>
+		<p>
+			<input type="checkbox" name="confirme" id="f_confirme" value="1" />
+			<label for="f_confirme">Je confirme vouloir tout supprimer</label>
+		</p>
+		<p class="submit">{{:button type="submit" name="delete" label="Supprimer" shape="delete"}}</p>
+	</fieldset>
+</form>
+{{/if}}
+</div>
+
+{{:include file="_icones_palette.html"}}
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

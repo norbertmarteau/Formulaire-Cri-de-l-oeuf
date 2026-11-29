@@ -1,12 +1,9 @@
 # À faire
 
-## Pour valider la v0.15 (Andernach)
-- [ ] Installer les 2 derniers fichiers (v0.15) et vérifier le pied « version 0.15 »
-- [ ] Tester sur iPhone la page de commande (mise en page responsive)
-- [ ] Vérifier l'arrivée de l'e-mail récapitulatif
-- [ ] Tester une saisie papier (avec et sans « déjà payé »), le bon papier PDF, les PDF par producteur et par lieu
-- [ ] Corriger le texte d'accueil de décembre (contient encore « prix solidaire », redit la page « Quels prix ? »)
-- [ ] Quand Norbert valide : pousser le code sur `main` (commit « module v0.15 validée »)
+## v0.15 — validée le 29/11/2026
+- [x] Code envoyé sur `main`
+- [ ] Corriger le texte d'accueil de la période de décembre (contient encore « prix solidaire », redit la page « Quels prix ? »)
+- [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
 ## Installation ailleurs
 - [ ] Installation sur un autre Paheko demandée le 29/11/2026 (zip complet + `INSTALLATION.md`) — puis Paheko du Cri de l'œuf

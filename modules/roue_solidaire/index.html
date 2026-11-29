@@ -1,0 +1,103 @@
+{{:include file="_connexion.html"}}
+{{:include file="_droits.html" keep="droits"}}
+
+{{:admin_header title="Roue solidaire"}}
+{{:include file="_style.html"}}
+
+<div class="rs">
+{{if !$droits.gerer}}
+
+	<p class="block alert">
+		Ce module est réservé aux bénévoles de la Roue solidaire.<br />
+		Pour commander, utilisez le lien de commande diffusé par l'association.
+	</p>
+
+{{else}}
+
+	{{if $_GET.ok == "supprime"}}<p class="block confirm">La période a été supprimée.</p>{{/if}}
+
+	<p class="actions">
+		{{:linkbutton shape="plus" label="Nouvelle période" href="periode.html"}}
+		{{:linkbutton shape="plus" label="Importer un catalogue" href="import.html"}}
+		{{if $droits.admin}}{{:linkbutton shape="settings" label="Configurer" href="config.html"}}{{/if}}
+	</p>
+
+	<h2 style="clear: both;">Périodes de vente</h2>
+
+	{{:assign nb_periodes=0}}
+	{{if $module.table}}
+		{{#select COUNT(*) AS n FROM module_data_roue_solidaire WHERE json_extract(document, '$.type') = 'periode';}}
+			{{:assign .="cpt"}}
+		{{/select}}
+		{{:assign nb_periodes=$cpt.n}}
+	{{/if}}
+
+	{{if !$nb_periodes}}
+		<div class="block help">
+			<p><strong>Aucune période pour l'instant.</strong></p>
+			<p>Pour démarrer vite : {{:linkbutton shape="plus" label="Importer l'exemple de décembre 2026" href="import.html?exemple=1"}}
+			ou créez une {{:linkbutton shape="plus" label="Nouvelle période" href="periode.html"}} à la main.</p>
+		</div>
+	{{else}}
+		<table class="list">
+			<thead><tr>
+				<th>Période</th><th>Date limite</th><th>État</th>
+				<th class="rs-num">Produits</th><th class="rs-num">Commandes</th><th class="rs-num">Total commandé</th><th></th>
+			</tr></thead>
+			<tbody>
+			{{#select
+				p.id,
+				json_extract(p.document, '$.titre') AS titre,
+				json_extract(p.document, '$.livraison') AS livraison,
+				json_extract(p.document, '$.jeton') AS jeton,
+				strftime('%d/%m/%Y à %Hh%M', replace(json_extract(p.document, '$.date_limite'), 'T', ' ')) AS limite_txt,
+				CASE
+					WHEN COALESCE(json_extract(p.document, '$.ouverte'), 0) != 1 THEN 'fermee'
+					WHEN datetime('now', 'localtime') >= datetime(replace(json_extract(p.document, '$.date_limite'), 'T', ' ')) THEN 'passee'
+					ELSE 'ouverte' END AS etat,
+				(SELECT COUNT(*) FROM module_data_roue_solidaire AS x
+					WHERE json_extract(x.document, '$.type') = 'produit'
+					AND json_extract(x.document, '$.periode_id') = p.id) AS nb_produits,
+				(SELECT COUNT(*) FROM module_data_roue_solidaire AS x
+					WHERE json_extract(x.document, '$.type') = 'commande'
+					AND json_extract(x.document, '$.periode_id') = p.id) AS nb_commandes,
+				(SELECT replace(printf('%.2f', TOTAL(json_extract(x.document, '$.total'))), '.', ',') FROM module_data_roue_solidaire AS x
+					WHERE json_extract(x.document, '$.type') = 'commande'
+					AND json_extract(x.document, '$.periode_id') = p.id) AS total_txt
+				FROM module_data_roue_solidaire AS p
+				WHERE json_extract(p.document, '$.type') = 'periode'
+				ORDER BY p.id DESC;}}
+				<tr>
+					<th>{{$titre}}{{if $livraison}}<br /><span class="rs-aide">{{$livraison}}</span>{{/if}}</th>
+					<td>{{$limite_txt}}</td>
+					<td>
+						{{if $etat == "ouverte"}}<span class="rs-badge rs-etat-ouverte">Commandes ouvertes</span>
+						{{elseif $etat == "passee"}}<span class="rs-badge rs-etat-passee">Date limite passée</span>
+						{{else}}<span class="rs-badge rs-etat-fermee">Fermée</span>{{/if}}
+					</td>
+					<td class="rs-num">{{$nb_produits}}</td>
+					<td class="rs-num">{{$nb_commandes}}</td>
+					<td class="rs-num">{{$total_txt}} €</td>
+					<td class="actions">
+						<button type="button" class="icn-btn rs-copier" data-lien="{{$root_url}}m/roue_solidaire/public.html?p={{$jeton}}">Copier le lien de commande</button>
+						{{:linkbutton shape="eye" label="Commandes" href="commandes.html?periode=%d"|args:$id}}
+						{{:linkbutton shape="edit" label="Produits" href="produits.html?periode=%d"|args:$id}}
+						{{:linkbutton shape="calendar" label="Période" href="periode.html?id=%d"|args:$id}}
+						{{:linkbutton shape="export" label="Catalogue PDF" href="catalogue.html?p=%s"|args:$jeton target="_blank"}}
+						{{:linkbutton shape="plus" label="Dupliquer" href="periode.html?copie=%d"|args:$id}}
+					</td>
+				</tr>
+			{{/select}}
+			</tbody>
+		</table>
+		<p class="help">
+			« Dupliquer » crée la période suivante avec les mêmes producteurs, produits, prix et lieux : il ne reste qu'à ajuster.
+			« Copier le lien de commande » met dans le presse-papiers le lien public à diffuser (mail, site, réseaux) ; il est aussi affiché dans les pages Période, Produits et Commandes.
+		</p>
+	{{/if}}
+
+{{/if}}
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

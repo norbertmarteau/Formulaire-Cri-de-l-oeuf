@@ -1,0 +1,17 @@
+{{*
+	Calcule $droits pour le membre connecté (refus par défaut) :
+	- admin : administrateur Paheko (gestion des membres ou configuration) → peut aussi « Configurer »
+	- gerer : admin OU catégorie cochée « Gérer » dans Configurer
+	Niveaux Paheko : 0 = aucun, 1 = lecture, 2 = écriture, 9 = administration.
+*}}
+{{:assign droits=null}}
+{{if $logged_user.id}}
+	{{#select
+		(c.perm_config >= 9 OR c.perm_users >= 9) AS admin,
+		(c.perm_config >= 9 OR c.perm_users >= 9
+			OR EXISTS (SELECT 1 FROM json_each(:g) WHERE CAST(value AS INTEGER) = c.id)) AS gerer
+		FROM users_categories AS c WHERE c.id = :id;
+		:g=$module.config.cats_gerer|json_encode :id=$logged_user.id_category}}
+		{{:assign .="droits"}}
+	{{/select}}
+{{/if}}

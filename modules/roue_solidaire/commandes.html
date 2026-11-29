@@ -1,0 +1,330 @@
+{{:include file="_gestion.html"}}
+{{*
+	Tableaux de bord d'une période : commandes (et coche « payé »), par produit, par producteur (bon de commande),
+	par lieu (préparation des commandes), paiements et adhésions.
+*}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+{{:assign vue=$_GET.vue|or:"commandes"}}
+
+{{* ---------- Enregistrement des paiements cochés (vue Commandes) ---------- *}}
+{{#form on="paiements"}}
+	{{#select json_group_array(json_object('id', x.id, 'paye', x.nouveau)) AS liste FROM (
+		SELECT d.id,
+			EXISTS (SELECT 1 FROM json_each(:sel) WHERE CAST(value AS INTEGER) = d.id) AS nouveau,
+			COALESCE(json_extract(d.document, '$.paye'), 0) AS ancien
+		FROM module_data_roue_solidaire AS d
+		WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+	) AS x WHERE x.nouveau != x.ancien;
+		:sel=$_POST.paye|json_encode :pid=$per.id}}
+		{{:assign .="chg"}}
+	{{/select}}
+	{{:assign changements=$chg.liste|json_decode}}
+	{{:assign quand=$now|date:"d/m/Y H:i"}}
+	{{#foreach from=$changements item="c"}}
+		{{if $c.paye}}
+			{{:save id=$c.id paye=true paye_par=$moi._name paye_le=$quand}}
+		{{else}}
+			{{:save id=$c.id paye=false paye_par="" paye_le=""}}
+		{{/if}}
+	{{/foreach}}
+	{{:redirect url="./commandes.html?periode=%d&ok=paiements"|args:$per.id}}
+{{/form}}
+
+{{:admin_header title="Commandes — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+{{:include file="_icones.html"}}
+<style>
+.rs .rs-titre-bouton { display: flex; justify-content: space-between; align-items: center; gap: 1em; border-bottom: 2px solid var(--rs-vert); margin-bottom: .5em; }
+.rs .rs-titre-bouton h3.rs-groupe { margin: 0; padding: .2em 0; border: 0; }
+</style>
+
+<div class="rs">
+<p class="actions">
+	{{:linkbutton shape="left" label="Retour" href="index.html"}}
+	{{:linkbutton shape="edit" label="Produits" href="produits.html?periode=%d"|args:$per.id}}
+	{{:linkbutton shape="export" label="Export tableur (CSV)" href="export.html?periode=%d"|args:$per.id}}
+	{{:linkbutton shape="plus" label="Saisir une commande papier" href="saisie.html?periode=%d"|args:$per.id}}
+	{{:linkbutton shape="export" label="Bon de commande papier (PDF)" href="bon_papier.html?p=%s"|args:$per.jeton target="_blank"}}
+</p>
+
+{{:include file="_lien.html" per=$per}}
+
+{{if $_GET.ok == "paiements"}}<p class="block confirm" style="clear: both;">Paiements enregistrés.</p>{{/if}}
+{{if $_GET.ok == "supprime"}}<p class="block confirm" style="clear: both;">La commande a été supprimée.</p>{{/if}}
+
+{{* ---------- Chiffres clés ---------- *}}
+{{#select
+	COUNT(*) AS nb,
+	replace(printf('%.2f', TOTAL(json_extract(d.document, '$.total'))), '.', ',') AS total,
+	replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_extract(d.document, '$.total') END)), '.', ',') AS encaisse,
+	replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(d.document, '$.paye'), 0) != 1 THEN json_extract(d.document, '$.total') END)), '.', ',') AS reste,
+	SUM(COALESCE(json_extract(d.document, '$.paye'), 0) != 1) AS nb_non_payees,
+	(SELECT TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))
+		FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS l
+		WHERE json_extract(c.document, '$.type') = 'commande' AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)) AS cout
+	FROM module_data_roue_solidaire AS d
+	WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER);
+	:pid=$per.id}}
+	{{:assign .="chiffres"}}
+{{/select}}
+{{#select
+	replace(printf('%.2f', :c), '.', ',') AS cout_txt,
+	replace(printf('%+.2f', CAST(replace(:t, ',', '.') AS REAL) - :c), '.', ',') AS solde_txt,
+	(CAST(replace(:t, ',', '.') AS REAL) - :c >= -0.005) AS solde_ok;
+	:c=$chiffres.cout :t=$chiffres.total}}
+	{{:assign .="bilan"}}
+{{/select}}
+
+<div class="rs-chiffres">
+	<div class="rs-chiffre"><span class="lib">Commandes</span><span class="val">{{$chiffres.nb}}</span></div>
+	<div class="rs-chiffre"><span class="lib">Total commandé</span><span class="val">{{$chiffres.total}} €</span></div>
+	<div class="rs-chiffre"><span class="lib">Déjà encaissé</span><span class="val">{{$chiffres.encaisse}} €</span></div>
+	<div class="rs-chiffre orange"><span class="lib">Reste à encaisser ({{$chiffres.nb_non_payees}} commande(s))</span><span class="val">{{$chiffres.reste}} €</span></div>
+	<div class="rs-chiffre"><span class="lib">Coût producteurs</span><span class="val">{{$bilan.cout_txt}} €</span></div>
+	<div class="rs-chiffre {{if !$bilan.solde_ok}}orange{{/if}}"><span class="lib">Bilan solidarité (total − coût)</span><span class="val">{{$bilan.solde_txt}} €</span></div>
+</div>
+
+<nav class="rs-onglets">
+	<a href="?periode={{$per.id}}&amp;vue=commandes" {{if $vue == "commandes"}}class="actif"{{/if}}>Commandes et paiements</a>
+	<a href="?periode={{$per.id}}&amp;vue=produits" {{if $vue == "produits"}}class="actif"{{/if}}>Par produit</a>
+	<a href="?periode={{$per.id}}&amp;vue=producteurs" {{if $vue == "producteurs"}}class="actif"{{/if}}>Par producteur</a>
+	<a href="?periode={{$per.id}}&amp;vue=creneaux" {{if $vue == "creneaux"}}class="actif"{{/if}}>Par lieu (préparation)</a>
+	<a href="?periode={{$per.id}}&amp;vue=paiements" {{if $vue == "paiements"}}class="actif"{{/if}}>Règlements et adhésions</a>
+	<a href="#" onclick="window.print(); return false;">Imprimer</a>
+</nav>
+
+{{if !$chiffres.nb}}
+	<p class="block help">Aucune commande pour l'instant.</p>
+
+{{* ======================= COMMANDES ET PAIEMENTS ======================= *}}
+{{elseif $vue == "commandes"}}
+	<form method="post" action="">
+	<table class="list">
+		<thead><tr>
+			<th>N°</th><th>Date</th><th>Nom</th><th>Adhésion</th><th>Retrait</th><th>Règlement</th>
+			<th class="rs-num">Total</th><th>Payé</th><th></th>
+		</tr></thead>
+		<tbody>
+		{{#select d.id,
+			json_extract(d.document, '$.numero') AS numero,
+			strftime('%d/%m %Hh%M', json_extract(d.document, '$.date')) AS date_txt,
+			json_extract(d.document, '$.nom') AS nom,
+			json_extract(d.document, '$.prenom') AS prenom,
+			json_extract(d.document, '$.adhesion') AS adhesion,
+			json_extract(d.document, '$.creneau_txt') AS creneau,
+			json_extract(d.document, '$.paiement') AS paiement,
+			json_extract(d.document, '$.total_txt') AS total,
+			COALESCE(json_extract(d.document, '$.paye'), 0) AS paye,
+			json_extract(d.document, '$.source') AS source
+			FROM module_data_roue_solidaire AS d
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			ORDER BY CAST(json_extract(d.document, '$.numero') AS INTEGER);
+			:pid=$per.id}}
+			<tr>
+				<td>{{$numero}}</td>
+				<td>{{$date_txt}}</td>
+				<th>{{$nom}} {{$prenom}}{{if $source == "papier"}} <span class="rs-badge rs-epuise">papier</span>{{/if}}</th>
+				<td>{{if $adhesion == "a_jour"}}à jour{{elseif $adhesion == "incertain"}}<strong>pas sûr·e</strong>{{else}}<strong>souhaite adhérer</strong>{{/if}}</td>
+				<td>{{$creneau}}</td>
+				<td>{{:include file="_paiement.html" mode=$paiement}}</td>
+				<td class="rs-num">{{$total}} €</td>
+				<td><input type="checkbox" name="paye[]" id="f_p{{$id}}" value="{{$id}}" {{if $paye}}checked="checked"{{/if}} /> <label for="f_p{{$id}}">payé</label></td>
+				<td class="actions">{{:linkbutton shape="eye" label="Voir" href="commande.html?id=%d"|args:$id}}</td>
+			</tr>
+		{{/select}}
+		</tbody>
+	</table>
+	<p class="submit">{{:button type="submit" name="paiements" label="Enregistrer les paiements cochés" shape="right" class="main"}}</p>
+	</form>
+
+{{* ======================= PAR PRODUIT ======================= *}}
+{{elseif $vue == "produits"}}
+	<p class="help">Pour chaque produit : ce que les clients ont payé, comparé à ce qu'il coûte au prix producteur.</p>
+	<table class="list">
+		<thead><tr>
+			<th>Producteur</th><th>Produit</th><th class="rs-num">Quantité</th><th class="rs-num">Commandes</th>
+			<th class="rs-num">Prix moyen payé</th><th class="rs-num">Prix producteur</th>
+			<th class="rs-num">Total payé</th><th class="rs-num">Coût producteur</th><th class="rs-num">Écart</th>
+		</tr></thead>
+		<tbody>
+		{{#select
+			(SELECT json_extract(g.value, '$.nom') FROM json_each(:gr) AS g WHERE json_extract(g.value, '$.id') = json_extract(l.value, '$.groupe')) AS producteur,
+			json_extract(l.value, '$.nom') AS nom,
+			json_extract(l.value, '$.conditionnement') AS cond,
+			printf('%g', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL))) AS qte,
+			COUNT(DISTINCT d.id) AS nb,
+			replace(printf('%.2f', TOTAL(json_extract(l.value, '$.montant')) / NULLIF(TOTAL(json_extract(l.value, '$.qte')), 0)), '.', ',') AS moyen,
+			replace(printf('%.2f', MAX(json_extract(l.value, '$.prix_prod'))), '.', ',') AS prix_prod,
+			replace(printf('%.2f', TOTAL(json_extract(l.value, '$.montant'))), '.', ',') AS paye,
+			replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS cout,
+			replace(printf('%+.2f', TOTAL(json_extract(l.value, '$.montant')) - TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS ecart,
+			(TOTAL(json_extract(l.value, '$.montant')) - TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL)) < -0.005) AS negatif
+			FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			GROUP BY json_extract(l.value, '$.produit_id')
+			ORDER BY (SELECT CAST(g.key AS INTEGER) FROM json_each(:gr) AS g WHERE json_extract(g.value, '$.id') = json_extract(l.value, '$.groupe')),
+				MIN(CAST(json_extract(l.value, '$.produit_id') AS INTEGER));
+			:pid=$per.id :gr=$per.groupes|json_encode}}
+			<tr>
+				<td>{{$producteur}}</td>
+				<th>{{$nom}} <span class="rs-aide">({{$cond}})</span></th>
+				<td class="rs-num">{{$qte}}</td>
+				<td class="rs-num">{{$nb}}</td>
+				<td class="rs-num">{{$moyen}} €</td>
+				<td class="rs-num">{{$prix_prod}} €</td>
+				<td class="rs-num">{{$paye}} €</td>
+				<td class="rs-num">{{$cout}} €</td>
+				<td class="rs-num" {{if $negatif}}style="color: #a4461a; font-weight: bold;"{{/if}}>{{$ecart}} €</td>
+			</tr>
+		{{/select}}
+		</tbody>
+	</table>
+
+{{* ======================= PAR PRODUCTEUR (bons de commande) ======================= *}}
+{{elseif $vue == "producteurs"}}
+	<p class="help">Ce qu'il faut commander à chaque producteur, avec le détail des choix « à préciser », et ce qu'il faudra lui payer (prix producteur).</p>
+	<p>{{:linkbutton shape="export" label="PDF : bons de commande (une page par producteur)" href="bons_producteurs.html?periode=%d"|args:$per.id target="_blank"}}</p>
+	{{#foreach from=$per.groupes item="g"}}
+		{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(l.value, '$.groupe') = :gid;
+			:pid=$per.id :gid=$g.id}}
+			{{:assign .="ng"}}
+		{{/select}}
+		{{if $ng.n}}
+		<div class="rs-carte">
+			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF" href="bons_producteurs.html?periode=%d&groupe=%s"|args:$per.id:$g.id target="_blank"}}</div>
+			<table class="list">
+				<thead><tr><th>Produit</th><th>Précision</th><th class="rs-num">Quantité</th><th class="rs-num">Prix producteur</th><th class="rs-num">À payer au producteur</th></tr></thead>
+				<tbody>
+				{{#select
+					json_extract(l.value, '$.nom') AS nom,
+					json_extract(l.value, '$.conditionnement') AS cond,
+					MAX(COALESCE(json_extract(l.value, '$.precision'), '')) AS precision,
+					printf('%g', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL))) AS qte,
+					replace(printf('%.2f', MAX(json_extract(l.value, '$.prix_prod'))), '.', ',') AS prix_prod,
+					replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS cout
+					FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+					WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+					AND json_extract(l.value, '$.groupe') = :gid
+					GROUP BY json_extract(l.value, '$.produit_id'), lower(trim(COALESCE(json_extract(l.value, '$.precision'), '')))
+					ORDER BY MIN(CAST(json_extract(l.value, '$.produit_id') AS INTEGER)), precision;
+					:pid=$per.id :gid=$g.id}}
+					<tr>
+						<th>{{$nom}} <span class="rs-aide">({{$cond}})</span></th>
+						<td>{{$precision}}</td>
+						<td class="rs-num">{{$qte}}</td>
+						<td class="rs-num">{{$prix_prod}} €</td>
+						<td class="rs-num">{{$cout}} €</td>
+					</tr>
+				{{/select}}
+				{{#select replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS cout
+					FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+					WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+					AND json_extract(l.value, '$.groupe') = :gid;
+					:pid=$per.id :gid=$g.id}}
+					<tr><th colspan="4">Total à payer à {{$g.nom}}</th><td class="rs-num"><strong>{{$cout}} €</strong></td></tr>
+				{{/select}}
+				</tbody>
+			</table>
+		</div>
+		{{/if}}
+	{{/foreach}}
+
+{{* ======================= PAR LIEU (préparation des commandes) ======================= *}}
+{{elseif $vue == "creneaux"}}
+	<p class="help">Les créneaux sont regroupés par lieu de distribution. Le PDF de chaque lieu contient les quantités à y apporter, puis une fiche par commande (avec cases à cocher) pour préparer les commandes.</p>
+	{{#select json_extract(value, '$.id') AS premier, json_extract(value, '$.lieu') AS lieu, json_extract(value, '$.adresse') AS adresse,
+		lower(trim(json_extract(value, '$.lieu'))) AS cle
+		FROM json_each(:cr) GROUP BY lower(trim(json_extract(value, '$.lieu'))) ORDER BY MIN(key);
+		:cr=$per.creneaux|json_encode}}
+		<div class="rs-carte">
+			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{$lieu}} {{if $adresse}}<small>({{$adresse}})</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF de ce lieu" href="preparation.html?periode=%d&cr=%s"|args:$per.id:$premier target="_blank"}}</div>
+			{{#select json_extract(value, '$.id') AS cid, json_extract(value, '$.quand') AS quand FROM json_each(:cr)
+				WHERE lower(trim(json_extract(value, '$.lieu'))) = :cle ORDER BY key;
+				:cr=$per.creneaux|json_encode :cle=$cle}}
+				<h4 style="margin: .8em 0 .3em; color: var(--rs-orange);">{{$quand}}</h4>
+				{{#select d.id,
+					json_extract(d.document, '$.numero') AS numero,
+					json_extract(d.document, '$.nom') AS nom,
+					json_extract(d.document, '$.prenom') AS prenom,
+					json_extract(d.document, '$.tel') AS tel,
+					json_extract(d.document, '$.paiement') AS paiement,
+					json_extract(d.document, '$.total_txt') AS total,
+					json_extract(d.document, '$.commentaire') AS commentaire,
+					COALESCE(json_extract(d.document, '$.paye'), 0) AS paye,
+					json_extract(d.document, '$.lignes') AS lignes
+					FROM module_data_roue_solidaire AS d
+					WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+					AND json_extract(d.document, '$.creneau') = :c
+					ORDER BY json_extract(d.document, '$.nom') COLLATE NOCASE, json_extract(d.document, '$.prenom') COLLATE NOCASE;
+					:pid=$per.id :c=$cid}}
+					{{:assign ll=$lignes|json_decode}}
+					<div style="border-top: 1px solid #e3e3e3; padding: .4em 0;">
+						<strong>N° {{$numero}} — {{$nom}} {{$prenom}}</strong>{{if $tel}} · {{$tel}}{{/if}}
+						· {{$total}} € — {{:include file="_paiement.html" mode=$paiement}}
+						{{if $paye}}<span class="rs-badge rs-bio">payé</span>{{else}}<span class="rs-badge rs-local">à encaisser</span>{{/if}}
+						<ul style="margin: .2em 0;">
+						{{#foreach from=$ll item="l"}}
+							<li>{{$l.qte_txt}} × {{$l.nom}} ({{$l.conditionnement}}){{if $l.precision}} — <em>{{$l.precision}}</em>{{/if}}</li>
+						{{/foreach}}
+						</ul>
+						{{if $commentaire}}<span class="rs-aide">Remarque : {{$commentaire}}</span>{{/if}}
+					</div>
+				{{/select}}
+			{{/select}}
+		</div>
+	{{/select}}
+
+{{elseif $vue == "paiements"}}
+	<h3 class="rs-groupe">Par mode de règlement</h3>
+	<table class="list" style="max-width: 50em;">
+		<thead><tr><th>Mode</th><th class="rs-num">Commandes</th><th class="rs-num">Total</th><th class="rs-num">Encaissé</th><th class="rs-num">Reste</th></tr></thead>
+		<tbody>
+		{{#select json_extract(document, '$.paiement') AS mode,
+			COUNT(*) AS n,
+			replace(printf('%.2f', TOTAL(json_extract(document, '$.total'))), '.', ',') AS t,
+			replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(document, '$.paye'), 0) = 1 THEN json_extract(document, '$.total') END)), '.', ',') AS e,
+			replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(document, '$.paye'), 0) != 1 THEN json_extract(document, '$.total') END)), '.', ',') AS r
+			FROM module_data_roue_solidaire
+			WHERE json_extract(document, '$.type') = 'commande' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			GROUP BY json_extract(document, '$.paiement') ORDER BY 1;
+			:pid=$per.id}}
+			<tr>
+				<th>{{:include file="_paiement.html" mode=$mode}}</th>
+				<td class="rs-num">{{$n}}</td><td class="rs-num">{{$t}} €</td><td class="rs-num">{{$e}} €</td><td class="rs-num">{{$r}} €</td>
+			</tr>
+		{{/select}}
+		</tbody>
+	</table>
+
+	<h3 class="rs-groupe">Adhésions à vérifier</h3>
+	<p class="help">Les personnes qui ne sont pas sûres d'être à jour, ou qui souhaitent adhérer.</p>
+	<table class="list" style="max-width: 60em;">
+		<thead><tr><th>Nom</th><th>Situation</th><th>E-mail</th><th>Téléphone</th><th>Retrait</th></tr></thead>
+		<tbody>
+		{{#select d.id,
+			json_extract(d.document, '$.nom') AS nom, json_extract(d.document, '$.prenom') AS prenom,
+			json_extract(d.document, '$.adhesion') AS adhesion, json_extract(d.document, '$.email') AS email,
+			json_extract(d.document, '$.tel') AS tel, json_extract(d.document, '$.creneau_txt') AS creneau
+			FROM module_data_roue_solidaire AS d
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(d.document, '$.adhesion') IN ('incertain', 'souhaite')
+			ORDER BY json_extract(d.document, '$.nom') COLLATE NOCASE;
+			:pid=$per.id}}
+			<tr>
+				<th>{{$nom}} {{$prenom}}</th>
+				<td>{{if $adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Souhaite adhérer{{/if}}</td>
+				<td>{{$email}}</td><td>{{$tel}}</td><td>{{$creneau}}</td>
+			</tr>
+		{{/select}}
+		</tbody>
+	</table>
+{{/if}}
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

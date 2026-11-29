@@ -1,0 +1,37 @@
+<style>
+.rs { --rs-vert: #2f7d32; --rs-vert-fonce: #1f4d2b; --rs-vert-clair: #eef6e9; --rs-orange: #e8743b; --rs-orange-clair: #fdf0e8; --rs-gris: #6b6b6b; }
+.rs .rs-badge { display: inline-block; font-size: .75em; font-weight: bold; padding: .05em .5em; border-radius: 1em; margin-right: .3em; vertical-align: middle; }
+.rs .rs-local { background: var(--rs-orange-clair); color: #a4461a; border: 1px solid #f3b993; }
+.rs .rs-bio { background: var(--rs-vert-clair); color: var(--rs-vert-fonce); border: 1px solid #b7d7a8; }
+.rs .rs-epuise { background: #eee; color: #555; border: 1px solid #ccc; }
+.rs .rs-etat-ouverte { background: var(--rs-vert-clair); color: var(--rs-vert-fonce); border: 1px solid #b7d7a8; }
+.rs .rs-etat-fermee, .rs .rs-etat-passee { background: #f3f3f3; color: #555; border: 1px solid #ccc; }
+.rs .rs-num { text-align: right; white-space: nowrap; }
+.rs .rs-chiffres { display: flex; flex-wrap: wrap; gap: .8em; margin: 1em 0 1.5em; clear: both; }
+.rs .rs-chiffre { flex: 1 1 10em; background: var(--rs-vert-clair); border-radius: .6em; padding: .7em 1em; }
+.rs .rs-chiffre .lib { display: block; font-size: .85em; color: var(--rs-gris); }
+.rs .rs-chiffre .val { display: block; font-size: 1.4em; font-weight: bold; color: var(--rs-vert-fonce); }
+.rs .rs-chiffre.orange { background: var(--rs-orange-clair); }
+.rs .rs-chiffre.orange .val { color: #a4461a; }
+.rs .rs-onglets { display: flex; flex-wrap: wrap; gap: .4em; margin: 1em 0; clear: both; }
+.rs .rs-onglets a { padding: .35em .9em; border-radius: .4em; border: 1px solid var(--rs-vert); text-decoration: none; color: var(--rs-vert-fonce); }
+.rs .rs-onglets a.actif { background: var(--rs-vert); color: #fff; }
+.rs h3.rs-groupe { margin: 1.5em 0 .4em; padding-bottom: .2em; border-bottom: 2px solid var(--rs-vert); color: var(--rs-vert-fonce); }
+.rs h3.rs-groupe small { font-weight: normal; color: var(--rs-gris); }
+.rs .rs-aide { color: var(--rs-gris); font-size: .9em; }
+.rs .rs-carte { border: 1px solid #ccd; border-radius: .6em; padding: .7em 1em; margin: 0 0 1em; break-inside: avoid; }
+.rs .rs-diffuser { background: #fdf0e8; border: 2px solid #e8743b; border-radius: .6em; padding: .7em 1em; margin: 1em 0; line-height: 2; }
+.rs .rs-lien { word-break: break-all; background: #f6f6f6; padding: .3em .5em; border-radius: .3em; }
+@media print {
+	.rs .rs-onglets, .rs .actions, .rs form .submit, #menu, header.header nav { display: none !important; }
+}
+</style>
+<script type="text/javascript">
+document.addEventListener('click', function (e) {
+	var b = e.target.closest ? e.target.closest('.rs-copier') : null;
+	if (!b) return;
+	var l = b.getAttribute('data-lien'), fini = function () { var t = b.textContent; b.textContent = 'Lien copié ✓'; setTimeout(function () { b.textContent = t; }, 2000); };
+	if (navigator.clipboard) { navigator.clipboard.writeText(l).then(fini, function () { window.prompt('Copiez le lien :', l); }); }
+	else { window.prompt('Copiez le lien :', l); }
+});
+</script>

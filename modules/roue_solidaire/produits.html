@@ -1,0 +1,155 @@
+{{:include file="_gestion.html"}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+
+{{* ---------- Monter / descendre un produit dans son groupe ---------- *}}
+{{#form on="deplacer"}}
+	{{#select json_extract(document, '$.groupe') AS groupe FROM module_data_roue_solidaire
+		WHERE id = :id AND json_extract(document, '$.type') = 'produit'
+		AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER);
+		:id=$_POST.id|intval :pid=$per.id}}
+		{{:assign .="dep"}}
+	{{/select}}
+	{{if !$dep.groupe}}{{:error message="Produit introuvable."}}{{/if}}
+	{{:assign decalage="1.5"}}
+	{{if $_POST.sens == "haut"}}{{:assign decalage="-1.5"}}{{/if}}
+	{{* Nouvel ordre : on renumérote 1, 2, 3… en avançant (ou reculant) le produit d'une place *}}
+	{{#select json_group_array(json_object('id', y.id, 'o', y.rn)) AS liste FROM (
+		SELECT x.id, row_number() OVER (ORDER BY CASE WHEN x.id = :id THEN x.rk + CAST(:d AS REAL) ELSE x.rk END) AS rn
+		FROM (
+			SELECT p.id, row_number() OVER (ORDER BY CAST(json_extract(p.document, '$.ordre') AS REAL), p.id) AS rk
+			FROM module_data_roue_solidaire AS p
+			WHERE json_extract(p.document, '$.type') = 'produit'
+			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(p.document, '$.groupe') = :g
+		) AS x
+	) AS y;
+		:id=$_POST.id|intval :d=$decalage :pid=$per.id :g=$dep.groupe}}
+		{{:assign .="nouv"}}
+	{{/select}}
+	{{:assign nouvel_ordre=$nouv.liste|json_decode}}
+	{{#foreach from=$nouvel_ordre item="n"}}
+		{{:save id=$n.id ordre=$n.o}}
+	{{/foreach}}
+	{{:redirect url="./produits.html?periode=%d#p%d"|args:$per.id:$_POST.id}}
+{{/form}}
+
+{{:admin_header title="Produits — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+<style>
+.rs .rs-actions-produit { white-space: nowrap; }
+.rs form.rs-fleche { display: inline; margin: 0; }
+.rs form.rs-fleche button { padding: .1em .45em; min-width: 0; }
+</style>
+{{:include file="_icones.html"}}
+
+<div class="rs">
+<p class="actions">
+	{{:linkbutton shape="left" label="Retour" href="index.html"}}
+	{{:linkbutton shape="calendar" label="Période, lieux et producteurs" href="periode.html?id=%d"|args:$per.id}}
+	{{:linkbutton shape="eye" label="Commandes" href="commandes.html?periode=%d"|args:$per.id}}
+	{{:linkbutton shape="export" label="Catalogue PDF" href="catalogue.html?p=%s"|args:$per.jeton target="_blank"}}
+	{{:linkbutton shape="plus" label="Compléter les icônes manquantes" href="completer_icones.html?periode=%d"|args:$per.id}}
+</p>
+
+{{:include file="_lien.html" per=$per}}
+
+{{if $_GET.ok == "supprime"}}<p class="block confirm" style="clear: both;">Le produit a été supprimé.</p>{{/if}}
+{{if $_GET.ok == "1"}}<p class="block confirm" style="clear: both;">Produit enregistré.</p>{{/if}}
+{{if $_GET.ok == "icones"}}<p class="block confirm" style="clear: both;">Icônes manquantes complétées.</p>{{/if}}
+
+<p class="help" style="clear: both;">
+	Prix en euros, par unité vendue (bouteille, kg, boîte…). Le <strong>coup de pouce</strong> est le minimum accepté à la commande ;
+	le prix soutien est un repère « et + », sans plafond. Stock vide = illimité.
+	▲ ▼ changent l'ordre d'affichage dans le groupe ; « Dupliquer » crée un produit semblable (autre conditionnement, autre variété…).
+	Pour ajouter un producteur ou une catégorie, passez par « Période, lieux et producteurs ».
+</p>
+
+{{if !$per.groupes}}
+	<p class="block alert">Aucun producteur pour cette période : ajoutez-en dans « Période, lieux et producteurs ».</p>
+{{/if}}
+
+{{#foreach from=$per.groupes item="g"}}
+	<h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>
+	<table class="list">
+		<thead><tr>
+			<th>Produit</th><th class="rs-num">Coup de pouce</th><th class="rs-num">Prix producteur</th><th class="rs-num">Soutien</th>
+			<th class="rs-num">Stock</th><th class="rs-num">Commandé</th><th></th>
+		</tr></thead>
+		<tbody>
+		{{#select p.id,
+			json_extract(p.document, '$.nom') AS nom,
+			json_extract(p.document, '$.icone') AS icone,
+			json_extract(p.document, '$.conditionnement') AS cond,
+			json_extract(p.document, '$.precision') AS precision,
+			json_extract(p.document, '$.local') AS local,
+			json_extract(p.document, '$.bio') AS bio,
+			COALESCE(json_extract(p.document, '$.actif'), 1) AS actif,
+			replace(printf('%.2f', json_extract(p.document, '$.prix_cdp')), '.', ',') AS cdp,
+			replace(printf('%.2f', json_extract(p.document, '$.prix_prod')), '.', ',') AS prod,
+			replace(printf('%.2f', json_extract(p.document, '$.prix_sol')), '.', ',') AS sol,
+			CASE WHEN COALESCE(json_extract(p.document, '$.stock'), '') = '' THEN '—' ELSE printf('%g', json_extract(p.document, '$.stock')) END AS stock_txt,
+			(SELECT printf('%g', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL)))
+				FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS l
+				WHERE json_extract(c.document, '$.type') = 'commande'
+				AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND CAST(json_extract(l.value, '$.produit_id') AS INTEGER) = p.id) AS commande
+			FROM module_data_roue_solidaire AS p
+			WHERE json_extract(p.document, '$.type') = 'produit'
+			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(p.document, '$.groupe') = :gid
+			ORDER BY CAST(json_extract(p.document, '$.ordre') AS REAL), p.id;
+			:pid=$per.id :gid=$g.id}}
+			<tr id="p{{$id}}" {{if !$actif}}style="opacity: .5;"{{/if}}>
+				<th>
+					{{:include file="_icone.html" nom=$icone}} {{$nom}} <span class="rs-aide">({{$cond}})</span>
+					{{if $local}}<span class="rs-badge rs-local">LOCAL</span>{{/if}}
+					{{if $bio}}<span class="rs-badge rs-bio">BIO</span>{{/if}}
+					{{if !$actif}}<em>— masqué</em>{{/if}}
+					{{if $precision}}<br /><span class="rs-aide">À préciser : {{$precision}}</span>{{/if}}
+				</th>
+				<td class="rs-num">{{$cdp}} €</td>
+				<td class="rs-num">{{$prod}} €</td>
+				<td class="rs-num">{{$sol}} € et +</td>
+				<td class="rs-num">{{$stock_txt}}</td>
+				<td class="rs-num">{{$commande}}</td>
+				<td class="actions rs-actions-produit">
+					<form method="post" action="" class="rs-fleche"><input type="hidden" name="id" value="{{$id}}" /><input type="hidden" name="sens" value="haut" />{{:button type="submit" name="deplacer" label="▲" title="Monter"}}</form>
+					<form method="post" action="" class="rs-fleche"><input type="hidden" name="id" value="{{$id}}" /><input type="hidden" name="sens" value="bas" />{{:button type="submit" name="deplacer" label="▼" title="Descendre"}}</form>
+					{{:linkbutton shape="edit" label="Modifier" href="produit.html?id=%d"|args:$id}}
+					{{:linkbutton shape="plus" label="Dupliquer" href="produit.html?copie=%d"|args:$id}}
+				</td>
+			</tr>
+		{{/select}}
+		</tbody>
+	</table>
+	<p>{{:linkbutton shape="plus" label="Ajouter un produit ici" href="produit.html?periode=%d&groupe=%s"|args:$per.id:$g.id}}</p>
+{{/foreach}}
+
+{{* Produits rangés sous un producteur qui n'existe plus (ne devrait pas arriver) *}}
+{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS p
+	WHERE json_extract(p.document, '$.type') = 'produit'
+	AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+	AND COALESCE(json_extract(p.document, '$.groupe'), '') NOT IN (SELECT json_extract(value, '$.id') FROM json_each(:l));
+	:pid=$per.id :l=$per.groupes|json_encode}}
+	{{:assign .="orph"}}
+{{/select}}
+{{if $orph.n}}
+	<h3 class="rs-groupe">Produits sans producteur</h3>
+	<ul>
+	{{#select p.id, json_extract(p.document, '$.nom') AS nom, json_extract(p.document, '$.conditionnement') AS cond
+		FROM module_data_roue_solidaire AS p
+		WHERE json_extract(p.document, '$.type') = 'produit'
+		AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND COALESCE(json_extract(p.document, '$.groupe'), '') NOT IN (SELECT json_extract(value, '$.id') FROM json_each(:l))
+		ORDER BY p.id;
+		:pid=$per.id :l=$per.groupes|json_encode}}
+		<li>{{$nom}} ({{$cond}}) — {{:linkbutton shape="edit" label="Ranger" href="produit.html?id=%d"|args:$id}}</li>
+	{{/select}}
+	</ul>
+{{/if}}
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

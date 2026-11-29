@@ -1,0 +1,56 @@
+{{*
+	Affichage d'une commande (utilisé par recu.html côté public et commande.html côté gestion).
+	Variables : cmd, per, public (vrai côté client).
+*}}
+<style>
+.rs-recap { max-width: 50em; }
+.rs-recap .entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5em 2em; align-items: baseline; border-bottom: 3px solid var(--rs-vert); padding-bottom: .3em; margin-bottom: .8em; }
+.rs-recap .entete h2 { margin: 0; color: var(--rs-vert-fonce); }
+.rs-recap table.list { width: 100%; }
+.rs-recap tfoot th, .rs-recap tfoot td { font-size: 1.15em; border-top: 2px solid var(--rs-vert); }
+.rs-recap .infos { display: grid; grid-template-columns: max-content 1fr; gap: .3em 1.2em; margin: 1em 0; }
+.rs-recap .infos .lib { font-weight: bold; color: var(--rs-vert-fonce); }
+</style>
+<div class="rs rs-recap">
+	{{if $_GET.ok && $public}}
+		<p class="block confirm">
+			<strong>Merci, votre commande est enregistrée !</strong><br />
+			Un e-mail récapitulatif vient de vous être envoyé (pensez à regarder dans les indésirables).
+			Vous pouvez aussi imprimer cette page ou garder son adresse.
+		</p>
+	{{/if}}
+	<div class="entete">
+		<h2>Commande n° {{$cmd.numero}} — {{$cmd.prenom}} {{$cmd.nom}}</h2>
+		<span>La Roue solidaire — {{$per.titre}}</span>
+	</div>
+
+	<div class="infos">
+		<span class="lib">Passée le</span><span>{{$cmd.date|strftime:"%d/%m/%Y à %Hh%M"}}{{if $cmd.source == "papier"}} — bon papier{{if !$public && $cmd.saisi_par}}, saisi par {{$cmd.saisi_par}}{{/if}}{{/if}}</span>
+		<span class="lib">Retrait</span><span>{{$cmd.creneau_txt}}</span>
+		<span class="lib">Règlement</span><span>{{:include file="_paiement.html" mode=$cmd.paiement}}, au moment du retrait
+			{{if !$public}} — {{if $cmd.paye}}<strong>payé</strong>{{if $cmd.paye_par}} (noté par {{$cmd.paye_par}} le {{$cmd.paye_le}}){{/if}}{{else}}<strong>pas encore payé</strong>{{/if}}{{/if}}</span>
+		{{if !$public}}
+			<span class="lib">Adhésion</span><span>{{if $cmd.adhesion == "a_jour"}}Adhérent·e à jour{{elseif $cmd.adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Pas adhérent·e, souhaite le devenir{{/if}}</span>
+			<span class="lib">Contact</span><span>{{$cmd.email}}{{if $cmd.tel}} — {{$cmd.tel}}{{/if}}</span>
+		{{/if}}
+	</div>
+
+	<table class="list">
+		<thead><tr><th>Produit</th><th class="rs-num">Quantité</th><th class="rs-num">Mon prix</th><th class="rs-num">Montant</th></tr></thead>
+		<tbody>
+		{{#foreach from=$cmd.lignes item="l"}}
+			<tr>
+				<td>{{$l.nom}} <span class="rs-aide">({{$l.conditionnement}})</span>{{if $l.precision}}<br /><em>{{$l.precision}}</em>{{/if}}</td>
+				<td class="rs-num">{{$l.qte_txt}}</td>
+				<td class="rs-num">{{$l.prix_txt}} €</td>
+				<td class="rs-num">{{$l.montant_txt}} €</td>
+			</tr>
+		{{/foreach}}
+		</tbody>
+		<tfoot><tr><th colspan="3">Total</th><td class="rs-num"><strong>{{$cmd.total_txt}} €</strong></td></tr></tfoot>
+	</table>
+
+	{{if $cmd.commentaire}}<p><strong>Remarques :</strong> {{$cmd.commentaire}}</p>{{/if}}
+	{{if $public}}<p class="help">Pour toute modification ou annulation, contactez l'association.</p>{{/if}}
+	<p class="noprint"><button type="button" class="icn-btn" onclick="window.print();">Imprimer</button></p>
+</div>

@@ -1,0 +1,64 @@
+{{:include file="_gestion.html"}}
+{{:assign cmd=null}}
+{{#load type="commande" id=$_GET.id|intval}}{{:assign .="cmd"}}{{/load}}
+{{if !$cmd}}{{:redirect url="./index.html"}}{{/if}}
+{{:assign per=null}}
+{{#load type="periode" id=$cmd.periode_id|intval}}{{:assign .="per"}}{{/load}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+
+{{#form on="paye"}}
+	{{:save id=$cmd.id paye=true paye_par=$moi._name paye_le=$now|date:"d/m/Y H:i"}}
+	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
+{{/form}}
+{{#form on="pas_paye"}}
+	{{:save id=$cmd.id paye=false paye_par="" paye_le=""}}
+	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
+{{/form}}
+{{#form on="delete"}}
+	{{if !$_POST.confirme}}{{:error message="Cochez la case de confirmation pour supprimer la commande."}}{{/if}}
+	{{:delete id=$cmd.id}}
+	{{:redirect url="./commandes.html?periode=%d&ok=supprime"|args:$cmd.periode_id}}
+{{/form}}
+
+{{:admin_header title="Commande n° %d"|args:$cmd.numero}}
+{{:include file="_style.html"}}
+
+<div class="rs">
+<p class="actions">
+	{{:linkbutton shape="left" label="Retour aux commandes" href="commandes.html?periode=%d"|args:$cmd.periode_id}}
+</p>
+{{if $_GET.ok}}<p class="block confirm" style="clear: both;">Enregistré.</p>{{/if}}
+{{:form_errors}}
+</div>
+
+<div style="clear: both;"></div>
+{{:include file="_recap.html" cmd=$cmd per=$per public=false}}
+
+<div class="rs">
+<form method="post" action="">
+	<p class="submit">
+		{{if $cmd.paye}}
+			{{:button type="submit" name="pas_paye" label="Annuler le paiement" shape="left"}}
+		{{else}}
+			{{:button type="submit" name="paye" label="Marquer comme payée" shape="check" class="main"}}
+		{{/if}}
+	</p>
+</form>
+
+{{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$cmd.jeton}}
+<p class="help">Récapitulatif vu par le client (à lui renvoyer si l'e-mail n'est pas arrivé) : <span class="rs-lien">{{$lien_recu}}</span></p>
+
+<form method="post" action="" style="margin-top: 2em;">
+	<fieldset>
+		<legend>Supprimer cette commande</legend>
+		<p>
+			<input type="checkbox" name="confirme" id="f_confirme" value="1" />
+			<label for="f_confirme">Je confirme vouloir supprimer définitivement cette commande</label>
+		</p>
+		<p class="submit">{{:button type="submit" name="delete" label="Supprimer" shape="delete"}}</p>
+	</fieldset>
+</form>
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

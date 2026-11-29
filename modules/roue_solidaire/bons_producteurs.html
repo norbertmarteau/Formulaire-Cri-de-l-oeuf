@@ -1,0 +1,70 @@
+{{:http type="pdf" inline="bons_de_commande.pdf"}}{{*
+	BONS DE COMMANDE PRODUCTEURS (PDF) : une page par producteur, avec les quantités à commander
+	(détail des choix « à préciser ») et le montant à lui payer au prix producteur.
+	bons_producteurs.html?periode=ID (tous) ou &groupe=ID (un seul). Réservé aux gestionnaires.
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Bons de commande — {{$per.titre}}</title>
+{{:include file="_pdf_style.html"}}
+</head>
+<body>
+{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+	WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+	AND (:gid = '' OR json_extract(l.value, '$.groupe') = :gid);
+	:pid=$per.id :gid=$_GET.groupe|or:""}}
+	{{:assign .="total_lignes"}}
+{{/select}}
+{{#foreach from=$per.groupes item="g"}}
+	{{if !$_GET.groupe || $_GET.groupe == $g.id}}
+	{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+		WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND json_extract(l.value, '$.groupe') = :gid;
+		:pid=$per.id :gid=$g.id}}
+		{{:assign .="ng"}}
+	{{/select}}
+	{{if $ng.n}}
+	<section class="page">
+		<div class="entete">
+			<div class="logo">{{:include file="_logo_oeuf.html"}}</div>
+			<div><div class="titre t1">BON DE COMMANDE</div><div class="titre t2">La Roue solidaire — {{$per.titre}}</div></div>
+			<div class="droite">{{$per.livraison}}<br />édité le {{$now|date:"d/m/Y"}}</div>
+		</div>
+		<h1 class="qui">{{:include file="_icone.html" nom=$g.icone couleur="#ee7a2f"}} {{$g.nom}}</h1>
+		{{if $g.lieu}}<p class="sous">{{$g.lieu}}</p>{{/if}}
+		<table class="liste">
+			<thead><tr><th>Produit</th><th>Conditionnement</th><th>Précision</th><th class="n">Quantité</th><th class="n">Prix producteur</th><th class="n">Montant</th></tr></thead>
+			<tbody>
+			{{#select
+				json_extract(l.value, '$.nom') AS nom,
+				json_extract(l.value, '$.conditionnement') AS cond,
+				MAX(COALESCE(json_extract(l.value, '$.precision'), '')) AS precision,
+				replace(printf('%g', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL))), '.', ',') AS qte,
+				replace(printf('%.2f', MAX(json_extract(l.value, '$.prix_prod'))), '.', ',') AS prix_prod,
+				replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS cout
+				FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+				WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_extract(l.value, '$.groupe') = :gid
+				GROUP BY json_extract(l.value, '$.produit_id'), lower(trim(COALESCE(json_extract(l.value, '$.precision'), '')))
+				ORDER BY MIN(CAST(json_extract(l.value, '$.produit_id') AS INTEGER)), precision;
+				:pid=$per.id :gid=$g.id}}
+				<tr><td><strong>{{$nom}}</strong></td><td>{{$cond}}</td><td>{{$precision}}</td><td class="n"><strong>{{$qte}}</strong></td><td class="n">{{$prix_prod}} €</td><td class="n">{{$cout}} €</td></tr>
+			{{/select}}
+			</tbody>
+			{{#select replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS cout
+				FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+				WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_extract(l.value, '$.groupe') = :gid;
+				:pid=$per.id :gid=$g.id}}
+				<tfoot><tr><td colspan="5">Total à payer à {{$g.nom}}</td><td class="n">{{$cout}} €</td></tr></tfoot>
+			{{/select}}
+		</table>
+		<p class="note">Quantités en nombre d'unités du conditionnement (bouteilles, kg, boîtes…). Montants au prix producteur.</p>
+	</section>
+	{{/if}}
+	{{/if}}
+{{/foreach}}
+{{if !$total_lignes.n}}<section class="page"><p>Aucune commande pour l'instant.</p></section>{{/if}}
+</body>
+</html>

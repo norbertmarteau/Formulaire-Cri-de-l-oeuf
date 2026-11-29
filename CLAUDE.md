@@ -4,10 +4,8 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module (code livré en .zip à Norbert, **sur `main` seulement quand une version est validée**)
-- ⚠ Au 29/11/2026, le code de la v0.15 (en test, non validée) **n'est pas dans ce dépôt** : il est dans les zips livrés à Norbert
-  (`roue_solidaire_v0.15_installation_complete.zip`) et sur Andernach. À la reprise, partir de ce zip (le demander à Norbert)
-  ou du code installé ; le pousser sur `main` dès validation.
+- `modules/roue_solidaire/` — le module, **version 0.15 validée par Norbert le 29/11/2026** (39 fichiers) : c'est le code
+  de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (3 lots de fichiers)
 - `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association)
 - `DROITS.md` — matrice des droits (qui voit / fait quoi), à tenir à jour
@@ -31,7 +29,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - **Prix libre encadré**, pour chaque produit trois repères :
   - **prix coup de pouce** = **plancher** (minimum, permet l'accès à toutes et tous) — environ la moitié du prix producteur ;
   - **prix producteur / productrice** (ou « prix coûtant » pour l'hygiène) = prix d'achat par l'asso, le prix juste ;
-  - **prix solidaire « et + »** = repère pour donner plus — **pas de plafond**.
+  - **prix soutien « et + »** = repère pour donner plus — **pas de plafond** (champ `prix_sol` dans les données).
   « Certains donnent plus pour que d'autres puissent donner moins » ; l'asso s'inscrit dans le **droit à l'alimentation**.
 - Système actuel (2026) : PDF du catalogue sur le site lecrideloeuf.net + formulaire Framasoft à côté
   (adhésion, lieu/date de livraison, puis par producteur : produit, quantité, « mon prix », total).
@@ -61,7 +59,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - **Console** : périodes, producteurs / catégories (créables), produits, conditionnements, fourchettes de prix,
   lieux et créneaux ; **passer à une nouvelle période** en dupliquant la précédente.
 - **Tableaux de bord** : « le plus et le mieux » — par commande, par produit, par producteur (bon de commande),
-  par créneau (préparation des sacs), par mode de paiement, et bilan solidarité (montant payé / coût producteur).
+  par lieu (préparation des commandes), par mode de paiement, et bilan solidarité (montant payé / coût producteur).
 - **Commandes papier** : bon de commande vierge à imprimer (`bon_papier.html`, 3 prix + cases quantité / mon prix / total)
   et **saisie par les gestionnaires** (`saisie.html`, même hors délai, e-mail facultatif, marquée « papier » + qui a saisi).
 - **Icônes** (plus d'émojis : le moteur PDF ne les dessine pas) : 42 dessins au trait maison, choisis en menu déroulant
@@ -93,7 +91,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages (v0.15)
+## Pages (v0.15 validée)
 
 Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `panier.js`), `recu.html?c=`
 (récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).

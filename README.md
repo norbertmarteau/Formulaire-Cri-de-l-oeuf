@@ -6,7 +6,7 @@ fourchettes de prix, créneaux de livraison), tableaux de bord, suivi des paieme
 
 | Dossier | Contenu | Version |
 |---|---|---|
-| `modules/roue_solidaire/` | Module « Roue solidaire » | (pas encore validée) |
+| `modules/roue_solidaire/` | Module « Roue solidaire » | **0.15 validée** (29/11/2026) |
 | `donnees/decembre_2026.json` | Catalogue de décembre 2026 en données (import) | — |
 
 - `CLAUDE.md` : mémoire du projet (esprit, décisions, règles, pièges) — à relire en début de séance.

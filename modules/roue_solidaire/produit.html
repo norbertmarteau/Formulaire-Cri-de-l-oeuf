@@ -1,0 +1,254 @@
+{{:include file="_gestion.html"}}
+{{* Fiche produit : modification (?id=), création (?periode=&groupe=) ou copie d'un produit (?copie=) *}}
+{{:assign prod=null}}
+{{:assign per=null}}
+{{:assign src=null}}
+{{if $_GET.copie}}
+	{{#load type="produit" id=$_GET.copie|intval}}{{:assign .="src"}}{{/load}}
+	{{if !$src}}{{:redirect url="./index.html"}}{{/if}}
+	{{#load type="periode" id=$src.periode_id|intval}}{{:assign .="per"}}{{/load}}
+{{elseif $_GET.id}}
+	{{#load type="produit" id=$_GET.id|intval}}{{:assign .="prod"}}{{/load}}
+	{{if !$prod}}{{:redirect url="./index.html"}}{{/if}}
+	{{#load type="periode" id=$prod.periode_id|intval}}{{:assign .="per"}}{{/load}}
+{{else}}
+	{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{/if}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+
+{{* Nombre d'unités déjà commandées (empêche la suppression) *}}
+{{:assign deja=null}}
+{{if $prod}}
+	{{#select COUNT(*) AS n
+		FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS l
+		WHERE json_extract(c.document, '$.type') = 'commande'
+		AND CAST(json_extract(l.value, '$.produit_id') AS INTEGER) = :id;
+		:id=$prod.id}}
+		{{:assign .="deja"}}
+	{{/select}}
+{{/if}}
+
+{{#form on="delete"}}
+	{{if !$prod}}{{:error message="Produit introuvable."}}{{/if}}
+	{{if $deja.n}}{{:error message="Ce produit a déjà été commandé : il ne peut pas être supprimé. Décochez « Proposé à la commande » pour le masquer."}}{{/if}}
+	{{:delete id=$prod.id}}
+	{{:redirect url="./produits.html?periode=%d&ok=supprime"|args:$per.id}}
+{{/form}}
+
+{{#form on="save"}}
+	{{:assign nom=$_POST.nom|trim}}
+	{{:assign cond=$_POST.conditionnement|trim}}
+	{{if !$nom}}{{:error message="Indiquez le nom du produit."}}{{/if}}
+	{{if !$cond}}{{:error message="Indiquez le conditionnement (ex. : 1 litre, au kg, boîte de 6)."}}{{/if}}
+
+	{{#select
+		COUNT(*) AS groupe_ok,
+		CAST(replace(:a, ',', '.') AS REAL) AS cdp,
+		CAST(replace(:b, ',', '.') AS REAL) AS prod,
+		CAST(replace(:c, ',', '.') AS REAL) AS sol,
+		(trim(:a) != '' AND trim(:b) != '' AND trim(:c) != '') AS remplis,
+		CASE WHEN trim(:s) = '' THEN NULL ELSE CAST(replace(:s, ',', '.') AS REAL) END AS stock,
+		(CAST(replace(:a, ',', '.') AS REAL) < 0 OR CAST(replace(:b, ',', '.') AS REAL) < 0 OR CAST(replace(:c, ',', '.') AS REAL) < 0
+			OR (trim(:s) != '' AND CAST(replace(:s, ',', '.') AS REAL) < 0)) AS negatif,
+		(CAST(replace(:a, ',', '.') AS REAL) <= CAST(replace(:b, ',', '.') AS REAL)
+			AND CAST(replace(:b, ',', '.') AS REAL) <= CAST(replace(:c, ',', '.') AS REAL)) AS ordre_ok,
+		COALESCE(CAST(NULLIF(replace(trim(:ord), ',', '.'), '') AS REAL), 0) AS ordre,
+		CASE WHEN trim(COALESCE(:ic, '')) GLOB '[a-z]*' AND NOT trim(:ic) GLOB '*[^a-z_]*' THEN trim(:ic) ELSE '' END AS icone
+		FROM json_each(:g) WHERE json_extract(value, '$.id') = :gid;
+		:a=$_POST.prix_cdp|trim :b=$_POST.prix_prod|trim :c=$_POST.prix_sol|trim :s=$_POST.stock|trim
+		:g=$per.groupes|json_encode :gid=$_POST.groupe :ic=$_POST.icone :ord=$_POST.ordre}}
+		{{:assign .="v"}}
+	{{/select}}
+	{{if !$v.groupe_ok}}{{:error message="Choisissez le producteur ou la catégorie."}}{{/if}}
+	{{if !$v.remplis}}{{:error message="Indiquez les trois prix : coup de pouce, producteur et soutien."}}{{/if}}
+	{{if $v.negatif}}{{:error message="Les prix et le stock ne peuvent pas être négatifs."}}{{/if}}
+	{{if !$v.ordre_ok}}{{:error message="Vérifiez les prix : coup de pouce ≤ prix producteur ≤ prix soutien."}}{{/if}}
+
+	{{if $prod}}
+		{{:save id=$prod.id
+			groupe=$_POST.groupe
+			ordre=$v.ordre
+			nom=$nom
+			icone=$v.icone
+			conditionnement=$cond
+			prix_cdp=$v.cdp
+			prix_prod=$v.prod
+			prix_sol=$v.sol
+			libelle_prix=$_POST.libelle_prix|trim
+			local=$_POST.local|boolval
+			bio=$_POST.bio|boolval
+			precision=$_POST.precision|trim
+			description=$_POST.description|trim
+			stock=$v.stock
+			actif=$_POST.actif|boolval
+		}}
+	{{else}}
+		{{:assign u=""|uuid}}
+		{{:assign cle="prod_%s"|args:$u}}
+		{{:save key=$cle
+			type="produit"
+			periode_id=$per.id|intval
+			groupe=$_POST.groupe
+			ordre=$v.ordre
+			nom=$nom
+			icone=$v.icone
+			conditionnement=$cond
+			prix_cdp=$v.cdp
+			prix_prod=$v.prod
+			prix_sol=$v.sol
+			libelle_prix=$_POST.libelle_prix|trim
+			local=$_POST.local|boolval
+			bio=$_POST.bio|boolval
+			precision=$_POST.precision|trim
+			description=$_POST.description|trim
+			stock=$v.stock
+			actif=$_POST.actif|boolval
+		}}
+	{{/if}}
+	{{:redirect url="./produits.html?periode=%d&ok=1"|args:$per.id}}
+{{/form}}
+
+{{* Valeurs affichées : saisie en cours (après une erreur), sinon la fiche, sinon des valeurs par défaut *}}
+{{:assign f=$prod}}
+{{if !$prod}}
+	{{:assign f=null}}
+	{{:assign var="f.groupe" value=$_GET.groupe}}
+	{{:assign var="f.actif" value=true}}
+	{{:assign var="f.local" value=true}}
+	{{:assign var="f.libelle_prix" value="prix producteur"}}
+	{{#select COALESCE(MAX(CAST(json_extract(document, '$.ordre') AS INTEGER)), 0) + 1 AS o
+		FROM module_data_roue_solidaire
+		WHERE json_extract(document, '$.type') = 'produit' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND json_extract(document, '$.groupe') = :g;
+		:pid=$per.id :g=$_GET.groupe}}
+		{{:assign .="ord"}}
+	{{/select}}
+	{{:assign var="f.ordre" value=$ord.o}}
+{{/if}}
+{{if $src}}
+	{{:assign f=$src}}
+	{{:assign var="f.ordre" value="%f+0.5"|math:$src.ordre}}
+{{/if}}
+{{if $_POST.nom}}{{:assign f=$_POST}}{{/if}}
+
+{{if $prod}}
+	{{:admin_header title="Produit : %s"|args:$prod.nom}}
+{{elseif $src}}
+	{{:admin_header title="Copie de « %s »"|args:$src.nom}}
+{{else}}
+	{{:admin_header title="Nouveau produit — %s"|args:$per.titre}}
+{{/if}}
+{{:include file="_style.html"}}
+{{:include file="_icones.html"}}
+
+<div class="rs">
+<p class="actions">{{:linkbutton shape="left" label="Retour aux produits" href="produits.html?periode=%d"|args:$per.id}}</p>
+{{if $src}}<p class="block help" style="clear: both;">Copie de « {{$src.nom}} ({{$src.conditionnement}}) » : modifiez ce qui change (conditionnement, prix…) puis enregistrez. La copie sera placée juste après le produit d'origine.</p>{{/if}}
+{{:form_errors}}
+
+<form method="post" action="">
+	<fieldset style="clear: both;">
+		<legend>Le produit</legend>
+		<dl>
+			<dt><label for="f_groupe">Producteur / catégorie</label></dt>
+			<dd>
+				<select name="groupe" id="f_groupe">
+				{{#foreach from=$per.groupes item="g"}}
+					<option value="{{$g.id}}" {{if $g.id == $f.groupe}}selected="selected"{{/if}}>{{$g.nom}}{{if $g.lieu}} — {{$g.lieu}}{{/if}}</option>
+				{{/foreach}}
+				</select>
+			</dd>
+			<dt><label for="f_nom">Nom</label> <b>(obligatoire)</b></dt>
+			<dd><input type="text" name="nom" id="f_nom" size="50" value="{{$f.nom}}" required="required" placeholder="Jus de pomme" /></dd>
+			<dt>Icône (facultatif)</dt>
+			<dd>{{:include file="_icones_select.html" champ="icone" choix=$f.icone}}</dd>
+			<dt><label for="f_cond">Conditionnement</label> <b>(obligatoire)</b></dt>
+			<dd><input type="text" name="conditionnement" id="f_cond" size="30" value="{{$f.conditionnement}}" required="required" placeholder="1 litre, au kg, boîte de 6…" /></dd>
+			<dd class="help">C'est l'unité commandée : la quantité saisie par le client compte des « {{$f.conditionnement|or:"unités"}} ».</dd>
+			<dt><label for="f_ordre">Ordre d'affichage</label></dt>
+			<dd><input type="number" name="ordre" id="f_ordre" value="{{$f.ordre}}" step="any" style="width: 5em;" />
+				<span class="help">plus simple : les flèches ▲ ▼ de la liste des produits</span></dd>
+			<dt>
+				<input type="checkbox" name="local" id="f_local" value="1" {{if $f.local}}checked="checked"{{/if}} /> <label for="f_local">LOCAL</label>
+				&nbsp;
+				<input type="checkbox" name="bio" id="f_bio" value="1" {{if $f.bio}}checked="checked"{{/if}} /> <label for="f_bio">BIO</label>
+			</dt>
+			<dt><label for="f_precision">Question « à préciser » (facultatif)</label></dt>
+			<dd><input type="text" name="precision" id="f_precision" size="60" value="{{$f.precision}}" placeholder="Pomme ou pomme-poire ?" /></dd>
+			<dd class="help">Si elle est remplie, le client devra y répondre pour commander ce produit.</dd>
+			<dt><label for="f_desc">Description (facultatif)</label></dt>
+			<dd><textarea name="description" id="f_desc" cols="70" rows="3">{{$f.description}}</textarea></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>Prix (par unité, en euros)</legend>
+		<dl>
+			<dt><label for="f_cdp">Prix coup de pouce</label> — <strong>minimum accepté</strong></dt>
+			<dd><input type="number" name="prix_cdp" id="f_cdp" value="{{$f.prix_cdp}}" step="0.01" min="0" required="required" /> €</dd>
+			<dt><label for="f_prod">Prix producteur</label></dt>
+			<dd><input type="number" name="prix_prod" id="f_prod" value="{{$f.prix_prod}}" step="0.01" min="0" required="required" /> €
+				&nbsp; <button type="button" id="f_calc" class="icn-btn">Calculer les deux autres (50 % et + 10 %)</button></dd>
+			<dt><label for="f_lib">Nom affiché pour ce prix</label></dt>
+			<dd>
+				<input type="text" name="libelle_prix" id="f_lib" value="{{$f.libelle_prix}}" size="30" list="libelles" />
+				<datalist id="libelles">
+					<option value="prix producteur"></option>
+					<option value="prix productrice"></option>
+					<option value="prix apicultrice récoltante"></option>
+					<option value="prix coûtant"></option>
+				</datalist>
+			</dd>
+			<dt><label for="f_sol">Prix soutien</label> — repère « et + », sans plafond</dt>
+			<dd><input type="number" name="prix_sol" id="f_sol" value="{{$f.prix_sol}}" step="0.01" min="0" required="required" /> € et +</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>Disponibilité</legend>
+		<dl>
+			<dt><label for="f_stock">Stock disponible (facultatif)</label></dt>
+			<dd><input type="number" name="stock" id="f_stock" value="{{$f.stock}}" step="any" min="0" style="width: 7em;" /></dd>
+			<dd class="help">Vide = illimité (rien n'est affiché au client). Une fois le stock atteint, le produit apparaît « épuisé ».</dd>
+			<dt>
+				<input type="checkbox" name="actif" id="f_actif" value="1" {{if $f.actif}}checked="checked"{{/if}} />
+				<label for="f_actif">Proposé à la commande</label>
+			</dt>
+		</dl>
+	</fieldset>
+
+	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
+</form>
+
+{{if $prod}}
+<form method="post" action="" style="margin-top: 2em;">
+	<fieldset>
+		<legend>Supprimer ce produit</legend>
+		{{if $deja.n}}
+			<p class="help">Ce produit a déjà été commandé : il ne peut pas être supprimé. Décochez « Proposé à la commande » pour le masquer.</p>
+		{{else}}
+			<p class="submit">{{:button type="submit" name="delete" label="Supprimer le produit" shape="delete"}}</p>
+		{{/if}}
+	</fieldset>
+</form>
+{{/if}}
+</div>
+
+{{:include file="_icones_palette.html"}}
+<script type="text/javascript">
+(function () {
+	// Aide à la saisie : propose coup de pouce = moitié du prix producteur et soutien = + 10 % (arrondis au 5 centimes)
+	var b = document.getElementById('f_calc');
+	if (!b) return;
+	b.onclick = function () {
+		var p = parseFloat((document.getElementById('f_prod').value || '').replace(',', '.'));
+		if (!(p > 0)) { alert('Indiquez d\'abord le prix producteur.'); return; }
+		var arr = function (x) { return (Math.round(x * 20) / 20).toFixed(2); };
+		document.getElementById('f_cdp').value = arr(p / 2);
+		document.getElementById('f_sol').value = arr(p * 1.1);
+	};
+})();
+</script>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

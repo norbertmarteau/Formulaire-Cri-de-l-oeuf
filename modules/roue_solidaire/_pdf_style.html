@@ -1,0 +1,34 @@
+{{* Mise en page commune des documents PDF de gestion (bons de commande, préparation des commandes). *}}
+{{:include file="_polices.html"}}
+{{:include file="_icones.html"}}
+<style>
+@page { size: A4; margin: 12mm 12mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "Open Sans", "DejaVu Sans", Arial, sans-serif; font-size: 10pt; color: #2b2b2b; margin: 0; }
+.titre { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; line-height: 1.05; margin: 0; }
+section.page + section.page { page-break-before: always; break-before: page; }
+.entete { display: table; width: 100%; border-bottom: 1mm dotted #ee7a2f; padding-bottom: 2mm; margin-bottom: 5mm; }
+.entete > * { display: table-cell; vertical-align: middle; }
+.entete .logo { width: 20mm; } .entete .logo img { width: 17mm; }
+.entete .t1 { font-weight: 900; font-size: 22pt; color: #ee7a2f; }
+.entete .t2 { font-weight: 400; font-size: 13pt; color: #f4a81d; }
+.entete .droite { text-align: right; font-size: 8.5pt; color: #666; }
+h1.qui { font-family: "Londrina Solid", sans-serif; font-weight: 400; font-size: 24pt; color: #4e7f2a; margin: 0 0 1mm; }
+h1.qui .rs-ico { width: 1em; height: 1em; vertical-align: -.12em; }
+.sous { color: #666; margin: 0 0 5mm; }
+table.liste { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+table.liste th { background: #4e7f2a; color: #fff; text-align: left; padding: 1.8mm 2mm; font-size: 9pt; }
+table.liste td { border-bottom: .3mm solid #d9e4cd; padding: 1.8mm 2mm; vertical-align: top; }
+table.liste tr:nth-child(even) td { background: #f4f8ee; }
+table.liste .n { text-align: right; white-space: nowrap; }
+table.liste tfoot td { font-weight: 700; border-top: .6mm solid #4e7f2a; background: #fff !important; font-size: 11pt; }
+h2.creneau { font-family: "Londrina Solid", sans-serif; font-weight: 400; font-size: 17pt; color: #ee7a2f; margin: 6mm 0 2mm; break-after: avoid; page-break-after: avoid; }
+.commande { border: .4mm solid #cfdcc0; border-radius: 2mm; padding: 2.5mm 3.5mm; margin-bottom: 3mm; break-inside: avoid; page-break-inside: avoid; }
+.commande .qui { font-weight: 700; font-size: 11pt; }
+.commande ul { list-style: none; padding: 0; margin: 1.5mm 0 0; }
+.commande li { padding: .6mm 0; }
+.commande li .case { display: inline-block; width: 3.6mm; height: 3.6mm; border: .35mm solid #555; border-radius: .6mm; margin-right: 2mm; vertical-align: -.5mm; }
+.badge { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 0 1.8mm; border-radius: 1mm; margin-left: 1.5mm; }
+.paye { background: #dcecc4; color: #2f5d2a; } .encaisser { background: #fde3cf; color: #b4501a; }
+.note { font-size: 8.5pt; color: #666; }
+</style>

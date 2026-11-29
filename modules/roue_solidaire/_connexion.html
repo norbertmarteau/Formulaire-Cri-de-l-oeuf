@@ -1,0 +1,5 @@
+{{* Page réservée aux personnes connectées : sinon, renvoi vers la page de connexion de Paheko *}}
+{{if !$logged_user.id}}
+	{{:redirect url="%slogin.php"|args:$admin_url}}
+	{{:error message="Vous devez être connecté·e pour accéder à cette page." code=403}}
+{{/if}}

@@ -1,0 +1,54 @@
+{{:include file="_gestion.html"}}
+{{if !$droits.admin}}
+	{{:redirect url="./index.html"}}
+	{{:error message="Réservé aux administrateurs de Paheko." code=403}}
+{{/if}}
+
+{{#form on="save"}}
+	{{* On ne garde que des identifiants de catégories qui existent vraiment *}}
+	{{#select json_group_array(c.id) AS liste FROM users_categories AS c
+		WHERE EXISTS (SELECT 1 FROM json_each(:g) WHERE CAST(value AS INTEGER) = c.id);
+		:g=$_POST.cats_gerer|json_encode}}
+		{{:assign .="cats"}}
+	{{/select}}
+	{{:save key="config" cats_gerer=$cats.liste|json_decode}}
+	{{:redirect url="./config.html?ok=1"}}
+{{/form}}
+
+{{:admin_header title="Roue solidaire — Configuration"}}
+{{:include file="_style.html"}}
+
+<div class="rs">
+<p class="actions">{{:linkbutton shape="left" label="Retour" href="index.html"}}</p>
+{{if $_GET.ok}}<p class="block confirm">Configuration enregistrée.</p>{{/if}}
+{{:form_errors}}
+
+<form method="post" action="">
+	<fieldset>
+		<legend>Qui peut gérer la Roue solidaire ?</legend>
+		<p class="help">
+			Les personnes des catégories cochées peuvent tout gérer : périodes, produits, prix, commandes, paiements, exports.
+			Les administrateurs de Paheko ont toujours tous les droits. Les clients, eux, n'ont pas besoin de compte :
+			ils commandent avec le lien public de la période.
+		</p>
+		<table class="list" style="max-width: 40em;">
+			<thead><tr><th>Catégorie de membres</th><th>Gérer</th></tr></thead>
+			<tbody>
+			{{#select c.id, c.name,
+				EXISTS (SELECT 1 FROM json_each(:g) WHERE CAST(value AS INTEGER) = c.id) AS g
+				FROM users_categories AS c ORDER BY c.name COLLATE NOCASE;
+				:g=$module.config.cats_gerer|json_encode}}
+				<tr>
+					<th>{{$name}}</th>
+					<td><input type="checkbox" name="cats_gerer[]" id="f_g{{$id}}" value="{{$id}}" {{if $g}}checked="checked"{{/if}} /> <label for="f_g{{$id}}">Gérer</label></td>
+				</tr>
+			{{/select}}
+			</tbody>
+		</table>
+	</fieldset>
+	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
+</form>
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

@@ -1,0 +1,20 @@
+{{*
+	Récapitulatif PUBLIC d'une commande, par son jeton secret : recu.html?c=JETON
+	(lien affiché juste après la commande et envoyé par e-mail). Lecture seule.
+*}}
+{{:assign cmd=null}}
+{{if $_GET.c}}
+	{{#load type="commande" jeton=$_GET.c|trim}}{{:assign .="cmd"}}{{/load}}
+{{/if}}
+{{if !$cmd}}
+	{{:error message="Ce récapitulatif de commande est introuvable. Vérifiez le lien reçu." code=404}}
+{{/if}}
+{{:assign per=null}}
+{{#load type="periode" id=$cmd.periode_id|intval}}{{:assign .="per"}}{{/load}}
+
+{{:admin_header title="Votre commande à la Roue solidaire" layout="public"}}
+{{:include file="_style.html"}}
+{{:include file="_recap.html" cmd=$cmd per=$per public=true}}
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

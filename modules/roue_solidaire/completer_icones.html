@@ -1,0 +1,61 @@
+{{:include file="_gestion.html"}}
+{{*
+	Complète les icônes MANQUANTES d'une période (produits et producteurs sans icône, ou avec un ancien émoji)
+	en reprenant celles de l'exemple de décembre 2026, par nom de produit / de producteur.
+	Les icônes déjà choisies ne sont pas modifiées.
+*}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+
+{{#form on="completer"}}
+	{{:include file="_exemple_decembre_2026_v2.html" capture="ex"}}
+	{{#select
+		(SELECT json_group_array(json_object('id', x.id, 'icone', x.ic)) FROM (
+			SELECT p.id, MIN(json_extract(e.value, '$.icone')) AS ic
+			FROM module_data_roue_solidaire AS p, json_each(:ex, '$.produits') AS e
+			WHERE json_extract(p.document, '$.type') = 'produit'
+			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND (COALESCE(json_extract(p.document, '$.icone'), '') = '' OR json_extract(p.document, '$.icone') GLOB '*[^a-z_]*')
+			AND lower(trim(json_extract(e.value, '$.nom'))) = lower(trim(json_extract(p.document, '$.nom')))
+			AND COALESCE(json_extract(e.value, '$.icone'), '') != '' AND NOT json_extract(e.value, '$.icone') GLOB '*[^a-z_]*'
+			GROUP BY p.id) AS x) AS produits,
+		(SELECT json_group_array(json(y.o)) FROM (
+			SELECT json_object(
+				'id', json_extract(g.value, '$.id'),
+				'nom', json_extract(g.value, '$.nom'),
+				'lieu', COALESCE(json_extract(g.value, '$.lieu'), ''),
+				'icone', CASE
+					WHEN COALESCE(json_extract(g.value, '$.icone'), '') != '' AND NOT json_extract(g.value, '$.icone') GLOB '*[^a-z_]*'
+						THEN json_extract(g.value, '$.icone')
+					ELSE COALESCE((SELECT json_extract(e.value, '$.icone') FROM json_each(:ex, '$.groupes') AS e
+						WHERE lower(trim(json_extract(e.value, '$.nom'))) = lower(trim(json_extract(g.value, '$.nom')))
+						AND NOT COALESCE(json_extract(e.value, '$.icone'), '') GLOB '*[^a-z_]*' LIMIT 1), '') END) AS o
+			FROM json_each(:gr) AS g ORDER BY g.key) AS y) AS groupes;
+		:ex=$ex :pid=$per.id :gr=$per.groupes|json_encode}}
+		{{:assign .="r"}}
+	{{/select}}
+	{{:save id=$per.id groupes=$r.groupes|json_decode}}
+	{{:assign liste=$r.produits|json_decode}}
+	{{#foreach from=$liste item="p"}}
+		{{:save id=$p.id icone=$p.icone}}
+	{{/foreach}}
+	{{:redirect url="./produits.html?periode=%d&ok=icones"|args:$per.id}}
+{{/form}}
+
+{{:admin_header title="Compléter les icônes — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+<div class="rs">
+<p class="actions">{{:linkbutton shape="left" label="Retour aux produits" href="produits.html?periode=%d"|args:$per.id}}</p>
+{{:form_errors}}
+<form method="post" action="">
+	<fieldset style="clear: both;">
+		<legend>Compléter les icônes manquantes</legend>
+		<p>Les produits et producteurs <strong>sans icône</strong> (ou avec un ancien émoji) reçoivent l'icône de l'exemple de décembre 2026
+		qui porte le même nom. Les icônes déjà choisies ne changent pas. Les produits qui n'existent pas dans l'exemple restent sans icône.</p>
+		<p class="submit">{{:button type="submit" name="completer" label="Compléter les icônes" shape="right" class="main"}}</p>
+	</fieldset>
+</form>
+</div>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

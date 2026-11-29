@@ -1,0 +1,353 @@
+{{*
+	PAGE PUBLIQUE DE COMMANDE, accessible SANS compte, par le lien secret de la période :
+	public.html?p=JETON  (lien affiché dans la page « Période » de la console).
+	Sécurité : tout est recalculé côté serveur (produits de CETTE période, prix ≥ coup de pouce, quantités,
+	créneau, mode de paiement, période ouverte et avant la date limite). Rien n'est repris tel quel du navigateur.
+*}}
+{{:assign per=null}}
+{{if $_GET.p}}
+	{{#load type="periode" jeton=$_GET.p|trim}}{{:assign .="per"}}{{/load}}
+{{/if}}
+{{if !$per}}
+	{{:error message="Ce lien de commande n'est pas valide. Vérifiez le lien reçu de l'association." code=404}}
+{{/if}}
+
+{{#select
+	(:o = 1 AND datetime('now', 'localtime') < datetime(replace(:d, 'T', ' '))) AS ouvert,
+	strftime('%d/%m/%Y à %Hh%M', replace(:d, 'T', ' ')) AS limite_txt;
+	:o=$per.ouverte|intval :d=$per.date_limite}}
+	{{:assign .="etat"}}
+{{/select}}
+
+{{* ======================= ENREGISTREMENT DE LA COMMANDE ======================= *}}
+{{#form on="commander"}}
+	{{if !$etat.ouvert}}{{:error message="Les commandes sont closes pour cette période."}}{{/if}}
+	{{:captcha verify=true}}
+
+	{{:assign c_nom=$_POST.nom|trim}}
+	{{:assign c_prenom=$_POST.prenom|trim}}
+	{{:assign c_email=$_POST.email|trim}}
+	{{:assign c_tel=$_POST.tel|trim}}
+	{{if !$c_nom || !$c_prenom}}{{:error message="Indiquez votre nom et votre prénom."}}{{/if}}
+	{{if !$c_email}}{{:error message="Indiquez votre adresse e-mail : le récapitulatif de la commande y sera envoyé."}}{{/if}}
+	{{:assign email_ok=$c_email|check_email}}
+	{{if !$email_ok}}{{:error message="L'adresse e-mail ne semble pas valide."}}{{/if}}
+
+	{{#select
+		(:a IN ('a_jour', 'incertain', 'souhaite')) AS adhesion_ok,
+		(:m IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique')) AS paiement_ok,
+		(SELECT trim(json_extract(value, '$.lieu')) || ' — ' || trim(json_extract(value, '$.quand'))
+			|| CASE WHEN trim(COALESCE(json_extract(value, '$.adresse'), '')) != '' THEN ' (' || trim(json_extract(value, '$.adresse')) || ')' ELSE '' END
+			FROM json_each(:cr) WHERE json_extract(value, '$.id') = :c LIMIT 1) AS creneau_txt;
+		:a=$_POST.adhesion :m=$_POST.paiement :cr=$per.creneaux|json_encode :c=$_POST.creneau}}
+		{{:assign .="ctl"}}
+	{{/select}}
+	{{if !$ctl.adhesion_ok}}{{:error message="Indiquez où vous en êtes de votre adhésion à l'association."}}{{/if}}
+	{{if !$ctl.creneau_txt}}{{:error message="Choisissez le lieu et la date où vous récupérerez votre commande."}}{{/if}}
+	{{if !$ctl.paiement_ok}}{{:error message="Indiquez comment vous réglerez votre commande."}}{{/if}}
+
+	{{* Lignes du panier, recalculées à partir des produits de la période *}}
+	{{#select
+		json_group_array(json_object(
+			'produit_id', l.id, 'groupe', l.groupe, 'nom', l.nom, 'conditionnement', l.cond, 'precision', l.prec,
+			'qte', l.qte, 'prix', round(l.prix, 2), 'montant', round(l.qte * l.prix, 2), 'prix_prod', l.prix_prod,
+			'qte_txt', replace(printf('%g', l.qte), '.', ','),
+			'prix_txt', replace(printf('%.2f', l.prix), '.', ','),
+			'montant_txt', replace(printf('%.2f', round(l.qte * l.prix, 2)), '.', ','))) AS lignes,
+		COUNT(*) AS nb,
+		round(TOTAL(round(l.qte * l.prix, 2)), 2) AS total,
+		replace(printf('%.2f', round(TOTAL(round(l.qte * l.prix, 2)), 2)), '.', ',') AS total_txt,
+		group_concat(CASE WHEN l.prix IS NULL THEN '« ' || l.nom || ' (' || l.cond || ') »' END, ', ') AS sans_prix,
+		group_concat(CASE WHEN l.prix IS NOT NULL AND l.prix < l.cdp - 0.001
+			THEN 'le prix minimum pour « ' || l.nom || ' (' || l.cond || ') » est ' || replace(printf('%.2f', l.cdp), '.', ',') || ' €' END, ' ; ') AS trop_bas,
+		group_concat(CASE WHEN l.question != '' AND l.prec = '' THEN '« ' || l.nom || ' » (' || l.question || ')' END, ' ; ') AS a_preciser,
+		group_concat(CASE WHEN l.epuise THEN '« ' || l.nom || ' (' || l.cond || ') »' END, ', ') AS epuises,
+		SUM(l.qte > 1000) AS trop
+		FROM (
+			SELECT p.id,
+				json_extract(p.document, '$.groupe') AS groupe,
+				json_extract(p.document, '$.nom') AS nom,
+				json_extract(p.document, '$.conditionnement') AS cond,
+				CAST(json_extract(p.document, '$.prix_cdp') AS REAL) AS cdp,
+				CAST(json_extract(p.document, '$.prix_prod') AS REAL) AS prix_prod,
+				COALESCE(json_extract(p.document, '$.precision'), '') AS question,
+				CAST(replace(trim(COALESCE(json_extract(:q, '$.p' || p.id), '')), ',', '.') AS REAL) AS qte,
+				CASE WHEN trim(COALESCE(json_extract(:px, '$.p' || p.id), '')) = '' THEN NULL
+					ELSE CAST(replace(trim(json_extract(:px, '$.p' || p.id)), ',', '.') AS REAL) END AS prix,
+				substr(trim(COALESCE(json_extract(:pr, '$.p' || p.id), '')), 1, 200) AS prec,
+				(COALESCE(json_extract(p.document, '$.stock'), '') != ''
+					AND (SELECT TOTAL(CAST(json_extract(cl.value, '$.qte') AS REAL))
+						FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS cl
+						WHERE json_extract(c.document, '$.type') = 'commande'
+						AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+						AND CAST(json_extract(cl.value, '$.produit_id') AS INTEGER) = p.id)
+					>= CAST(json_extract(p.document, '$.stock') AS REAL)) AS epuise
+			FROM module_data_roue_solidaire AS p
+			WHERE json_extract(p.document, '$.type') = 'produit'
+			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND COALESCE(json_extract(p.document, '$.actif'), 1) = 1
+		) AS l
+		WHERE l.qte > 0;
+		:q=$_POST.q|json_encode :px=$_POST.px|json_encode :pr=$_POST.pr|json_encode :pid=$per.id}}
+		{{:assign .="calc"}}
+	{{/select}}
+
+	{{if !$calc.nb}}{{:error message="Votre panier est vide : indiquez une quantité pour au moins un produit."}}{{/if}}
+	{{if $calc.trop}}{{:error message="Une quantité semble trop grande : vérifiez votre saisie."}}{{/if}}
+	{{if $calc.epuises}}{{:error message="Désolé, ces produits viennent d'être épuisés : %s. Retirez-les de votre commande."|args:$calc.epuises}}{{/if}}
+	{{if $calc.sans_prix}}{{:error message="Indiquez votre prix pour : %s."|args:$calc.sans_prix}}{{/if}}
+	{{if $calc.trop_bas}}{{:error message="Votre prix est en dessous du prix coup de pouce : %s."|args:$calc.trop_bas}}{{/if}}
+	{{if $calc.a_preciser}}{{:error message="Merci de préciser votre choix pour : %s."|args:$calc.a_preciser}}{{/if}}
+	{{if !$_POST.rgpd}}{{:error message="Merci d'accepter l'utilisation de vos coordonnées pour la gestion de la commande."}}{{/if}}
+
+	{{#select COALESCE(MAX(CAST(json_extract(document, '$.numero') AS INTEGER)), 0) + 1 AS n
+		FROM module_data_roue_solidaire
+		WHERE json_extract(document, '$.type') = 'commande' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER);
+		:pid=$per.id}}
+		{{:assign .="num"}}
+	{{/select}}
+
+	{{:assign u=""|uuid}}
+	{{:assign cle="cmd_%s"|args:$u}}
+	{{:assign jeton=""|uuid}}
+	{{:assign maintenant=$now|date:"Y-m-d H:i"}}
+	{{:save key=$cle
+		type="commande"
+		periode_id=$per.id|intval
+		jeton=$jeton
+		numero=$num.n
+		nom=$c_nom
+		prenom=$c_prenom
+		email=$c_email
+		tel=$c_tel
+		adhesion=$_POST.adhesion
+		creneau=$_POST.creneau
+		creneau_txt=$ctl.creneau_txt
+		paiement=$_POST.paiement
+		lignes=$calc.lignes|json_decode
+		total=$calc.total
+		total_txt=$calc.total_txt
+		commentaire=$_POST.commentaire|trim
+		date=$maintenant
+		rgpd=$maintenant
+		paye=false
+	}}
+
+	{{* E-mail récapitulatif (certains e-mails peuvent ne pas arriver : le récapitulatif s'affiche aussi à l'écran) *}}
+	{{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$jeton}}
+	{{:include file="_mail.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
+	{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps}}
+
+	{{:redirect url="./recu.html?c=%s&ok=1"|args:$jeton}}
+{{/form}}
+
+{{* ======================= AFFICHAGE ======================= *}}
+{{:admin_header title="La Roue solidaire — %s"|args:$per.titre layout="public"}}
+{{:include file="_style.html"}}
+{{:include file="_icones.html"}}
+
+<style>
+.rs-public { max-width: 62em; }
+.rs-public .rs-intro { border: 2px solid var(--rs-vert); border-radius: .6em; overflow: hidden; margin: 1em 0 1.5em; }
+.rs-public .rs-intro .entete { background: var(--rs-vert); color: #fff; padding: .6em 1em; font-size: 1.15em; font-weight: bold; }
+.rs-public .rs-intro .corps { padding: .7em 1em; background: #fff; }
+.rs-public .rs-intro .limite { padding: .5em 1em; background: var(--rs-orange-clair); border-top: 1px solid #f3b993; }
+.rs-public .rs-choix { display: flex; flex-direction: column; gap: .4em; }
+.rs-public .rs-prod { display: grid; grid-template-columns: minmax(0, 1fr) 7em 10em 5.5em; gap: .3em .8em; align-items: center; padding: .6em .2em; border-bottom: 1px solid #e3e3e3; }
+.rs-public .rs-prod .nom { font-weight: bold; }
+.rs-public .rs-prod .icone { color: var(--rs-vert); font-size: 1.15em; }
+.rs-public h3.rs-groupe .rs-ico { color: var(--rs-orange); }
+.rs-public .rs-prod .reperes, .rs-public .rs-prod .desc { font-size: .85em; color: #555; margin-top: .15em; }
+.rs-public .rs-prod label { display: flex; flex-direction: column; margin: 0; }
+.rs-public .rs-prod label.precision { font-size: .85em; color: #555; margin-top: .3em; max-width: 22em; }
+.rs-public .rs-prod label { min-width: 0; }
+.rs-public .rs-prod input.rs-q, .rs-public .rs-prod input.rs-p, .rs-public .rs-prod input.rs-pr {
+	width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
+	padding: .25em .4em !important; margin: 0 !important; min-height: 0; }
+.rs-public .rs-prod input.rs-q, .rs-public .rs-prod input.rs-p { text-align: right; }
+.rs-public .rs-prod label.precision { max-width: 18em; }
+.rs-public .rs-prod .mini { font-size: .75em; color: #555; text-align: center; white-space: nowrap; line-height: 1.3; }
+.rs-public .rs-prod .mini.plancher, .rs-public .rs-prod .mini.soutien {
+	display: block; font-size: .8em; font-weight: bold; border-radius: .25em; padding: .1em .5em; }
+.rs-public .rs-prod .mini.plancher { background: #fdf0e8; color: #a4461a; border: 1px solid #f3b993; margin-bottom: .25em; }
+.rs-public .rs-prod .mini.soutien { background: #e8f0fb; color: #2b5797; border: 1px solid #b7cbe8; margin-top: .25em; }
+.rs-public .rs-prod .mini.unite { display: block; margin-top: .25em; font-size: .8em; font-weight: bold; color: #333;
+	background: #f1f1f1; border: 1px solid #d5d5d5; border-radius: .25em; padding: .1em .4em; white-space: normal; line-height: 1.2; }
+.rs-public .rs-prod .rs-lt { text-align: right; font-weight: bold; white-space: nowrap; }
+.rs-public .rs-err { grid-column: 1 / -1; color: #a01c1c; font-weight: bold; font-size: .9em; }
+.rs-public .rs-prod.erreur input.rs-p { border-color: #a01c1c; background: #fdeaea; }
+.rs-public .rs-prod.choisi { background: var(--rs-vert-clair); }
+.rs-public #rs-panier { position: sticky; bottom: 0; z-index: 5; background: #fff; border: 2px solid var(--rs-vert); border-radius: .6em .6em 0 0; padding: .6em 1em; margin-top: 1.5em; box-shadow: 0 -3px 10px rgba(0,0,0,.12); }
+.rs-public #rs-panier .ligne1 { display: flex; flex-wrap: wrap; gap: .5em 1.5em; align-items: center; justify-content: space-between; }
+.rs-public #rs-panier .total { font-size: 1.3em; font-weight: bold; color: var(--rs-vert-fonce); }
+.rs-public #rs-panier ul { margin: .5em 0 0; padding-left: 1.2em; max-height: 40vh; overflow: auto; font-size: .9em; }
+.rs-public #rs-panier .msg { color: #a01c1c; font-weight: bold; }
+@media (max-width: 600px) {
+	.rs-public .rs-prod { grid-template-columns: 7em 10em minmax(0, 1fr); }
+	.rs-public .rs-prod .info { grid-column: 1 / -1; }
+}
+</style>
+
+<div class="rs rs-public">
+
+<section class="rs-intro">
+	<div class="entete">La Roue solidaire — {{$per.titre}}{{if $per.livraison}} · {{$per.livraison}}{{/if}}</div>
+	{{if $per.intro}}<div class="corps web-content">{{$per.intro|escape|markdown|replace:"&amp;":"&"|raw}}</div>{{/if}}
+	<div class="limite">
+		Commandes jusqu'au <strong>{{$etat.limite_txt}}</strong>.
+		<a href="catalogue.html?p={{$per.jeton}}" target="_blank">Télécharger le catalogue (PDF)</a>
+	</div>
+</section>
+
+{{if !$etat.ouvert}}
+	<p class="block alert">Les commandes sont closes pour cette période. Merci et à bientôt !</p>
+{{else}}
+
+{{:form_errors}}
+
+<form method="post" action="" id="rs-form">
+
+	<fieldset>
+		<legend>1. Vos coordonnées</legend>
+		<dl>
+			<dt><label for="f_nom">Nom</label> <b>(obligatoire)</b></dt>
+			<dd><input type="text" name="nom" id="f_nom" value="{{$_POST.nom}}" size="25" required="required" /></dd>
+			<dt><label for="f_prenom">Prénom</label> <b>(obligatoire)</b></dt>
+			<dd><input type="text" name="prenom" id="f_prenom" value="{{$_POST.prenom}}" size="25" required="required" /></dd>
+			<dt><label for="f_email">E-mail</label> <b>(obligatoire)</b></dt>
+			<dd><input type="email" name="email" id="f_email" value="{{$_POST.email}}" size="30" required="required" /></dd>
+			<dt><label for="f_tel">Téléphone</label></dt>
+			<dd><input type="tel" name="tel" id="f_tel" value="{{$_POST.tel}}" size="16" /></dd>
+		</dl>
+		<p><strong>Pour commander, vous devez être adhérent·e de l'association Le Cri de l'œuf</strong> <b>(obligatoire)</b></p>
+		<div class="rs-choix">
+			<span><input type="radio" name="adhesion" id="f_adh1" value="a_jour" {{if $_POST.adhesion == "a_jour"}}checked="checked"{{/if}} required="required" /> <label for="f_adh1">Je suis adhérent·e, à jour de ma cotisation</label></span>
+			<span><input type="radio" name="adhesion" id="f_adh2" value="incertain" {{if $_POST.adhesion == "incertain"}}checked="checked"{{/if}} /> <label for="f_adh2">Je ne suis pas sûr·e d'être à jour</label></span>
+			<span><input type="radio" name="adhesion" id="f_adh3" value="souhaite" {{if $_POST.adhesion == "souhaite"}}checked="checked"{{/if}} /> <label for="f_adh3">Je ne suis pas adhérent·e mais je souhaiterais le devenir</label></span>
+		</div>
+	</fieldset>
+
+	<fieldset>
+		<legend>2. Où et quand récupérer votre commande ?</legend>
+		<div class="rs-choix">
+		{{#foreach from=$per.creneaux key="i" item="c"}}
+			<span>
+				<input type="radio" name="creneau" id="f_cr{{$i}}" value="{{$c.id}}" {{if $_POST.creneau == $c.id}}checked="checked"{{/if}} required="required" />
+				<label for="f_cr{{$i}}"><strong>{{$c.lieu}}</strong> — {{$c.quand}}{{if $c.adresse}} <span class="rs-aide">({{$c.adresse}})</span>{{/if}}</label>
+			</span>
+		{{/foreach}}
+		</div>
+	</fieldset>
+
+	<fieldset>
+		<legend>3. Vos produits</legend>
+		<p class="help">
+			Pour chaque produit, indiquez la <strong>quantité</strong> (bouteilles, kilos, boîtes… selon le conditionnement)
+			et <strong>votre prix</strong> par unité : à partir du prix coup de pouce, le prix qui est le plus juste pour vous.
+			Le total se met à jour dans le panier en bas de l'écran.
+		</p>
+
+		{{#foreach from=$per.groupes item="g"}}
+			<h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>
+			{{#select p.id,
+				json_extract(p.document, '$.icone') AS icone,
+				json_extract(p.document, '$.nom') AS nom,
+				json_extract(p.document, '$.conditionnement') AS cond,
+				CASE lower(trim(json_extract(p.document, '$.conditionnement')))
+					WHEN 'au kg' THEN 'kg'
+					WHEN 'au litre' THEN 'litre(s)'
+					WHEN 'à la pièce' THEN 'pièce(s)'
+					WHEN 'à l''unité' THEN 'unité(s)'
+					ELSE '× ' || json_extract(p.document, '$.conditionnement') END AS unite,
+				COALESCE(json_extract(p.document, '$.precision'), '') AS question,
+				json_extract(p.document, '$.description') AS description,
+				json_extract(p.document, '$.local') AS local,
+				json_extract(p.document, '$.bio') AS bio,
+				COALESCE(NULLIF(json_extract(p.document, '$.libelle_prix'), ''), 'prix producteur') AS libelle,
+				printf('%.2f', json_extract(p.document, '$.prix_cdp')) AS cdp,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_cdp')), '.', ',') AS cdp_txt,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_prod')), '.', ',') AS prod_txt,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_sol')), '.', ',') AS sol_txt,
+				(COALESCE(json_extract(p.document, '$.stock'), '') != ''
+					AND (SELECT TOTAL(CAST(json_extract(cl.value, '$.qte') AS REAL))
+						FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS cl
+						WHERE json_extract(c.document, '$.type') = 'commande'
+						AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+						AND CAST(json_extract(cl.value, '$.produit_id') AS INTEGER) = p.id)
+					>= CAST(json_extract(p.document, '$.stock') AS REAL)) AS epuise
+				FROM module_data_roue_solidaire AS p
+				WHERE json_extract(p.document, '$.type') = 'produit'
+				AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_extract(p.document, '$.groupe') = :gid
+				AND COALESCE(json_extract(p.document, '$.actif'), 1) = 1
+				ORDER BY CAST(json_extract(p.document, '$.ordre') AS REAL), p.id;
+				:pid=$per.id :gid=$g.id}}
+				{{:assign var="vq" from="_POST.q.p%d"|args:$id}}
+				{{:assign var="vp" from="_POST.px.p%d"|args:$id}}
+				{{:assign var="vr" from="_POST.pr.p%d"|args:$id}}
+				<div class="rs-prod" data-id="{{$id}}" data-nom="{{$nom}} ({{$cond}})" data-cdp="{{$cdp}}">
+					<div class="info">
+						{{if $icone}}<span class="icone">{{:include file="_icone.html" nom=$icone}}</span> {{/if}}<span class="nom">{{$nom}}</span> <span class="rs-aide">({{$cond}})</span>
+						{{if $local}}<span class="rs-badge rs-local">LOCAL</span>{{/if}}
+						{{if $bio}}<span class="rs-badge rs-bio">BIO</span>{{/if}}
+						{{if $epuise}}<span class="rs-badge rs-epuise">épuisé</span>{{/if}}
+						{{if $description}}<div class="desc">{{$description}}</div>{{/if}}
+						<div class="reperes">{{$libelle}} : {{$prod_txt}} €</div>
+						{{if $question && !$epuise}}
+							<label class="precision">{{$question}}
+								<input type="text" name="pr[p{{$id}}]" value="{{$vr}}" class="rs-pr" size="20" maxlength="200" /></label>
+						{{/if}}
+					</div>
+					{{if !$epuise}}
+						<label class="qte"><span class="mini">Quantité</span>
+							<input type="text" name="q[p{{$id}}]" value="{{$vq}}" class="rs-q" size="4" inputmode="decimal" autocomplete="off" aria-label="Quantité de {{$nom}}, en {{$cond}}" />
+							<span class="mini unite">{{$unite}}</span></label>
+						<label class="prix"><span class="mini plancher">coup de pouce {{$cdp_txt}} €</span>
+							<input type="text" name="px[p{{$id}}]" value="{{$vp}}" class="rs-p" size="5" inputmode="decimal" autocomplete="off" aria-label="Mon prix pour {{$nom}}, coup de pouce {{$cdp_txt}} €, soutien {{$sol_txt}} € et plus" />
+							<span class="mini soutien">soutien {{$sol_txt}} € et +</span></label>
+						<span class="rs-lt"></span>
+						<div class="rs-err" hidden></div>
+					{{/if}}
+				</div>
+			{{/select}}
+		{{/foreach}}
+	</fieldset>
+
+	<fieldset>
+		<legend>4. Règlement et remarques</legend>
+		<p><strong>Comment réglerez-vous votre commande au moment du retrait ?</strong> <b>(obligatoire)</b></p>
+		<div class="rs-choix">
+			<span><input type="radio" name="paiement" id="f_pay1" value="especes" {{if $_POST.paiement == "especes"}}checked="checked"{{/if}} required="required" /> <label for="f_pay1">En espèces</label></span>
+			<span><input type="radio" name="paiement" id="f_pay2" value="cheque" {{if $_POST.paiement == "cheque"}}checked="checked"{{/if}} /> <label for="f_pay2">Par chèque, remis en main propre</label></span>
+			<span><input type="radio" name="paiement" id="f_pay3" value="gentiane_papier" {{if $_POST.paiement == "gentiane_papier"}}checked="checked"{{/if}} /> <label for="f_pay3">En Gentiane papier (monnaie locale)</label></span>
+			<span><input type="radio" name="paiement" id="f_pay4" value="gentiane_numerique" {{if $_POST.paiement == "gentiane_numerique"}}checked="checked"{{/if}} /> <label for="f_pay4">En Gentiane numérique (monnaie locale)</label></span>
+		</div>
+		<dl>
+			<dt><label for="f_com">Remarques / questions</label></dt>
+			<dd><textarea name="commentaire" id="f_com" cols="60" rows="3">{{$_POST.commentaire}}</textarea></dd>
+		</dl>
+		<p>
+			<input type="checkbox" name="rgpd" id="f_rgpd" value="1" {{if $_POST.rgpd}}checked="checked"{{/if}} required="required" />
+			<label for="f_rgpd">J'accepte que mes coordonnées soient utilisées par l'association uniquement pour gérer cette commande.</label>
+		</p>
+		{{:captcha html=true}}
+	</fieldset>
+
+	<div id="rs-panier">
+		<div class="ligne1">
+			<span><strong>Mon panier</strong> : <span id="rs-nb">0 produit</span> — <a href="#" id="rs-voir">voir le détail</a></span>
+			<span class="total">Total : <span id="rs-total">0,00</span> €</span>
+			{{:button type="submit" name="commander" label="Valider ma commande" shape="right" class="main"}}
+		</div>
+		<div class="msg" id="rs-msg" hidden></div>
+		<ul id="rs-liste" hidden></ul>
+	</div>
+</form>
+
+<script type="text/javascript" src="panier.js?v=0.5"></script>
+
+{{/if}}
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

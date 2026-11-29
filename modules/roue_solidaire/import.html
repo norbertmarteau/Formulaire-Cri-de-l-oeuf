@@ -1,0 +1,130 @@
+{{:include file="_gestion.html"}}
+{{*
+	Import d'un catalogue complet (période + lieux + producteurs + produits) au format JSON.
+	import.html?exemple=1 pré-remplit avec le catalogue de décembre 2026.
+	La période importée est créée FERMÉE : on vérifie, puis on l'ouvre dans « Période ».
+*}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+{{:assign t=$now|date:"U"}}
+
+{{#form on="import"}}
+	{{:assign data=$_POST.json|json_decode}}
+	{{if !$data.titre || !$data.produits}}
+		{{:error message="Le texte collé n'est pas un catalogue valide (il faut au moins un titre et des produits)."}}
+	{{/if}}
+
+	{{#select
+		(datetime(replace(:d, 'T', ' ')) IS NOT NULL) AS date_ok,
+		(SELECT json_group_array(json(x.o)) FROM (
+			SELECT json_object(
+				'id', COALESCE(NULLIF(CAST(json_extract(value, '$.id') AS TEXT), ''), 'c' || :t || '_' || key),
+				'lieu', trim(json_extract(value, '$.lieu')),
+				'adresse', trim(COALESCE(json_extract(value, '$.adresse'), '')),
+				'quand', trim(COALESCE(json_extract(value, '$.quand'), ''))) AS o
+			FROM json_each(:c) WHERE trim(COALESCE(json_extract(value, '$.lieu'), '')) != '' ORDER BY key) AS x) AS creneaux,
+		(SELECT json_group_array(json(x.o)) FROM (
+			SELECT json_object(
+				'id', COALESCE(NULLIF(CAST(json_extract(value, '$.id') AS TEXT), ''), 'g' || :t || '_' || key),
+				'nom', trim(json_extract(value, '$.nom')),
+				'lieu', trim(COALESCE(json_extract(value, '$.lieu'), '')),
+				'icone', CASE WHEN trim(COALESCE(json_extract(value, '$.icone'), '')) GLOB '[a-z]*' AND NOT trim(json_extract(value, '$.icone')) GLOB '*[^a-z_]*' THEN trim(json_extract(value, '$.icone')) ELSE '' END) AS o
+			FROM json_each(:g) WHERE trim(COALESCE(json_extract(value, '$.nom'), '')) != '' ORDER BY key) AS x) AS groupes;
+		:d=$data.date_limite :c=$data.creneaux|json_encode :g=$data.groupes|json_encode :t=$t}}
+		{{:assign .="propre"}}
+	{{/select}}
+	{{if !$propre.date_ok}}{{:error message="La date limite du catalogue est absente ou invalide (format attendu : 2026-12-04T23:59)."}}{{/if}}
+
+	{{* Produits : on ne garde que ceux qui ont un nom et un producteur connu ; prix convertis en nombres *}}
+	{{#select json_group_array(json(x.o)) AS liste, COUNT(*) AS nb FROM (
+		SELECT json_object(
+			'groupe', CAST(json_extract(value, '$.groupe') AS TEXT),
+			'ordre', key + 1,
+			'nom', trim(json_extract(value, '$.nom')),
+			'icone', CASE WHEN trim(COALESCE(json_extract(value, '$.icone'), '')) GLOB '[a-z]*' AND NOT trim(json_extract(value, '$.icone')) GLOB '*[^a-z_]*' THEN trim(json_extract(value, '$.icone')) ELSE '' END,
+			'conditionnement', trim(COALESCE(json_extract(value, '$.conditionnement'), '')),
+			'prix_cdp', CAST(json_extract(value, '$.prix_cdp') AS REAL),
+			'prix_prod', CAST(json_extract(value, '$.prix_prod') AS REAL),
+			'prix_sol', CAST(json_extract(value, '$.prix_sol') AS REAL),
+			'libelle_prix', trim(COALESCE(json_extract(value, '$.libelle_prix'), 'prix producteur')),
+			'local', CASE WHEN json_extract(value, '$.local') THEN json('true') ELSE json('false') END,
+			'bio', CASE WHEN json_extract(value, '$.bio') THEN json('true') ELSE json('false') END,
+			'precision', trim(COALESCE(json_extract(value, '$.precision'), '')),
+			'description', trim(COALESCE(json_extract(value, '$.description'), '')),
+			'stock', CASE WHEN COALESCE(json_extract(value, '$.stock'), '') = '' THEN NULL ELSE CAST(json_extract(value, '$.stock') AS REAL) END) AS o
+		FROM json_each(:p)
+		WHERE trim(COALESCE(json_extract(value, '$.nom'), '')) != ''
+		AND CAST(json_extract(value, '$.groupe') AS TEXT) IN (SELECT json_extract(g.value, '$.id') FROM json_each(:gl) AS g)
+		ORDER BY key) AS x;
+		:p=$data.produits|json_encode :gl=$propre.groupes}}
+		{{:assign .="prods"}}
+	{{/select}}
+	{{if !$prods.nb}}{{:error message="Aucun produit valide n'a été trouvé (vérifiez que chaque produit a un nom et un producteur existant)."}}{{/if}}
+
+		{{:assign jeton=""|uuid}}
+	{{:save type="periode"
+		titre=$data.titre|trim
+		livraison=$data.livraison|trim
+		date_limite=$data.date_limite|trim
+		ouverte=false
+		intro=$data.intro
+		jeton=$jeton
+		creneaux=$propre.creneaux|json_decode
+		groupes=$propre.groupes|json_decode
+		cree_le=$now|date:"Y-m-d H:i"
+		cree_par=$moi._name
+		assign_new_id="nouvel_id"
+	}}
+	{{if !$nouvel_id}}{{:error message="La période n'a pas pu être enregistrée (numéro introuvable)."}}{{/if}}
+
+	{{:assign liste=$prods.liste|json_decode}}
+	{{#foreach from=$liste item="d"}}
+		{{:assign up=""|uuid}}
+		{{:assign cle_p="prod_%s"|args:$up}}
+		{{:save key=$cle_p
+			type="produit"
+			periode_id=$nouvel_id|intval
+			groupe=$d.groupe
+			ordre=$d.ordre
+			nom=$d.nom
+			icone=$d.icone
+			conditionnement=$d.conditionnement
+			prix_cdp=$d.prix_cdp
+			prix_prod=$d.prix_prod
+			prix_sol=$d.prix_sol
+			libelle_prix=$d.libelle_prix
+			local=$d.local
+			bio=$d.bio
+			precision=$d.precision
+			description=$d.description
+			stock=$d.stock
+			actif=true
+		}}
+	{{/foreach}}
+	{{:redirect url="./periode.html?id=%d&ok=1"|args:$nouvel_id}}
+{{/form}}
+
+{{:admin_header title="Importer un catalogue"}}
+{{:include file="_style.html"}}
+
+<div class="rs">
+<p class="actions">{{:linkbutton shape="left" label="Retour" href="index.html"}}</p>
+{{:form_errors}}
+
+<form method="post" action="">
+	<fieldset style="clear: both;">
+		<legend>Catalogue à importer</legend>
+		<p class="help">
+			L'import crée une <strong>nouvelle période</strong>, <strong>fermée</strong>, avec ses lieux, producteurs et produits.
+			Vérifiez-la, corrigez la date limite si besoin, puis cochez « Commandes ouvertes ».
+			{{if !$_GET.exemple}}
+				<br />Pas de catalogue sous la main ? {{:linkbutton shape="plus" label="Charger l'exemple de décembre 2026" href="import.html?exemple=1"}}
+			{{/if}}
+		</p>
+		<p><textarea name="json" cols="100" rows="22" style="width: 100%; font-family: monospace; font-size: .85em;">{{if $_POST.json}}{{$_POST.json}}{{elseif $_GET.exemple}}{{:include file="_exemple_decembre_2026_v2.html"}}{{/if}}</textarea></p>
+	</fieldset>
+	<p class="submit">{{:button type="submit" name="import" label="Importer" shape="right" class="main"}}</p>
+</form>
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+{{:admin_footer}}

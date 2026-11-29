@@ -1,0 +1,10 @@
+{{*
+	À inclure en tête de CHAQUE page de gestion : connexion obligatoire + droit « gérer ».
+	Un membre sans droit est renvoyé vers l'accueil du module (message aimable, pas d'écran d'erreur).
+*}}
+{{:include file="_connexion.html"}}
+{{:include file="_droits.html" keep="droits"}}
+{{if !$droits.gerer}}
+	{{:redirect url="./index.html"}}
+	{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}
+{{/if}}

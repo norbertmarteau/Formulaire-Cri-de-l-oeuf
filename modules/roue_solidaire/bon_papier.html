@@ -1,0 +1,122 @@
+{{:http type="pdf" inline="bon_de_commande_papier.pdf"}}{{*
+	BON DE COMMANDE PAPIER (PDF) à imprimer et distribuer, pour les personnes qui ne commandent pas en ligne.
+	Accès par le jeton de la période (comme le catalogue) : bon_papier.html?p=JETON. Ne contient aucune donnée personnelle.
+	Les bons remplis se saisissent dans la console : Commandes › « Saisir une commande papier ».
+*}}{{:assign per=null}}{{if $_GET.p}}{{#load type="periode" jeton=$_GET.p|trim}}{{:assign .="per"}}{{/load}}{{/if}}{{if !$per}}{{:error message="Ce bon de commande est introuvable. Vérifiez le lien reçu de l'association." code=404}}{{/if}}{{#select strftime('%d/%m/%Y à %Hh%M', replace(:d, 'T', ' ')) AS limite_txt; :d=$per.date_limite}}{{:assign .="lim"}}{{/select}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Bon de commande — {{$per.titre}}</title>
+{{:include file="_pdf_style.html"}}
+<style>
+@page { margin: 10mm 10mm 12mm; }
+body { font-size: 9pt; }
+.cadre { border: .4mm solid #cfdcc0; border-radius: 2mm; padding: 2.5mm 3.5mm; margin-bottom: 3mm; break-inside: avoid; }
+.cadre h3 { font-family: "Londrina Solid", sans-serif; font-weight: 400; font-size: 13pt; color: #ee7a2f; margin: 0 0 1.5mm; }
+.ligne { display: table; width: 100%; margin: 2.2mm 0; }
+.ligne > span { display: table-cell; white-space: nowrap; padding-right: 2mm; }
+.ligne > span.trait { width: 50%; border-bottom: .3mm dotted #777; }
+.choix { display: inline-block; margin: .8mm 4mm .8mm 0; }
+.case { display: inline-block; width: 3.4mm; height: 3.4mm; border: .35mm solid #444; border-radius: .5mm; vertical-align: -.6mm; margin-right: 1.2mm; }
+table.prod { width: 100%; border-collapse: collapse; }
+table.prod thead { display: table-header-group; }
+table.prod th { background: #4e7f2a; color: #fff; font-size: 7.5pt; padding: 1.2mm 1.5mm; text-align: center; }
+table.prod th.g { text-align: left; }
+table.prod td { border-bottom: .25mm solid #d9e4cd; padding: 1mm 1.5mm; vertical-align: middle; }
+table.prod tr { break-inside: avoid; page-break-inside: avoid; }
+table.prod tr.groupe td { background: #f1f6ea; font-family: "Londrina Solid", sans-serif; font-size: 12pt; color: #4e7f2a; padding-top: 1.6mm; border-bottom: .4mm solid #8dbe4e; }
+table.prod .nom { font-weight: 700; }
+table.prod .cond, table.prod .preciser { color: #555; font-size: 7.5pt; }
+table.prod .preciser { display: block; margin-top: .6mm; }
+table.prod .preciser i { display: inline-block; width: 38mm; border-bottom: .3mm dotted #777; }
+table.prod .p { text-align: center; white-space: nowrap; font-size: 8.5pt; width: 14mm; }
+table.prod .p.cdp { color: #1e5a6e; font-weight: 700; } table.prod .p.prod { color: #ee7a2f; font-weight: 700; } table.prod .p.sol { color: #c98408; font-weight: 700; }
+table.prod .boite { width: 14mm; }
+table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; border-radius: .6mm; background: #fff; }
+.total { margin-top: 3mm; text-align: right; font-size: 12pt; font-weight: 700; }
+.total span { display: inline-block; width: 32mm; height: 8mm; border: .5mm solid #333; border-radius: 1mm; vertical-align: middle; margin-left: 2mm; }
+.rs-ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+</style>
+</head>
+<body>
+<section class="page">
+	<div class="entete">
+		<div class="logo">{{:include file="_logo_oeuf.html"}}</div>
+		<div><div class="titre t1">BON DE COMMANDE</div><div class="titre t2">La Roue solidaire — {{$per.titre}}{{if $per.livraison}} – {{$per.livraison}}{{/if}}</div></div>
+		<div class="droite">À rendre à l'association<br /><strong>avant le {{$lim.limite_txt}}</strong></div>
+	</div>
+
+	<div class="cadre">
+		<h3>Mes coordonnées</h3>
+		<div class="ligne"><span>Nom :</span><span class="trait"></span><span>&nbsp; Prénom :</span><span class="trait"></span></div>
+		<div class="ligne"><span>Téléphone :</span><span class="trait"></span><span>&nbsp; E-mail :</span><span class="trait"></span></div>
+		<div><strong>Adhésion au Cri de l'œuf :</strong>
+			<span class="choix"><span class="case"></span>je suis à jour</span>
+			<span class="choix"><span class="case"></span>je ne suis pas sûr·e</span>
+			<span class="choix"><span class="case"></span>je souhaite adhérer</span></div>
+	</div>
+
+	<div class="cadre">
+		<h3>Je récupère ma commande (une case)</h3>
+		{{#foreach from=$per.creneaux item="c"}}
+			<span class="choix"><span class="case"></span><strong>{{$c.lieu}}</strong> — {{$c.quand}}</span><br />
+		{{/foreach}}
+	</div>
+
+	<div class="cadre">
+		<h3>Je règle au retrait</h3>
+		<span class="choix"><span class="case"></span>en espèces</span>
+		<span class="choix"><span class="case"></span>par chèque</span>
+		<span class="choix"><span class="case"></span>en Gentiane papier</span>
+		<span class="choix"><span class="case"></span>en Gentiane numérique</span>
+	</div>
+
+	<p class="note">Pour chaque produit : la <strong>quantité</strong> (bouteilles, kg, boîtes… selon le conditionnement) et <strong>mon prix</strong> par unité,
+	au moins le prix coup de pouce ; le prix producteur est le prix auquel l'association achète le produit ; le prix soutien est un repère pour donner un peu plus. Total = quantité × mon prix.</p>
+
+	<table class="prod">
+		<thead><tr><th class="g">Produit</th><th>Coup de pouce</th><th>Prix producteur</th><th>Soutien</th><th>Quantité</th><th>Mon prix</th><th>Total</th></tr></thead>
+		<tbody>
+		{{#foreach from=$per.groupes item="g"}}
+			{{#select COUNT(*) AS n FROM module_data_roue_solidaire
+				WHERE json_extract(document, '$.type') = 'produit' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_extract(document, '$.groupe') = :gid AND COALESCE(json_extract(document, '$.actif'), 1) = 1;
+				:pid=$per.id :gid=$g.id}}
+				{{:assign .="ng"}}
+			{{/select}}
+			{{if $ng.n}}
+			<tr class="groupe"><td colspan="7">{{:include file="_icone.html" nom=$g.icone couleur="#ee7a2f"}} {{$g.nom}}{{if $g.lieu}} – {{$g.lieu}}{{/if}}</td></tr>
+			{{#select
+				json_extract(p.document, '$.nom') AS nom,
+				json_extract(p.document, '$.icone') AS icone,
+				json_extract(p.document, '$.conditionnement') AS cond,
+				json_extract(p.document, '$.precision') AS question,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_cdp')), '.', ',') AS cdp,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_prod')), '.', ',') AS prod,
+				replace(printf('%.2f', json_extract(p.document, '$.prix_sol')), '.', ',') AS sol
+				FROM module_data_roue_solidaire AS p
+				WHERE json_extract(p.document, '$.type') = 'produit' AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_extract(p.document, '$.groupe') = :gid AND COALESCE(json_extract(p.document, '$.actif'), 1) = 1
+				ORDER BY CAST(json_extract(p.document, '$.ordre') AS REAL), p.id;
+				:pid=$per.id :gid=$g.id}}
+				<tr>
+					<td>{{:include file="_icone.html" nom=$icone couleur="#4e7f2a"}} <span class="nom">{{$nom}}</span> <span class="cond">({{$cond}})</span>
+						{{if $question}}<span class="preciser">{{$question}} <i></i></span>{{/if}}</td>
+					<td class="p cdp">{{$cdp}} €</td>
+					<td class="p prod">{{$prod}} €</td>
+					<td class="p sol">{{$sol}} € et +</td>
+					<td class="boite"><span></span></td>
+					<td class="boite"><span></span></td>
+					<td class="boite"><span></span></td>
+				</tr>
+			{{/select}}
+			{{/if}}
+		{{/foreach}}
+		</tbody>
+	</table>
+	<div class="total">TOTAL DE MA COMMANDE<span></span> €</div>
+	<p class="note" style="margin-top: 4mm;">Mes coordonnées servent uniquement à la gestion de cette commande par l'association.
+	Commande aussi possible en ligne : {{$root_url}}m/roue_solidaire/public.html?p={{$per.jeton}}</p>
+</section>
+</body>
+</html>
