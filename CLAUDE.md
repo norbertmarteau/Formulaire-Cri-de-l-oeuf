@@ -4,7 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module (code livré en .zip à Norbert, **envoyé ici seulement quand une version est validée**)
+- `modules/roue_solidaire/` — le module (code livré en .zip à Norbert, **sur `main` seulement quand une version est validée**)
+- **branche `en-test`** : dernière version livrée mais pas encore validée (v0.15 au 29/11/2026) — c'est le code à reprendre
+- `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (3 lots de fichiers)
 - `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association)
 - `DROITS.md` — matrice des droits (qui voit / fait quoi), à tenir à jour
 - `HISTORIQUE.md` — demandes de Norbert, décisions, démarche (le « pourquoi »)
@@ -44,8 +46,11 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - **Côté client** : un **panier** visible avec le **total qui se met à jour** pendant la commande.
 - **Prix** : aucun prix proposé par défaut (case vide, la personne choisit). **Sous le coup de pouce → la commande est
   bloquée** avec un message aimable : « Le prix minimum pour ce produit est 1,20 € ». Pas de plafond.
-- **Paiement** : la personne **déclare** comment elle réglera : **espèces**, **chèque remis en main propre** ou
-  **la Gentiane** (monnaie locale). Les bénévoles encaissent au retrait et **cochent « payé »** dans la console.
+- **Paiement** : la personne **déclare** comment elle réglera : **espèces**, **chèque remis en main propre**,
+  **Gentiane papier** ou **Gentiane numérique** (monnaie locale ; valeurs `especes`, `cheque`, `gentiane_papier`,
+  `gentiane_numerique`, ancien `gentiane` toléré). Les bénévoles encaissent au retrait et **cochent « payé »** dans la console.
+- **Vocabulaire** : « prix coup de pouce » (plancher), « prix producteur », **« prix soutien »** (et non « solidaire » ;
+  « Roue solidaire » et « bilan solidarité » restent). On parle de **« préparation des commandes »**, pas de « sacs ».
 - **Date limite** de commande par période ; après, la page publique annonce que les commandes sont closes.
 - **Stock** : case facultative par produit. Vide = illimité, **rien affiché**. Stock atteint → seulement « épuisé ».
   **Pas de verrou** sur des commandes simultanées : une tolérance sur le stock annoncé est acceptée.
@@ -55,10 +60,17 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   lieux et créneaux ; **passer à une nouvelle période** en dupliquant la précédente.
 - **Tableaux de bord** : « le plus et le mieux » — par commande, par produit, par producteur (bon de commande),
   par créneau (préparation des sacs), par mode de paiement, et bilan solidarité (montant payé / coût producteur).
+- **Commandes papier** : bon de commande vierge à imprimer (`bon_papier.html`, 3 prix + cases quantité / mon prix / total)
+  et **saisie par les gestionnaires** (`saisie.html`, même hors délai, e-mail facultatif, marquée « papier » + qui a saisi).
+- **Icônes** (plus d'émojis : le moteur PDF ne les dessine pas) : 42 dessins au trait maison, choisis en menu déroulant
+  pour chaque producteur et chaque produit ; affichés sur la page de commande, la console et tous les PDF.
+- **PDF de gestion** : bons de commande producteurs (1 page par producteur) et préparation des commandes **par lieu**
+  (créneaux d'un même lieu regroupés : quantités à apporter + une fiche par commande avec cases à cocher).
 - **Catalogue PDF = option C retenue** : une seule saisie (dans la console) ; le module fabrique **lui-même** le
   catalogue PDF à diffuser. Vérifié dans la doc Brindille : `{{:http type="pdf" inline="catalogue.pdf"}}` en
   **première ligne** d'un squelette convertit la page en PDF à la volée (paheko.cloud/modules-brindille-fonctions).
-  À confirmer en vrai sur Andernach.
+  **Confirmé sur Andernach** (icônes comprises). Style repris du PDF de l'asso : polices Londrina Solid + Open Sans
+  (libres, intégrées en base64 dans `_polices.html`), logos tricycle / œuf intégrés, couleurs orange / jaune / vert.
 - Remarque : le PDF de décembre 2026 a été produit avec Canva (métadonnées du fichier), Norbert pense que l'asso
   utilise d'ordinaire des outils libres. Sans importance une fois l'option C en place.
 
@@ -66,23 +78,30 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 
 - `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer).
 - `type="periode"` : titre, livraison (texte), date_limite (`AAAA-MM-JJTHH:MM`), ouverte (0/1), jeton (public),
-  intro (Markdown), creneaux `[{id, lieu, adresse, quand}]`, groupes `[{id, nom, lieu}]` (producteurs / catégories, dans l'ordre).
+  intro (Markdown), creneaux `[{id, lieu, adresse, quand}]` (un « lieu » = créneaux de même nom de lieu),
+  groupes `[{id, nom, lieu, icone}]` (producteurs / catégories, dans l'ordre).
 - `type="produit"` : periode_id, groupe (id), ordre, nom, conditionnement, prix_cdp, prix_prod, prix_sol, libelle_prix
   (« prix producteur », « prix productrice », « prix coûtant »…), local, bio, precision (question « à préciser »,
-  ex. « Pomme ou pomme-poire ? » → champ obligatoire côté client), description, stock (vide = illimité), actif.
+  ex. « Pomme ou pomme-poire ? » → champ obligatoire côté client), description, stock (vide = illimité), actif,
+  icone (clé d'icône : `pomme`, `ble`… ; filtrée `[a-z_]` côté serveur), ordre (réel ; ▲▼ renumérotent 1, 2, 3…).
 - `type="commande"` : periode_id, jeton (récap public), numero, nom, prenom, email, tel, adhesion, creneau, paiement,
-  lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod}]`, total, commentaire,
-  date, paye (0/1), paye_par, paye_le, rgpd.
+  lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod, qte_txt, prix_txt, montant_txt}]`,
+  total, total_txt, commentaire, date, paye (0/1), paye_par, paye_le, rgpd, creneau_txt,
+  source (`papier` pour une saisie console, absent = en ligne), saisi_par.
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages prévues (v0.1)
+## Pages (v0.15)
 
-Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier), `recu.html?c=` (récap imprimable),
-`catalogue.html?p=` (PDF).
-Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page) : `index.html`, `config.html`,
-`periode.html`, `produits.html`, `produit.html`, `commandes.html` (tableaux de bord), `commande.html`,
-`export.html` (CSV), `import.html` (catalogue en JSON / exemple de décembre).
+Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `panier.js`), `recu.html?c=`
+(récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
+Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, via `_gestion.html` ou `_droits.html` pour les PDF/CSV) :
+`index.html`, `config.html` (admin), `periode.html` (+ ?copie=), `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=),
+`commandes.html` (tableaux de bord : commandes/paiements, par produit, par producteur, par lieu, règlements),
+`commande.html`, `saisie.html` (commande papier), `export.html` (CSV), `import.html`, `completer_icones.html`,
+`bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
+Inclus : `_style`, `_lien` (encadré lien à diffuser), `_recap`, `_mail.tpl`, `_paiement`, `_icone` / `_icones*`,
+`_polices`, `_logo_oeuf`, `_pdf_style`, `_catalogue`, `_exemple_decembre_2026_v2.html` (catalogue de décembre en JSON).
 
 ## Règles de travail (reprises du projet Paheko-colo, demandées par Norbert)
 
@@ -111,6 +130,28 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page) :
 - Cases à cocher / radios : `<label for>` **après** l'`<input>`.
 - `{{:http …}}` doit être **tout en haut** du fichier (export CSV, PDF).
 - Avant le premier enregistrement, la table du module n'existe pas : tester `$module.table` avant un `#select`.
+
+### Pièges découverts sur ce projet (29/11/2026)
+- **Nom du module** : créé à la main sous « La roue solidaire », il s'appelait `la_roue_solidaire` → table
+  `module_data_la_roue_solidaire` introuvable par le code. Le module doit s'appeler exactement `roue_solidaire`.
+- **Cache Paheko pire que prévu** : même en **supprimant puis recréant** le module, Paheko a resservi les anciennes versions
+  des fichiers de même nom. Seule la « ligne vide + Enregistrer » marche. Astuce : pour un fichier qui doit changer
+  absolument, lui donner **un nouveau nom** (ex. `_exemple_decembre_2026_v2.html`, `sacs.html` → `preparation.html`).
+  Livrer **uniquement les fichiers modifiés** avec la liste « nouveaux / à ré-enregistrer ».
+- **Juste après le 1er `:save`**, relire la table dans la même page échoue (« no such table ») : récupérer le numéro avec
+  `assign_new_id="var"` sur un `:save` **sans `key`** (avec `key`, le numéro n'a pas été rendu).
+- **Types** : `periode_id` peut se retrouver enregistré en texte → toujours comparer
+  `CAST(json_extract(…, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)` et enregistrer `periode_id=$x|intval`.
+- `floatval` n'est pas sûr en Brindille : convertir les nombres en SQL (`CAST(replace(:x, ',', '.') AS REAL)`).
+- **Champs de saisie** : la CSS de Paheko impose sa largeur aux `input` → `width: 100% !important; min-width: 0 !important`.
+  Pas de `type="number"` pour les prix (Chrome perd « 1,2 ») : `type="text" inputmode="decimal"` + conversion virgule.
+- **PDF** (`{{:http type="pdf"}}`) : fonctionne sur Paheko.cloud ; les **émojis** n'y sont pas dessinés (losanges) ;
+  les SVG en ligne oui (pas de `<use>` vers un sprite) ; donner la couleur du trait en attribut (`stroke="#…"`),
+  pas seulement en CSS. Polices et images en data-URI.
+- Les `:assign` dans `#foreach` sont perdus aussi (compter avant la boucle).
+- Paramètres SQL : un même nom `:x` ne doit pas servir à deux choses dans une page (ex. `:o` ouverte / `:ord` ordre).
+- Outils de vérification utilisés dans l'environnement de Claude (pas de Paheko local) : contrôle de structure des gabarits,
+  exécution de toutes les requêtes `#select` sur une base SQLite d'essai (catalogue de décembre), aperçus PDF avec WeasyPrint.
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 

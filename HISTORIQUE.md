@@ -24,3 +24,23 @@
 - Tableaux de bord : « le plus et le mieux ».
 - Demande en fin de séance : **première version à partir du PDF de décembre** → catalogue mis en données
   (`donnees/decembre_2026.json`, 12 producteurs / catégories, 82 produits, 6 créneaux).
+
+## 29/11/2026 — après-midi : tests sur Andernach et demandes successives
+
+- Installation : erreurs dues au **nom du module** (`la_roue_solidaire`) puis au **cache** de Paheko (anciens fichiers resservis
+  même après suppression du module) ; Norbert confirme que la méthode « ligne vide » fonctionne.
+- « Le premier essai est encourageant et correspond bien à nos échanges. »
+- Demandes : lien de commande visible dans la console ; cases de saisie plus compactes, plancher au-dessus de la case
+  (vide) et soutien en dessous, en étiquettes aux coins peu arrondis ; « min. » → « coup de pouce » ; unité près de la quantité ;
+  **« prix solidaire » → « prix soutien » partout**.
+- Images : options présentées (émojis / icônes dessinées / photos). D'abord émojis (« pour finaliser rapidement »), puis
+  **bascule vers des icônes** (les émojis ne passent pas dans le PDF) ; choix en **menu déroulant**.
+- Catalogue PDF : « à rendre plus sympa et raccord avec le design de l'association », s'inspirer du PDF Canva, logo et police
+  approchante → polices Londrina Solid / Open Sans (celles du PDF d'origine), logos repris.
+- Règlement : ajouter **Gentiane papier ou numérique**.
+- Console produits : **dupliquer** un produit et le **reclasser**.
+- Récapitulatifs : **PDF 1 page par producteur** ; **1 PDF par lieu de distribution** au lieu de par créneau ;
+  « sacs » → « commandes ».
+- **Développement important** : bon de commande **papier** à imprimer + **saisie des commandes papier** par les gestionnaires.
+- Prix producteur ajouté sur le bon papier. Demande d'installation sur un autre Paheko (zip complet + instructions).
+- La v0.10 du catalogue a été « mise de côté » à la demande de Norbert puis intégrée dans la v0.11.
