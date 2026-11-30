@@ -24,6 +24,10 @@ Points de vigilance :
 
 ## Historique
 
+- 30/11/2026 (v0.31 validée) : aucun changement d'accès. Exemple de décembre retiré du module ; « Compléter les icônes »
+  lit les autres périodes du même Paheko (gestionnaires seulement, comme avant). Un import ponctuel de commandes (0.30) a été
+  **abandonné à la demande de Norbert** (jugé trop risqué) : il n'existe pas dans le module.
+
 - 30/11/2026 (v0.29 validée) : l'adresse `copie_email` (fiche membre, ex. rouesolidaire@lecrideloeuf.net) reçoit une copie de
   chaque commande en ligne, **avec l'e-mail et le téléphone de la personne** (données déjà visibles des gestionnaires).
   Réglage réservé aux administrateurs (Configurer). PDF de préparation global : réservé aux gestionnaires, comme le PDF par lieu.

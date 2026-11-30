@@ -4,9 +4,11 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.29 validée par Norbert le 30/11/2026** (51 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.31 validée par Norbert le 30/11/2026** (50 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  (Le Paheko du Cri de l'œuf est encore en **0.15** : l'export cumulatif 0.15 → version finale reste à faire.)
+  **Le Paheko du Cri de l'œuf est en 0.31 depuis le 30/11/2026** (export cumulatif 0.15 → 0.31 installé par Norbert).
+- `docs/mode_emploi_benevoles_v0.31.pdf` et `docs/comment_commander_clients_v0.31.pdf` — modes d'emploi avec captures du
+  Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (4 lots de fichiers)
 - `docs/icones_roue_solidaire_v0.24.pdf` — planche des **56 icônes** avec leur nom dans le menu déroulant (et leur code)
 - `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) ; `outils/gen_icones.py` régénère
@@ -112,6 +114,16 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   **seulement si cette adresse est celle d'une fiche membre** (Paheko : une seule adresse externe par page).
   Adresse de réponse : impossible à choisir (l'expéditeur est l'adresse de l'association dans Paheko) → écrite en clair.
 
+### Décisions de fin de journée (30/11, v0.30 → v0.31)
+- **Exemple de décembre (tiré du PDF) retiré** du module : le Cri de l'œuf a ses propres données, modifiées par les bénévoles ;
+  on se base sur elles, pas sur Andernach. « Compléter les icônes » reprend les icônes **des autres périodes du même Paheko**.
+- **Import des commandes de décembre (formulaire Framasoft) : ABANDONNÉ** par Norbert (« trop risqué », et un outil réutilisable
+  pour une opération unique « c'est trop »). Ne pas le reproposer ; pour quelques commandes : « Saisir une commande papier ».
+  Les données de l'export Framasoft ont été effacées de l'espace de travail ; elles ne vont jamais dans le dépôt.
+- **Mode d'emploi** : deux PDF séparés (bénévoles / clients), à partir des captures de Norbert ; toujours **flouter** noms,
+  e-mails, liens `recu.html?c=` (jeton = accès à la commande) et retirer la barre du navigateur avant de diffuser une capture.
+- Faire tourner une copie de Paheko dans l'environnement de Claude a été refusé : les captures viennent de Norbert.
+
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
 - `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer), `adh_service`
@@ -144,7 +156,7 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 `completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
 Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v4.tpl` + `_mail_nettoyage.html` (e-mail), `_paiement`, `_icone` / `_icones*`,
 `_polices`, `_logo_oeuf`, `_logos_partenaires`, `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
-`_pastille_adhesion`, `_exemple_decembre_2026_v3.html` (catalogue de décembre en JSON).
+`_pastille_adhesion`. (L'exemple de décembre `_exemple_decembre_*` a été retiré en 0.31.)
 
 ## Règle de livraison (demandée par Norbert le 30/11/2026) — À APPLIQUER À CHAQUE MODIFICATION
 

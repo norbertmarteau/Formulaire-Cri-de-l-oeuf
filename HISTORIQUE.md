@@ -81,3 +81,11 @@
 - E-mail automatique après une commande : copie à rouesolidaire@lecrideloeuf.net, « nous contacter 07 68 185 125 » en fin
   de mail, adresse de réponse rouesolidaire@… « si possible » (pas possible dans Paheko → écrite en clair), présentation
   plus aérée. Plusieurs essais (traits jugés « pas terribles ») → titres en majuscules sans traits. « On garde cette version » (0.29).
+- Copie de l'e-mail à l'équipe : fonctionne (fiche membre créée). Avant l'export vers le Cri de l'œuf : vérifier pour ne rien perdre ;
+  **se baser sur les données du Cri de l'œuf** (produits et producteurs modifiés par les bénévoles), pas sur Andernach ;
+  **retirer l'exemple tiré du PDF**.
+- Demande d'importer une fois les commandes de décembre (tableau Framasoft) : un outil d'import a été préparé (0.30), puis
+  Norbert l'a **annulé** : « trop risqué », et du code réutilisable pour une seule fois, « c'est trop ». → 0.31 sans import.
+- Export 0.15 → 0.31 installé sur le Paheko du Cri de l'œuf ; **« Version 0.31 validée »**.
+- Demande d'un **mode d'emploi PDF avec copies d'écran** pour les bénévoles → deux documents (bénévoles / clients), captures
+  envoyées par Norbert (ordinateur + e-mail sur iPhone), données personnelles floutées.

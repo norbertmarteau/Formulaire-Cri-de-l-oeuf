@@ -6,7 +6,7 @@ fourchettes de prix, créneaux de livraison), tableaux de bord, suivi des paieme
 
 | Dossier | Contenu | Version |
 |---|---|---|
-| `modules/roue_solidaire/` | Module « Roue solidaire » | **0.15 validée** (29/11/2026) |
+| `modules/roue_solidaire/` | Module « Roue solidaire » | **0.31 validée** (30/11/2026) |
 | `donnees/decembre_2026.json` | Catalogue de décembre 2026 en données (import) | — |
 
 - `CLAUDE.md` : mémoire du projet (esprit, décisions, règles, pièges) — à relire en début de séance.
@@ -15,6 +15,6 @@ fourchettes de prix, créneaux de livraison), tableaux de bord, suivi des paieme
 - `JOURNAL.md` : versions et séances.
 - `A_FAIRE.md` : tâches en attente.
 - `INSTALLATION.md` : installer le module sur un autre Paheko.
-- `docs/` : planche des icônes (PDF) ; `outils/icones.py` : source des icônes.
+- `docs/` : planche des icônes (PDF), **mode d'emploi des bénévoles** et **fiche « Comment commander ? »** (PDF, captures floutées) ; `outils/icones.py` : source des icônes.
 
 **Aucune donnée personnelle de client dans ce dépôt.**

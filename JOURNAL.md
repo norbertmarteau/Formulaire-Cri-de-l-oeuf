@@ -23,7 +23,9 @@
 | 30/11/2026 | 0.24 | validée | Case « Retirer » pour les producteurs (produits supprimés, refusé si commandés ; pas recopiés en duplication) ; suggestions visibles dans Safari |
 | 30/11/2026 | 0.25–0.26 | testées | PDF de préparation : cases Préparé / Remis, lignes numérotées et alternées, « Retrait : … » sous le nom ; PDF global de tous les lieux |
 | 30/11/2026 | 0.27–0.28 | testées | E-mail de confirmation : contact en bas, copie à l'équipe (fiche membre), réglages dans Configurer ; 0.28 = fausse piste « Outlook » |
-| 30/11/2026 | 0.29 | **validée** par Norbert — code dans `modules/` | E-mail : vraie cause des lignes recollées (retour à la ligne après une balise), titres en majuscules, plus de traits |
+| 30/11/2026 | 0.29 | validée | E-mail : vraie cause des lignes recollées (retour à la ligne après une balise), titres en majuscules, plus de traits |
+| 30/11/2026 | 0.30 | abandonnée | Import ponctuel des commandes Framasoft de décembre — retiré à la demande de Norbert |
+| 30/11/2026 | 0.31 | **validée** par Norbert — code dans `modules/` ; installée sur le Paheko du Cri de l'œuf | Exemple de décembre retiré ; « Compléter les icônes » depuis les autres périodes ; export cumulatif 0.15 → 0.31 |
 ## Séance du 29/11/2026 (soir)
 - v0.15 validée par Norbert et envoyée sur `main`.
 - Planche PDF des icônes (`docs/icones_roue_solidaire_v0.15.pdf`) et source des icônes (`outils/icones.py`) ajoutées.
@@ -34,3 +36,5 @@
 - Difficultés d'installation (pied « 0.4 » de l'accueil jamais mis à jour, lot de nouveaux fichiers absent) : voir les pièges dans `CLAUDE.md`.
 - Catalogue d'octobre 2026 (extrait de 3 pages, 2 producteurs) converti au format d'import : `donnees/catalogue_octobre_2026_extrait.json`.
 - Suite : 0.25 à 0.29 (préparation, e-mail) ; **0.29 validée** (« on garde cette version ») → `main` (51 fichiers).
+- Fin de journée : copie de l'e-mail confirmée ; exemple de décembre retiré ; import des commandes Framasoft fait puis **abandonné** (0.30) ;
+  **0.31 validée** et installée sur le Paheko du Cri de l'œuf → `main` (50 fichiers). Modes d'emploi PDF (bénévoles, clients) dans `docs/`.

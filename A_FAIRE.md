@@ -5,6 +5,11 @@
 - [ ] Corriger le texte d'accueil de la période de décembre (contient encore « prix solidaire », redit la page « Quels prix ? »)
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
+## v0.31 — validée le 30/11/2026
+- [x] Code envoyé sur `main` ; modes d'emploi PDF dans `docs/`
+- [ ] Mode d'emploi : ajouter des captures iPhone de la page de commande (fiche clients) et une capture de « Dupliquer » si Norbert les envoie
+- [ ] Mettre à jour les modes d'emploi à chaque changement visible de la console
+
 ## v0.29 — validée le 30/11/2026
 - [x] Code envoyé sur `main`
 - [ ] Sur chaque Paheko : fiche membre « Roue solidaire » (rouesolidaire@lecrideloeuf.net) + Configurer (téléphone, e-mail, copie)
@@ -21,9 +26,9 @@
 
 ## Installation ailleurs
 - [x] Installation sur le Paheko du Cri de l'œuf : faite par Norbert le 30/11/2026 (v0.15), le module fonctionne
-- [ ] Quand les nouvelles demandes seront finalisées et validées sur Andernach : export pour le Cri de l'œuf = zip cumulatif depuis la v0.15 + `LISEZMOI.txt`
-  (penser : choisir l'activité « Adhésion annuelle » et remplir l'e-mail de confirmation dans Configurer ; créer la fiche membre
-  « Roue solidaire » ; supprimer `panier.js`, `_lien.html`, `_exemple_decembre_2026_v2.html`, `_mail.tpl`, `sacs.html` s'il existe)
+- [x] Export cumulatif 0.15 → 0.31 installé sur le Paheko du Cri de l'œuf (30/11/2026)
+- [ ] Vérifier sur le Cri de l'œuf que les 4 anciens fichiers sont supprimés (`panier.js`, `_lien.html`, `_exemple_decembre_2026_v2.html`, `_mail.tpl`)
+  et que la liste compte 50 fichiers
 
 ## Plus tard (idées / demandes)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
