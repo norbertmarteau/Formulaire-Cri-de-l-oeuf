@@ -106,6 +106,16 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 Inclus : `_style`, `_lien` (encadré lien à diffuser), `_recap`, `_mail.tpl`, `_paiement`, `_icone` / `_icones*`,
 `_polices`, `_logo_oeuf`, `_pdf_style`, `_catalogue`, `_exemple_decembre_2026_v2.html` (catalogue de décembre en JSON).
 
+## Règle de livraison (demandée par Norbert le 30/11/2026) — À APPLIQUER À CHAQUE MODIFICATION
+
+- **Toute modification** est livrée dans **un zip de nouvelle version** (`roue_solidaire_vX.Y.zip`, numéro toujours incrémenté)
+  contenant les fichiers à installer **et un `LISEZMOI.txt`** : pas à pas d'installation (fichiers nouveaux à déposer,
+  fichiers à remplacer puis ré-enregistrer avec une ligne vide, fichiers à supprimer, lots de 15 max, vérification du
+  pied de version, puis ce qu'il faut tester).
+- **Deux Paheko** : on travaille sur **un seul** (Paheko de travail) ; le module v0.15 est aussi installé et fonctionne sur
+  **l'autre Paheko** (installé le 30/11/2026). On n'installe sur l'autre qu'**une fois tout finalisé et validé** :
+  prévoir alors un **zip cumulatif depuis la v0.15** (ou complet) avec son propre `LISEZMOI.txt`.
+
 ## Règles de travail (reprises du projet Paheko-colo, demandées par Norbert)
 
 - **M'interpeller** si une demande est **incohérente** avec ses intentions ou ses demandes précédentes

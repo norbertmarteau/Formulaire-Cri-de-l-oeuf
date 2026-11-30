@@ -48,3 +48,8 @@
 ## 29/11/2026 — soir
 - Norbert valide la v0.15 (« je valide la 0.15 ») → code sur `main`.
 - Demande d'un PDF listant toutes les icônes avec le nom associé dans le menu déroulant → `docs/icones_roue_solidaire_v0.15.pdf`.
+
+## 30/11/2026
+- Le module est installé sur l'autre Paheko et fonctionne.
+- Nouvelle règle : chaque modification = zip de nouvelle version + `LISEZMOI.txt` pas à pas ; travail sur un seul Paheko,
+  installation sur l'autre seulement quand tout sera finalisé.
