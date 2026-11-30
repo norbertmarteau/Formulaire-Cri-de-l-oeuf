@@ -13,7 +13,7 @@
 - [ ] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf
 - [ ] Modes d'emploi à mettre à jour : lien vers la fiche, bouton « Envoyer un rappel » + réglage du modèle, noms des PDF,
   texte d'accueil (plus de points), cases à droite sur ordinateur, logo Biocoop
-- [ ] Décider : couleurs de tableaux propres au module (identiques sur tous les Paheko) ou couleurs de chaque Paheko
+- [x] Couleurs : **on ne bouge pas** (décision du 30/11 à 22 h) — chaque Paheko garde sa personnalisation.
 
 ## v0.31 — validée le 30/11/2026
 - [x] Code envoyé sur `main` ; modes d'emploi PDF dans `docs/`

@@ -152,7 +152,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - **Texte d'accueil** : un retour à la ligne = `<br />` (marqueur `%%BR%%` posé en SQL puis remplacé après `markdown`), une ligne
   vide = nouveau paragraphe (`p` avec marge), lignes `- ` / `* ` = liste ; plus besoin des lignes « . ».
 - Couleurs : le menu, les titres et l'en-tête des tableaux suivent la personnalisation de **chaque** Paheko (Andernach gris/bleu,
-  Cri de l'œuf orange/jaune) ; le module ne colore que ses blocs. Proposé : couleurs de tableaux propres au module (non décidé).
+  Cri de l'œuf orange/jaune) ; le module ne colore que ses blocs. **Décidé le 30/11 : on ne touche pas aux couleurs** (pas de couleurs de tableaux propres au module ; ne pas le reproposer).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
