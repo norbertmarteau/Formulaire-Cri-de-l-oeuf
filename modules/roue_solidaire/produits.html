@@ -45,18 +45,11 @@
 {{:include file="_icones.html"}}
 
 <div class="rs">
-<p class="actions">
-	{{:linkbutton shape="left" label="Retour" href="index.html"}}
-	{{:linkbutton shape="calendar" label="Période, lieux et producteurs" href="periode.html?id=%d"|args:$per.id}}
-	{{:linkbutton shape="eye" label="Commandes" href="commandes.html?periode=%d"|args:$per.id}}
-	{{:linkbutton shape="export" label="Catalogue PDF" href="catalogue.html?p=%s"|args:$per.jeton target="_blank"}}
-	{{:linkbutton shape="plus" label="Compléter les icônes manquantes" href="completer_icones.html?periode=%d"|args:$per.id}}
-</p>
-
-{{:include file="_lien.html" per=$per}}
-
+{{:include file="_menu_periode.html" per=$per actif="produits"}}
 {{if $_GET.ok == "supprime"}}<p class="block confirm" style="clear: both;">Le produit a été supprimé.</p>{{/if}}
 {{if $_GET.ok == "1"}}<p class="block confirm" style="clear: both;">Produit enregistré.</p>{{/if}}
+{{if $_GET.ok == "repris"}}<p class="block confirm" style="clear: both;">Le producteur et ses produits ont été ajoutés à la période. Vérifiez les prix.</p>{{/if}}
+{{if $_GET.ok == "importe"}}<p class="block confirm" style="clear: both;">Les produits du tableur ont été ajoutés à la période. Vérifiez-les ci-dessous.</p>{{/if}}
 {{if $_GET.ok == "icones"}}<p class="block confirm" style="clear: both;">Icônes manquantes complétées.</p>{{/if}}
 
 <p class="help" style="clear: both;">
@@ -85,6 +78,7 @@
 			json_extract(p.document, '$.precision') AS precision,
 			json_extract(p.document, '$.local') AS local,
 			json_extract(p.document, '$.bio') AS bio,
+			json_extract(p.document, '$.conversion') AS conversion,
 			COALESCE(json_extract(p.document, '$.actif'), 1) AS actif,
 			replace(printf('%.2f', json_extract(p.document, '$.prix_cdp')), '.', ',') AS cdp,
 			replace(printf('%.2f', json_extract(p.document, '$.prix_prod')), '.', ',') AS prod,
@@ -106,6 +100,7 @@
 					{{:include file="_icone.html" nom=$icone}} {{$nom}} <span class="rs-aide">({{$cond}})</span>
 					{{if $local}}<span class="rs-badge rs-local">LOCAL</span>{{/if}}
 					{{if $bio}}<span class="rs-badge rs-bio">BIO</span>{{/if}}
+					{{if $conversion}}<span class="rs-badge rs-conversion">EN CONVERSION BIO</span>{{/if}}
 					{{if !$actif}}<em>— masqué</em>{{/if}}
 					{{if $precision}}<br /><span class="rs-aide">À préciser : {{$precision}}</span>{{/if}}
 				</th>
@@ -151,5 +146,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.22</p>
 {{:admin_footer}}

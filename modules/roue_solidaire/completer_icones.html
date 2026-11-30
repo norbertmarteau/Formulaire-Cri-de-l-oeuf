@@ -9,7 +9,7 @@
 {{if !$per}}{{:redirect url="./index.html"}}{{/if}}
 
 {{#form on="completer"}}
-	{{:include file="_exemple_decembre_2026_v2.html" capture="ex"}}
+	{{:include file="_exemple_decembre_2026_v3.html" capture="ex"}}
 	{{#select
 		(SELECT json_group_array(json_object('id', x.id, 'icone', x.ic)) FROM (
 			SELECT p.id, MIN(json_extract(e.value, '$.icone')) AS ic
@@ -57,5 +57,5 @@
 	</fieldset>
 </form>
 </div>
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
 {{:admin_footer}}

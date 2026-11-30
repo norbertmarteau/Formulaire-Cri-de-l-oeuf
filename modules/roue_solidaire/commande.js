@@ -1,4 +1,4 @@
-// Panier en direct de la page de commande (public.html). Le serveur revérifie tout.
+// Page de commande (public.html, saisie.html) : panier en direct + champs d adhésion. Le serveur revérifie tout.
 (function () {
 	// Panier en direct. Sans JavaScript, le formulaire fonctionne quand même (tout est revérifié par le serveur).
 	var form = document.getElementById('rs-form');
@@ -52,7 +52,7 @@
 		e.preventDefault();
 		var ul = document.getElementById('rs-liste');
 		ul.hidden = !ul.hidden;
-		this.textContent = ul.hidden ? 'voir le détail' : 'masquer le détail';
+		this.textContent = ul.hidden ? 'détail' : 'masquer';
 	};
 	form.addEventListener('submit', function (e) {
 		var r = calculer(), msg = document.getElementById('rs-msg');
@@ -69,4 +69,18 @@
 		}
 	});
 	calculer();
+})();
+
+// Adhésion : les champs adresse / montant n'apparaissent que si « je souhaiterais devenir adhérent·e » est coché
+(function () {
+	var bloc = document.getElementById('rs-adh-details');
+	if (!bloc) return;
+	function maj() {
+		var r = document.querySelector('input[name="adhesion"]:checked');
+		var actif = !!(r && r.value === 'souhaite');
+		bloc.hidden = !actif;
+		bloc.querySelectorAll('input').forEach(function (i) { i.required = actif; });
+	}
+	document.querySelectorAll('input[name="adhesion"]').forEach(function (r) { r.addEventListener('change', maj); });
+	maj();
 })();

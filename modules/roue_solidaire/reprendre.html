@@ -1,0 +1,138 @@
+{{:include file="_gestion.html"}}
+{{*
+	« Reprendre un producteur d'une période passée » : ajoute à la période en cours un producteur (ou une catégorie)
+	déjà utilisé, AVEC ses produits et ses prix tels qu'ils étaient dans la dernière période où il apparaissait.
+	Réservé aux gestionnaires. Tout est revérifié côté serveur : période en cours, période d'origine, producteur.
+*}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+
+{{#form on="reprendre"}}
+	{{* Choix reçu : « numéro de période|identifiant du producteur » *}}
+	{{:assign ch=null}}
+	{{#select CAST(substr(:c, 1, instr(:c, '|') - 1) AS INTEGER) AS pid, substr(:c, instr(:c, '|') + 1) AS gid
+		WHERE instr(:c, '|') > 1; :c=$_POST.choix|trim}}
+		{{:assign .="ch"}}
+	{{/select}}
+	{{if !$ch.pid}}{{:error message="Choisissez un producteur dans la liste."}}{{/if}}
+	{{if $ch.pid == $per.id}}{{:error message="Ce producteur est déjà dans cette période."}}{{/if}}
+	{{:assign src=null}}
+	{{#load type="periode" id=$ch.pid|intval}}{{:assign .="src"}}{{/load}}
+	{{if !$src}}{{:error message="La période d'origine est introuvable."}}{{/if}}
+
+	{{* Le producteur doit exister dans la période d'origine, et pas déjà (même nom) dans la période en cours *}}
+	{{:assign grp=null}}
+	{{#select json_extract(g.value, '$.nom') AS nom, COALESCE(json_extract(g.value, '$.lieu'), '') AS lieu,
+		COALESCE(json_extract(g.value, '$.icone'), '') AS icone,
+		EXISTS (SELECT 1 FROM json_each(:cg) AS c
+			WHERE lower(trim(json_extract(c.value, '$.nom'))) = lower(trim(json_extract(g.value, '$.nom')))) AS deja
+		FROM json_each(:sg) AS g WHERE CAST(json_extract(g.value, '$.id') AS TEXT) = :gid LIMIT 1;
+		:sg=$src.groupes|json_encode :cg=$per.groupes|json_encode :gid=$ch.gid}}
+		{{:assign .="grp"}}
+	{{/select}}
+	{{if !$grp.nom}}{{:error message="Ce producteur n'existe pas dans la période d'origine."}}{{/if}}
+	{{if $grp.deja}}{{:error message="Un producteur de ce nom est déjà dans cette période."}}{{/if}}
+
+	{{* Nouveau producteur ajouté à la fin de la liste de la période en cours *}}
+	{{:assign ngid=""|uuid}}
+	{{:assign ngid="g%s"|args:$ngid}}
+	{{#select json_insert(COALESCE(:cg, '[]'), '$[#]', json_object('id', :ng, 'nom', :nom, 'lieu', :lieu,
+		'icone', CASE WHEN :ic GLOB '[a-z]*' AND NOT :ic GLOB '*[^a-z_]*' THEN :ic ELSE '' END)) AS liste;
+		:cg=$per.groupes|json_encode :ng=$ngid :nom=$grp.nom :lieu=$grp.lieu :ic=$grp.icone}}
+		{{:assign .="nouveaux"}}
+	{{/select}}
+	{{:save id=$per.id groupes=$nouveaux.liste|json_decode}}
+
+	{{* Ses produits, copiés depuis la période d'origine (stock remis à vide : il change à chaque période) *}}
+	{{#select json_group_array(json(x.document)) AS docs FROM (
+		SELECT document FROM module_data_roue_solidaire
+		WHERE json_extract(document, '$.type') = 'produit'
+		AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:spid AS INTEGER)
+		AND CAST(json_extract(document, '$.groupe') AS TEXT) = :sgid
+		ORDER BY CAST(json_extract(document, '$.ordre') AS REAL), id) AS x;
+		:spid=$src.id :sgid=$ch.gid}}
+		{{:assign .="a_copier"}}
+	{{/select}}
+	{{:assign docs=$a_copier.docs|json_decode}}
+	{{#foreach from=$docs item="d"}}
+		{{:assign up=""|uuid}}
+		{{:assign cle_p="prod_%s"|args:$up}}
+		{{:save key=$cle_p
+			type="produit"
+			periode_id=$per.id|intval
+			groupe=$ngid
+			ordre=$d.ordre
+			nom=$d.nom
+			icone=$d.icone
+			conditionnement=$d.conditionnement
+			prix_cdp=$d.prix_cdp
+			prix_prod=$d.prix_prod
+			prix_sol=$d.prix_sol
+			libelle_prix=$d.libelle_prix
+			local=$d.local
+			bio=$d.bio
+			conversion=$d.conversion
+			precision=$d.precision
+			description=$d.description
+			stock=""
+			actif=$d.actif
+		}}
+	{{/foreach}}
+	{{:redirect url="./produits.html?periode=%d&ok=repris"|args:$per.id}}
+{{/form}}
+
+{{:admin_header title="Reprendre un producteur — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+{{:include file="_icones.html"}}
+
+<div class="rs">
+{{:include file="_menu_periode.html" per=$per actif="produits"}}
+{{:form_errors}}
+
+<form method="post" action="">
+	<fieldset>
+		<legend>Reprendre un producteur d'une période passée</legend>
+		<p class="help">
+			Le producteur choisi est ajouté à « {{$per.titre}} » <strong>avec ses produits et ses prix</strong>, tels qu'ils étaient
+			dans la dernière période où il apparaissait. Vérifiez ensuite les prix dans la liste des produits (le stock est remis à vide).
+		</p>
+		<table class="list">
+			<thead><tr><th></th><th>Producteur ou catégorie</th><th>Lieu</th><th>Dernière période</th><th class="rs-num">Produits</th></tr></thead>
+			<tbody>
+			{{#select d.id AS pid, json_extract(d.document, '$.titre') AS ptitre,
+				CAST(json_extract(g.value, '$.id') AS TEXT) AS gid,
+				json_extract(g.value, '$.nom') AS nom, COALESCE(json_extract(g.value, '$.lieu'), '') AS lieu,
+				COALESCE(json_extract(g.value, '$.icone'), '') AS icone,
+				(SELECT COUNT(*) FROM module_data_roue_solidaire AS p
+					WHERE json_extract(p.document, '$.type') = 'produit'
+					AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = d.id
+					AND CAST(json_extract(p.document, '$.groupe') AS TEXT) = CAST(json_extract(g.value, '$.id') AS TEXT)) AS nb,
+				EXISTS (SELECT 1 FROM json_each(:cg) AS c
+					WHERE lower(trim(json_extract(c.value, '$.nom'))) = lower(trim(json_extract(g.value, '$.nom')))) AS deja,
+				MAX(d.id) AS plus_recente
+				FROM module_data_roue_solidaire AS d, json_each(d.document, '$.groupes') AS g
+				WHERE json_extract(d.document, '$.type') = 'periode' AND d.id != :cur
+				AND trim(COALESCE(json_extract(g.value, '$.nom'), '')) != ''
+				GROUP BY lower(trim(json_extract(g.value, '$.nom')))
+				ORDER BY lower(trim(json_extract(g.value, '$.nom')));
+				:cur=$per.id :cg=$per.groupes|json_encode}}
+				<tr>
+					<td>{{if !$deja}}<input type="radio" name="choix" id="f_c{{$pid}}_{{$gid}}" value="{{$pid}}|{{$gid}}" /><label for="f_c{{$pid}}_{{$gid}}"></label>{{/if}}</td>
+					<th>{{:include file="_icone.html" nom=$icone}} {{$nom}}{{if $deja}} <span class="rs-badge rs-epuise">déjà dans cette période</span>{{/if}}</th>
+					<td>{{$lieu}}</td>
+					<td>{{$ptitre}}</td>
+					<td class="rs-num">{{$nb}}</td>
+				</tr>
+			{{else}}
+				<tr><td colspan="5"><em>Aucun producteur dans les autres périodes.</em></td></tr>
+			{{/select}}
+			</tbody>
+		</table>
+	</fieldset>
+	<p class="submit">{{:button type="submit" name="reprendre" label="Reprendre le producteur choisi" shape="plus" class="main"}}</p>
+</form>
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.21</p>
+{{:admin_footer}}

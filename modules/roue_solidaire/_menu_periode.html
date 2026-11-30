@@ -1,0 +1,66 @@
+{{*
+	Menu de la période, en haut des pages de gestion Produits / Commandes / Période.
+	Variables reçues : per (la période chargée par la page, droits déjà vérifiés par la page), actif (produits | commandes | periode).
+	Sans période, rien n'est affiché.
+*}}
+{{if $per.id}}
+{{:assign lien_public="%sm/roue_solidaire/public.html?p=%s"|args:$root_url:$per.jeton}}
+{{#select
+	(:o = 1 AND datetime('now', 'localtime') < datetime(replace(:d, 'T', ' '))) AS ouvert,
+	strftime('%d/%m/%Y à %H h %M', replace(:d, 'T', ' ')) AS limite;
+	:o=$per.ouverte|intval :d=$per.date_limite}}
+	{{:assign .="etat_lien"}}
+{{/select}}
+<nav class="rs-menu">
+	<a class="retour" href="index.html">◀ Toutes les périodes</a>
+	<a href="produits.html?periode={{$per.id}}"{{if $actif == "produits"}} class="actif"{{/if}}>Produits</a>
+	<a href="commandes.html?periode={{$per.id}}"{{if $actif == "commandes"}} class="actif"{{/if}}>Commandes</a>
+	<a href="periode.html?id={{$per.id}}"{{if $actif == "periode"}} class="actif"{{/if}}>Période, lieux et producteurs</a>
+</nav>
+<div class="rs-diffusion">
+	<div class="rang">
+		<span class="lib">Commandes</span>
+		<span class="contenu">
+		{{if $etat_lien.ouvert}}
+			<span class="rs-badge rs-etat-ouverte">● ouvertes</span> jusqu'au <strong>{{$etat_lien.limite}}</strong>
+		{{else}}
+			<span class="rs-badge rs-etat-fermee">closes</span>
+			<span class="rs-aide">la page de commande affiche « commandes closes » : cochez « Commandes ouvertes » et vérifiez la date limite
+			dans <a href="periode.html?id={{$per.id}}">Période, lieux et producteurs</a>.</span>
+		{{/if}}
+		</span>
+	</div>
+	<div class="rang">
+		<span class="lib">Lien à diffuser</span>
+		<span class="contenu">
+			<button type="button" class="rs-action rs-copier" data-lien="{{$lien_public}}">Copier le lien de commande</button>
+			<a class="rs-action" href="{{$lien_public}}" target="_blank">Ouvrir la page de commande</a>
+		</span>
+	</div>
+	<div class="rang">
+		<span class="lib">Documents</span>
+		<span class="contenu">
+			<a class="rs-action" href="catalogue.html?p={{$per.jeton}}" target="_blank">Catalogue (PDF)</a>
+			<a class="rs-action" href="catalogue_web.html?p={{$per.jeton}}" target="_blank">Catalogue (page web)</a>
+			<a class="rs-action" href="bon_papier.html?p={{$per.jeton}}" target="_blank">Bon de commande papier (PDF)</a>
+		</span>
+	</div>
+	{{if $actif == "produits" || $actif == "commandes" || $actif == "periode"}}
+	<div class="rang">
+		<span class="lib">Outils</span>
+		<span class="contenu">
+		{{if $actif == "produits"}}
+			<a class="rs-action outil" href="reprendre.html?periode={{$per.id}}">Reprendre un producteur d'une période passée</a>
+			<a class="rs-action outil" href="import_tableur.html?periode={{$per.id}}">Importer des produits (tableur)</a>
+			<a class="rs-action outil" href="completer_icones.html?periode={{$per.id}}">Compléter les icônes manquantes</a>
+		{{elseif $actif == "commandes"}}
+			<a class="rs-action outil" href="saisie.html?periode={{$per.id}}">+ Saisir une commande papier</a>
+			<a class="rs-action outil" href="export.html?periode={{$per.id}}">Export tableur (CSV)</a>
+		{{else}}
+			<a class="rs-action outil" href="reprendre.html?periode={{$per.id}}">Reprendre un producteur d'une période passée (avec ses produits)</a>
+		{{/if}}
+		</span>
+	</div>
+	{{/if}}
+</div>
+{{/if}}

@@ -57,22 +57,35 @@
 			'lieu', trim(COALESCE(json_extract(value, '$.lieu'), '')),
 			'icone', CASE WHEN trim(COALESCE(json_extract(value, '$.icone'), '')) GLOB '[a-z]*' AND NOT trim(json_extract(value, '$.icone')) GLOB '*[^a-z_]*' THEN trim(json_extract(value, '$.icone')) ELSE '' END) AS o
 		FROM json_each(:g)
-		WHERE trim(COALESCE(json_extract(value, '$.nom'), '')) != ''
+		WHERE trim(COALESCE(json_extract(value, '$.nom'), '')) != '' AND COALESCE(json_extract(value, '$.retirer'), '') = ''
 		ORDER BY CAST(COALESCE(NULLIF(json_extract(value, '$.ordre'), ''), 999) AS REAL), key) AS x;
 		:g=$_POST.gr|json_encode :t=$t}}
 		{{:assign .="groupes"}}
 	{{/select}}
 
 	{{if $per}}
-		{{* Un producteur qui a encore des produits ne peut pas être retiré *}}
-		{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS p
+		{{* Producteurs retirés : leurs produits de CETTE période sont supprimés, sauf si l'un d'eux a déjà été commandé *}}
+		{{#select json_group_array(p.id) AS ids, COUNT(*) AS n,
+			(SELECT COUNT(*) FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS cl
+				WHERE json_extract(c.document, '$.type') = 'commande'
+				AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND CAST(json_extract(cl.value, '$.produit_id') AS INTEGER) IN (
+					SELECT p2.id FROM module_data_roue_solidaire AS p2
+					WHERE json_extract(p2.document, '$.type') = 'produit'
+					AND CAST(json_extract(p2.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+					AND COALESCE(json_extract(p2.document, '$.groupe'), '') NOT IN (SELECT json_extract(value, '$.id') FROM json_each(:l)))) AS commandes
+			FROM module_data_roue_solidaire AS p
 			WHERE json_extract(p.document, '$.type') = 'produit'
 			AND CAST(json_extract(p.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
 			AND COALESCE(json_extract(p.document, '$.groupe'), '') NOT IN (SELECT json_extract(value, '$.id') FROM json_each(:l));
 			:pid=$per.id :l=$groupes.liste}}
 			{{:assign .="orph"}}
 		{{/select}}
-		{{if $orph.n}}{{:error message="Un producteur que vous avez vidé a encore des produits : supprimez ou déplacez d'abord ses produits."}}{{/if}}
+		{{if $orph.commandes}}{{:error message="Un producteur que vous retirez a déjà des produits commandés dans cette période : il ne peut pas être retiré. Vous pouvez plutôt désactiver ses produits (fiche produit, décocher « Proposé à la commande »)."}}{{/if}}
+		{{if $orph.n}}
+			{{:assign a_suppr=$orph.ids|json_decode}}
+			{{#foreach from=$a_suppr item="pid_s"}}{{:delete id=$pid_s|intval}}{{/foreach}}
+		{{/if}}
 
 		{{:save id=$per.id
 			titre=$titre
@@ -108,8 +121,9 @@
 			{{#select json_group_array(json(x.document)) AS docs FROM (
 				SELECT document FROM module_data_roue_solidaire
 				WHERE json_extract(document, '$.type') = 'produit' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:src AS INTEGER)
+				AND COALESCE(json_extract(document, '$.groupe'), '') IN (SELECT json_extract(value, '$.id') FROM json_each(:gk))
 				ORDER BY id) AS x;
-				:src=$_POST.copie_de|intval}}
+				:src=$_POST.copie_de|intval :gk=$groupes.liste}}
 				{{:assign .="a_copier"}}
 			{{/select}}
 			{{:assign docs=$a_copier.docs|json_decode}}
@@ -130,6 +144,7 @@
 					libelle_prix=$d.libelle_prix
 					local=$d.local
 					bio=$d.bio
+					conversion=$d.conversion
 					precision=$d.precision
 					description=$d.description
 					stock=$d.stock
@@ -161,23 +176,15 @@
 {{:include file="_icones.html"}}
 
 <div class="rs">
-<p class="actions">
-	{{:linkbutton shape="left" label="Retour" href="index.html"}}
-	{{if $per}}
-		{{:linkbutton shape="edit" label="Produits" href="produits.html?periode=%d"|args:$per.id}}
-		{{:linkbutton shape="eye" label="Commandes" href="commandes.html?periode=%d"|args:$per.id}}
-	{{/if}}
-</p>
+{{if $per}}
+	{{:include file="_menu_periode.html" per=$per actif="periode"}}
+{{else}}
+	<p class="actions">{{:linkbutton shape="left" label="Retour" href="index.html"}}</p>
+{{/if}}
 
 {{if $_GET.ok}}<p class="block confirm" style="clear: both;">Période enregistrée.</p>{{/if}}
 {{:form_errors}}
 
-{{if $per}}
-	{{:assign lien_public="%sm/roue_solidaire/public.html?p=%s"|args:$root_url:$per.jeton}}
-	{{:assign lien_pdf="%sm/roue_solidaire/catalogue.html?p=%s"|args:$root_url:$per.jeton}}
-	{{:include file="_lien.html" per=$per}}
-	<p class="help">Catalogue PDF : <a href="{{$lien_pdf}}" target="_blank">télécharger</a> — version web : <a href="catalogue_web.html?p={{$per.jeton}}" target="_blank">aperçu</a></p>
-{{/if}}
 
 <form method="post" action="">
 	{{if $src}}<input type="hidden" name="copie_de" value="{{$src.id}}" />{{/if}}
@@ -198,8 +205,9 @@
 				<label for="f_ouverte">Commandes ouvertes (le lien public fonctionne jusqu'à la date limite)</label>
 			</dt>
 			<dt><label for="f_intro">Texte d'accueil de la page de commande</label></dt>
-			<dd class="help">Mise en forme simple possible : **gras**, listes avec « - ».</dd>
-			<dd><textarea name="intro" id="f_intro" cols="70" rows="6">{{$_POST.intro|or:$f.intro}}</textarea></dd>
+			<dd class="help">Chaque retour à la ligne est gardé tel quel (inutile de mettre des points pour aérer). Mise en forme simple : **gras**, listes avec « - ».
+				Ce texte s'affiche en haut de la page de commande et dans le catalogue PDF.</dd>
+			<dd><textarea name="intro" id="f_intro" cols="70" rows="12">{{$_POST.intro|or:$f.intro}}</textarea></dd>
 		</dl>
 		{{if $src}}
 			<p>
@@ -211,10 +219,10 @@
 
 	<fieldset>
 		<legend>Lieux et créneaux de livraison</legend>
-		<p class="help">Une ligne par créneau. Videz le lieu pour retirer un créneau. « Ordre » : 1, 2, 3… pour l'ordre d'affichage.</p>
+		<p class="help">Une ligne par créneau. Videz le lieu pour retirer un créneau. « Ordre » : 1, 2, 3… pour l'ordre d'affichage. « + Ajouter une ligne » pour en ajouter autant que nécessaire.</p>
 		<table class="list">
 			<thead><tr><th>Ordre</th><th>Lieu</th><th>Adresse / précision</th><th>Quand</th></tr></thead>
-			<tbody>
+			<tbody id="rs-tbody-cr">
 			{{#foreach from=$f.creneaux key="i" item="c"}}
 				<tr>
 					<td><input type="number" name="cr[{{$i}}][ordre]" value="{{"%d+1"|math:$i}}" min="0" step="1" style="width: 4em;" />
@@ -224,8 +232,8 @@
 					<td><input type="text" name="cr[{{$i}}][quand]" value="{{$c.quand}}" size="28" placeholder="Mardi 8 décembre, 17h – 19h" /></td>
 				</tr>
 			{{/foreach}}
-			{{#foreach count=3 key="i"}}
-				<tr>
+			{{#foreach count=1 key="i"}}
+				<tr class="rs-ligne-vide">
 					<td><input type="number" name="cr[n{{$i}}][ordre]" value="" min="0" step="1" style="width: 4em;" /></td>
 					<td><input type="text" name="cr[n{{$i}}][lieu]" value="" size="28" placeholder="Nouveau lieu" /></td>
 					<td><input type="text" name="cr[n{{$i}}][adresse]" value="" size="28" /></td>
@@ -234,18 +242,20 @@
 			{{/foreach}}
 			</tbody>
 		</table>
+		<p><button type="button" class="icn-btn rs-ajout-ligne" data-tbody="rs-tbody-cr">+ Ajouter une ligne</button></p>
 	</fieldset>
 
 	<fieldset>
 		<legend>Producteurs et catégories</legend>
 		<p class="help">
 			Les produits sont rangés sous ces titres, dans cet ordre (ex. « Didier Bunaz » / « Cruseilles (74) », ou « Produits d'hygiène »).
-			Pour retirer un producteur, videz son nom (il ne doit plus avoir de produits).
+			Pour retirer un producteur, cochez « Retirer » : il disparaît de la période <strong>avec ses produits de cette période</strong>
+			(impossible s'il a déjà des produits commandés). Lors d'une duplication, ses produits ne sont simplement pas recopiés.
 			Icône facultative, affichée devant le nom (page de commande, console, catalogue PDF).
 		</p>
 		<table class="list">
-			<thead><tr><th>Ordre</th><th>Icône</th><th>Nom</th><th>Lieu</th></tr></thead>
-			<tbody>
+			<thead><tr><th>Ordre</th><th>Icône</th><th>Nom</th><th>Lieu</th><th>Retirer</th></tr></thead>
+			<tbody id="rs-tbody-gr">
 			{{#foreach from=$f.groupes key="i" item="g"}}
 				<tr>
 					<td><input type="number" name="gr[{{$i}}][ordre]" value="{{"%d+1"|math:$i}}" min="0" step="1" style="width: 4em;" />
@@ -253,18 +263,34 @@
 					<td>{{:assign champ_ico="gr[%s][icone]"|args:$i}}{{:include file="_icones_select.html" champ=$champ_ico choix=$g.icone}}</td>
 					<td><input type="text" name="gr[{{$i}}][nom]" value="{{$g.nom}}" size="35" /></td>
 					<td><input type="text" name="gr[{{$i}}][lieu]" value="{{$g.lieu}}" size="25" /></td>
+					<td><input type="checkbox" name="gr[{{$i}}][retirer]" id="f_ret{{$i}}" value="1" class="rs-retirer" /><label for="f_ret{{$i}}">Retirer</label></td>
 				</tr>
 			{{/foreach}}
-			{{#foreach count=3 key="i"}}
-				<tr>
+			{{#foreach count=1 key="i"}}
+				<tr class="rs-ligne-vide">
 					<td><input type="number" name="gr[n{{$i}}][ordre]" value="" min="0" step="1" style="width: 4em;" /></td>
 					<td>{{:assign champ_ico="gr[n%s][icone]"|args:$i}}{{:include file="_icones_select.html" champ=$champ_ico choix=""}}</td>
-					<td><input type="text" name="gr[n{{$i}}][nom]" value="" size="35" placeholder="Nouveau producteur ou catégorie" /></td>
+					<td><input type="text" name="gr[n{{$i}}][nom]" value="" size="35" placeholder="Nouveau producteur ou catégorie" list="rs-connus" class="rs-nom-gr" autocomplete="off" /></td>
 					<td><input type="text" name="gr[n{{$i}}][lieu]" value="" size="25" /></td>
+					<td></td>
 				</tr>
 			{{/foreach}}
 			</tbody>
 		</table>
+		<p><button type="button" class="icn-btn rs-ajout-ligne" data-tbody="rs-tbody-gr">+ Ajouter une ligne</button>
+		{{if $per}} &nbsp; {{:linkbutton shape="plus" label="Reprendre un producteur d'une période passée (avec ses produits)" href="reprendre.html?periode=%d"|args:$per.id}}{{/if}}</p>
+		<p class="help">En tapant le nom d'un nouveau producteur, les producteurs déjà connus sont proposés : en choisir un remplit son lieu et son icône.</p>
+		{{* Producteurs déjà utilisés dans les périodes (le plus récent l'emporte), pour les suggestions *}}
+		<datalist id="rs-connus">
+		{{#select json_extract(g.value, '$.nom') AS nom, COALESCE(json_extract(g.value, '$.lieu'), '') AS lieu,
+			COALESCE(json_extract(g.value, '$.icone'), '') AS icone, MAX(d.id) AS plus_recente
+			FROM module_data_roue_solidaire AS d, json_each(d.document, '$.groupes') AS g
+			WHERE json_extract(d.document, '$.type') = 'periode' AND trim(COALESCE(json_extract(g.value, '$.nom'), '')) != ''
+			GROUP BY lower(trim(json_extract(g.value, '$.nom')))
+			ORDER BY lower(trim(json_extract(g.value, '$.nom')))}}
+			<option value="{{$nom}}" data-lieu="{{$lieu}}" data-icone="{{$icone}}">{{$nom}}</option>
+		{{/select}}
+		</datalist>
 	</fieldset>
 
 	<p class="submit">{{:button type="submit" name="save" label="Enregistrer la période" shape="right" class="main"}}</p>
@@ -286,5 +312,53 @@
 </div>
 
 {{:include file="_icones_palette.html"}}
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<script type="text/javascript">
+(function () {
+	// « + Ajouter une ligne » : copie la dernière ligne vide du tableau, avec un nouveau numéro de ligne (n1, n2…)
+	var compteur = 100;
+	document.querySelectorAll('.rs-ajout-ligne').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var tb = document.getElementById(b.getAttribute('data-tbody'));
+			var lignes = tb.querySelectorAll('tr.rs-ligne-vide');
+			if (!lignes.length) return;
+			var tr = lignes[lignes.length - 1].cloneNode(true);
+			compteur++;
+			tr.querySelectorAll('[name]').forEach(function (el) {
+				el.name = el.name.replace(/\[n\d+\]/, '[n' + compteur + ']');
+				if (el.tagName === 'SELECT') { el.selectedIndex = 0; } else { el.value = ''; }
+			});
+			tr.querySelectorAll('.rs-ico-apercu').forEach(function (a) { a.innerHTML = ''; });
+			tb.appendChild(tr);
+			var premier = tr.querySelector('input[type="text"]');
+			if (premier) premier.focus();
+		});
+	});
+	// « Retirer » coché : la ligne est grisée et barrée, pour bien voir ce qui va disparaître
+	document.addEventListener('change', function (e) {
+		if (!e.target.classList || !e.target.classList.contains('rs-retirer')) return;
+		var tr = e.target.closest('tr');
+		tr.style.opacity = e.target.checked ? '.45' : '';
+		tr.querySelectorAll('input[type="text"]').forEach(function (x) { x.style.textDecoration = e.target.checked ? 'line-through' : ''; });
+	});
+	// Suggestion d'un producteur déjà connu : remplit son lieu et son icône (seulement si ces cases sont vides)
+	var connus = document.getElementById('rs-connus');
+	document.addEventListener('change', function (e) {
+		var champ = e.target;
+		if (!connus || !champ.classList || !champ.classList.contains('rs-nom-gr')) return;
+		var v = champ.value.trim().toLowerCase(), opt = null;
+		connus.querySelectorAll('option').forEach(function (o) { if (o.value.trim().toLowerCase() === v) opt = o; });
+		if (!opt) return;
+		var tr = champ.closest('tr');
+		var lieu = tr.querySelector('input[name$="[lieu]"]');
+		if (lieu && !lieu.value) lieu.value = opt.getAttribute('data-lieu') || '';
+		var sel = tr.querySelector('select');
+		var ic = opt.getAttribute('data-icone') || '';
+		if (sel && !sel.value && ic && sel.querySelector('option[value="' + ic + '"]')) {
+			sel.value = ic;
+			sel.dispatchEvent(new Event('change', { bubbles: true }));
+		}
+	});
+})();
+</script>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.24</p>
 {{:admin_footer}}

@@ -1,0 +1,144 @@
+{{:include file="_gestion.html"}}
+{{*
+	Importer des produits depuis un tableur (.ods ou .csv) dans une période existante.
+	Le fichier est lu dans le navigateur (import_tableur.js) ; seule la liste des produits est envoyée ici,
+	et TOUT est revérifié côté serveur : noms, prix (> 0, arrondis au centime), cases oui/non, icônes, stock.
+	Les producteurs inconnus dans la période sont créés ; ceux qui existent déjà (même nom) sont réutilisés.
+	Réservé aux gestionnaires ; les produits sont AJOUTÉS (rien n'est supprimé ni modifié).
+*}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+
+{{#form on="importer"}}
+	{{:assign t=$now|date:"U"}}
+	{{* 1. Lignes reçues, nettoyées (texte limité, prix arrondis, cases oui/non, icône réduite à [a-z_]) *}}
+	{{:assign propre=null}}
+	{{#select json_group_array(json(x.o)) AS liste, COUNT(*) AS nb, TOTAL(1 - x.ok) AS ko FROM (
+		SELECT key AS k,
+			json_object(
+				'k', key,
+				'producteur', substr(trim(COALESCE(json_extract(value, '$.producteur'), '')), 1, 120),
+				'lieu', substr(trim(COALESCE(json_extract(value, '$.lieu'), '')), 1, 120),
+				'nom', substr(trim(COALESCE(json_extract(value, '$.nom'), '')), 1, 200),
+				'conditionnement', substr(trim(COALESCE(json_extract(value, '$.conditionnement'), '')), 1, 120),
+				'prix_cdp', round(CAST(json_extract(value, '$.prix_cdp') AS REAL), 2),
+				'prix_prod', round(CAST(json_extract(value, '$.prix_prod') AS REAL), 2),
+				'prix_sol', round(CAST(json_extract(value, '$.prix_sol') AS REAL), 2),
+				'libelle_prix', substr(COALESCE(NULLIF(trim(COALESCE(json_extract(value, '$.libelle_prix'), '')), ''), 'prix producteur'), 1, 60),
+				'local', CASE WHEN json_extract(value, '$.local') = 1 THEN json('true') ELSE json('false') END,
+				'bio', CASE WHEN json_extract(value, '$.bio') = 1 THEN json('true') ELSE json('false') END,
+				'conversion', CASE WHEN json_extract(value, '$.conversion') = 1 THEN json('true') ELSE json('false') END,
+				'precision', substr(trim(COALESCE(json_extract(value, '$.precision'), '')), 1, 200),
+				'description', substr(trim(COALESCE(json_extract(value, '$.description'), '')), 1, 1000),
+				'stock', CASE WHEN COALESCE(json_extract(value, '$.stock'), '') = '' OR CAST(json_extract(value, '$.stock') AS REAL) < 0 THEN NULL
+					ELSE CAST(json_extract(value, '$.stock') AS REAL) END,
+				'icone', CASE WHEN trim(COALESCE(json_extract(value, '$.icone'), '')) GLOB '[a-z]*'
+					AND NOT trim(json_extract(value, '$.icone')) GLOB '*[^a-z_]*' THEN trim(json_extract(value, '$.icone')) ELSE '' END) AS o,
+			(trim(COALESCE(json_extract(value, '$.producteur'), '')) != '' AND trim(COALESCE(json_extract(value, '$.nom'), '')) != ''
+				AND CAST(json_extract(value, '$.prix_cdp') AS REAL) > 0 AND CAST(json_extract(value, '$.prix_prod') AS REAL) > 0
+				AND CAST(json_extract(value, '$.prix_sol') AS REAL) > 0) AS ok
+		FROM json_each(CASE WHEN json_valid(:l) AND json_type(:l) = 'array' THEN :l ELSE '[]' END)
+		ORDER BY key) AS x;
+		:l=$_POST.lignes}}
+		{{:assign .="propre"}}
+	{{/select}}
+	{{if !$propre.nb}}{{:error message="Aucun produit à importer : choisissez d'abord un fichier, puis vérifiez l'aperçu."}}{{/if}}
+	{{if $propre.ko}}{{:error message="Certaines lignes sont incomplètes (producteur, produit ou prix manquant) : corrigez le tableur et recommencez."}}{{/if}}
+	{{if $propre.nb > 500}}{{:error message="Trop de lignes (500 au maximum par import)."}}{{/if}}
+
+	{{* 2. Producteurs : ceux de la période + les nouveaux (dans l'ordre du tableur) *}}
+	{{#select
+		(SELECT json_group_array(json(z.v)) FROM (
+			SELECT value AS v, 0 AS rang, key AS ordre FROM json_each(COALESCE(:cg, '[]'))
+			UNION ALL
+			SELECT json_object('id', 'g' || :t || '_' || MIN(json_extract(r.value, '$.k')),
+				'nom', json_extract(r.value, '$.producteur'),
+				'lieu', MAX(json_extract(r.value, '$.lieu')),
+				'icone', '') AS v, 1 AS rang, MIN(json_extract(r.value, '$.k')) AS ordre
+			FROM json_each(:li) AS r
+			WHERE NOT EXISTS (SELECT 1 FROM json_each(COALESCE(:cg, '[]')) AS c
+				WHERE lower(trim(json_extract(c.value, '$.nom'))) = lower(trim(json_extract(r.value, '$.producteur'))))
+			GROUP BY lower(trim(json_extract(r.value, '$.producteur')))
+			ORDER BY rang, ordre) AS z) AS groupes;
+		:cg=$per.groupes|json_encode :li=$propre.liste :t=$t}}
+		{{:assign .="gr"}}
+	{{/select}}
+
+	{{* 3. Produits rattachés à leur producteur, placés après les produits existants *}}
+	{{#select json_group_array(json(y.o)) AS docs FROM (
+		SELECT json_set(r.value, '$.groupe',
+			(SELECT json_extract(g.value, '$.id') FROM json_each(:gl) AS g
+				WHERE lower(trim(json_extract(g.value, '$.nom'))) = lower(trim(json_extract(r.value, '$.producteur'))) LIMIT 1),
+			'$.ordre', 1000 + json_extract(r.value, '$.k')) AS o
+		FROM json_each(:lj) AS r ORDER BY r.key) AS y;
+		:gl=$gr.groupes :lj=$propre.liste}}
+		{{:assign .="a_creer"}}
+	{{/select}}
+
+	{{:save id=$per.id groupes=$gr.groupes|json_decode}}
+	{{:assign docs=$a_creer.docs|json_decode}}
+	{{#foreach from=$docs item="d"}}
+		{{:assign up=""|uuid}}
+		{{:assign cle_p="prod_%s"|args:$up}}
+		{{:save key=$cle_p
+			type="produit"
+			periode_id=$per.id|intval
+			groupe=$d.groupe
+			ordre=$d.ordre
+			nom=$d.nom
+			icone=$d.icone
+			conditionnement=$d.conditionnement
+			prix_cdp=$d.prix_cdp
+			prix_prod=$d.prix_prod
+			prix_sol=$d.prix_sol
+			libelle_prix=$d.libelle_prix
+			local=$d.local
+			bio=$d.bio
+			conversion=$d.conversion
+			precision=$d.precision
+			description=$d.description
+			stock=$d.stock
+			actif=true
+		}}
+	{{/foreach}}
+	{{:redirect url="./produits.html?periode=%d&ok=importe"|args:$per.id}}
+{{/form}}
+
+{{:admin_header title="Importer des produits — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+
+<div class="rs">
+{{:include file="_menu_periode.html" per=$per actif="produits"}}
+{{:form_errors}}
+
+<fieldset>
+	<legend>1. Préparer le tableau</legend>
+	<p>Téléchargez le gabarit, remplissez une ligne par produit (et par conditionnement), puis enregistrez-le.</p>
+	<p>
+		{{:linkbutton shape="download" label="Gabarit LibreOffice (.ods)" href="gabarit_produits_roue_solidaire.ods"}}
+		{{:linkbutton shape="download" label="Gabarit tableur simple (.csv)" href="gabarit.html"}}
+	</p>
+	<p class="help">Le gabarit .ods contient aussi le mode d'emploi et la liste des icônes (menus déroulants pour Oui/Non et pour l'icône).
+	Avec Excel : « Enregistrer sous » au format .ods (OpenDocument) ou .csv.</p>
+</fieldset>
+
+<fieldset>
+	<legend>2. Choisir le fichier rempli</legend>
+	<p><input type="file" id="rs-fichier" accept=".ods,.csv,text/csv,application/vnd.oasis.opendocument.spreadsheet" /></p>
+	<p class="help">Le fichier est lu par votre navigateur : vous voyez ci-dessous ce qui sera ajouté avant de valider.</p>
+	<div id="rs-apercu"></div>
+	<select id="rs-icones-ref" hidden="hidden" aria-hidden="true">{{:include file="_icones_options.html" choix=""}}</select>
+</fieldset>
+
+<form method="post" action="">
+	<textarea name="lignes" id="rs-lignes" hidden="hidden"></textarea>
+	<p class="help">Les produits sont <strong>ajoutés</strong> à « {{$per.titre}} » (rien n'est supprimé). Un producteur qui existe déjà dans la période
+	(même nom) est réutilisé ; sinon il est créé, à la fin de la liste — pensez ensuite à lui choisir une icône.</p>
+	<p class="submit">{{:button type="submit" name="importer" label="Ajouter ces produits à la période" shape="right" class="main"}}</p>
+</form>
+</div>
+
+<script type="text/javascript" src="import_tableur.js?v=0.21"></script>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.21</p>
+{{:admin_footer}}

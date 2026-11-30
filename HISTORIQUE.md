@@ -53,3 +53,25 @@
 - Le module est installé sur l'autre Paheko et fonctionne.
 - Nouvelle règle : chaque modification = zip de nouvelle version + `LISEZMOI.txt` pas à pas ; travail sur un seul Paheko,
   installation sur l'autre seulement quand tout sera finalisé.
+- Demandes (9 points) : « en conversion bio » ; lignes vides plutôt qu'un bouton (puis **bouton + 1 ligne vide**, après
+  avoir signalé la contradiction avec « 3 seulement à la création ») ; retirer le texte grisé « pomme ou pomme-poire » ;
+  non-adhérent : coordonnées + **montant d'adhésion à prix libre, noté à part** ; zoom iPhone et barre du total trop grande ;
+  case quantité à 4 chiffres ; cases « Mon prix / Total » du bon papier trop petites ; boutons d'ajout à la création et à la duplication.
+- Peut-on continuer sans tester ? → oui, versions cumulées (une seule installation).
+- Nouvelles icônes : noix entière, cerneaux, fraise, framboise, confitures (fraise, framboise, mûre, neutre), cassis,
+  carottes, chou-fleur, poireaux, amande (« oignon » existait déjà).
+- Couleurs de la console : d'abord celles du catalogue, puis **celles du logo** (orange œuf, jaune, anthracite, crème) ;
+  l'encadré « lien à diffuser » jugé trop gros → **menu de la période** (option B), puis bloc **en plusieurs lignes par fonction**.
+- **Vérifier dans Paheko** que l'e-mail correspond à un membre et que l'« Adhésion annuelle » est à jour → console seulement
+  (risque de tester l'e-mail d'un tiers côté public), **état actuel**, activité **choisie dans Configurer**. Validé en test.
+- Page de commande sur iPhone : producteurs / produits pas assez distincts → **bandeau crème + trait orange, collant** ; cartes.
+- Prix producteur en gras. Puis page client et bon papier **à la charte du catalogue** (polices, couleurs des prix) ;
+  nouveau texte des prix (fourni par Norbert) ; sauts de ligne dans le texte d'accueil (Norbert mettait des points).
+- « Importer un catalogue » (JSON) incompris → expliqué ; Norbert : « ça impose le passage par une IA » → **import tableur
+  .ods / .csv avec gabarit vierge** ; JSON déplacé dans Configurer.
+- Rappeler un producteur dans une nouvelle période → **suggestions + « Reprendre un producteur » avec ses produits** (option 1+2).
+- Couverture du catalogue : valoriser bailleurs et fondations par leurs logos, et nouveau logo du Cri de l'œuf.
+- On ne pouvait pas enlever un producteur en préparant une nouvelle période → case **« Retirer »**.
+- Frustration à l'installation (versions qui « ne changent pas ») ; Norbert a proposé de me laisser la main : impossible
+  (navigateur intégré refusé par Paheko.cloud, pas de Chrome connecté).
+- **« je valide cette version » (0.24)** → code sur `main`.

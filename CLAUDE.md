@@ -4,13 +4,17 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.15 validée par Norbert le 29/11/2026** (39 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.24 validée par Norbert le 30/11/2026** (50 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-- `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (3 lots de fichiers)
-- `docs/icones_roue_solidaire_v0.15.pdf` — planche des 42 icônes avec leur nom dans le menu déroulant (et leur code)
-- `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) : y ajouter une icône puis régénérer
-  `_icone.html`, `_icones_options.html` et `_icones_palette.html` (et la planche PDF)
-- `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association)
+  (Le Paheko du Cri de l'œuf est encore en **0.15** : l'export cumulatif 0.15 → version finale reste à faire.)
+- `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (4 lots de fichiers)
+- `docs/icones_roue_solidaire_v0.24.pdf` — planche des **56 icônes** avec leur nom dans le menu déroulant (et leur code)
+- `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) ; `outils/gen_icones.py` régénère
+  `_icone.html`, `_icones_options.html`, `_icones_palette.html` et la planche PDF :
+  `python3 outils/gen_icones.py outils modules/roue_solidaire docs/icones_roue_solidaire_vX.Y.pdf X.Y` (vérifié : reproduit à l'identique)
+- `outils/gabarit_produits.py` — fabrique le gabarit d'import (xlsx → converti en .ods avec `soffice --headless --convert-to ods`)
+- `donnees/decembre_2026.json` — le catalogue de décembre 2026 mis en données (source : PDF de l'association) ;
+  `donnees/catalogue_octobre_2026_extrait.json` (2 producteurs, extrait de PDF) ; `donnees/gabarits/` (gabarit vierge .ods / .csv)
 - `DROITS.md` — matrice des droits (qui voit / fait quoi), à tenir à jour
 - `HISTORIQUE.md` — demandes de Norbert, décisions, démarche (le « pourquoi »)
 - `JOURNAL.md` — versions et séances
@@ -65,7 +69,8 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   par lieu (préparation des commandes), par mode de paiement, et bilan solidarité (montant payé / coût producteur).
 - **Commandes papier** : bon de commande vierge à imprimer (`bon_papier.html`, 3 prix + cases quantité / mon prix / total)
   et **saisie par les gestionnaires** (`saisie.html`, même hors délai, e-mail facultatif, marquée « papier » + qui a saisi).
-- **Icônes** (plus d'émojis : le moteur PDF ne les dessine pas) : 42 dessins au trait maison, choisis en menu déroulant
+- **Icônes** (plus d'émojis : le moteur PDF ne les dessine pas) : 56 dessins au trait maison (42 + 14 le 30/11 : fruits rouges,
+  confitures, légumes, noix/cerneaux/amande ; « Noisettes / amandes » renommé « Noisettes », clé `noix` inchangée), choisis en menu déroulant
   pour chaque producteur et chaque produit ; affichés sur la page de commande, la console et tous les PDF.
 - **PDF de gestion** : bons de commande producteurs (1 page par producteur) et préparation des commandes **par lieu**
   (créneaux d'un même lieu regroupés : quantités à apporter + une fiche par commande avec cases à cocher).
@@ -77,34 +82,59 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Remarque : le PDF de décembre 2026 a été produit avec Canva (métadonnées du fichier), Norbert pense que l'asso
   utilise d'ordinaire des outils libres. Sans importance une fois l'option C en place.
 
+## Décisions du 30/11/2026 (v0.16 → v0.24)
+
+- **Produit « en conversion bio »** : case indépendante de BIO et LOCAL (`conversion`).
+- **Adhésion « souhaite adhérer »** : adresse, CP, ville et **montant à prix libre** (`adh_*`), noté **à part** (pas dans le total).
+- **Vérification des adhésions dans Paheko** (console seulement, **jamais côté client** pour ne pas permettre de tester l'e-mail
+  d'un tiers) : e-mail de la commande cherché dans les membres, état **actuel** de l'activité choisie dans « Configurer »
+  (`adh_service`) → pastille à jour / expirée / sans adhésion / e-mail non trouvé (≠ pas adhérent), « ⚠ à vérifier » si déclaré à jour.
+- **Couleurs** : console aux couleurs du **logo** (orange œuf, jaune d'œuf, anthracite, crème) ; **page client et bon papier
+  aux couleurs du catalogue** (Londrina/Open Sans, coup de pouce bleu, producteur orange, soutien jaune doré, BIO vert) —
+  choix du 30/11 qui a remplacé l'orange/jaune du logo côté client.
+- **Menu de la période** (Produits / Commandes / Période) : onglets + bloc en 4 lignes (Commandes, Lien à diffuser, Documents, Outils).
+- **Page de commande** : bandeau crème collant par producteur, une carte blanche par produit, prix producteur en gras ;
+  texte d'explication des prix commun (`_texte_prix.html`) ; texte d'accueil : chaque retour à la ligne est gardé.
+- **Producteurs** : suggestions en tapant le nom + « Reprendre un producteur d'une période passée » (avec produits et prix) ;
+  case **« Retirer »** (supprime ses produits de la période, refusé s'ils ont été commandés ; en duplication : non recopiés).
+- **Import tableur** (.ods / .csv lus dans le navigateur, sans IA) dans une période existante ; l'import JSON complet passe
+  dans « Configurer › Outil avancé ».
+- **Couverture du catalogue** : nouveau logo du Cri de l'œuf (2026) + « Avec le soutien de » et 10 logos, dans l'ordre :
+  Halpades, SA Mont-Blanc, DREETS, Mieux Manger Pour Tous, CCAS d'Annecy, CAF 74, Fondation Macif, Fondation Agir sa vie,
+  Fonds Germes de la NEF, Agir pour se nourrir.
+
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
-- `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer).
+- `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer), `adh_service`
+  (id de l'activité Paheko qui compte comme adhésion ; 0 = pas de vérification).
 - `type="periode"` : titre, livraison (texte), date_limite (`AAAA-MM-JJTHH:MM`), ouverte (0/1), jeton (public),
   intro (Markdown), creneaux `[{id, lieu, adresse, quand}]` (un « lieu » = créneaux de même nom de lieu),
   groupes `[{id, nom, lieu, icone}]` (producteurs / catégories, dans l'ordre).
 - `type="produit"` : periode_id, groupe (id), ordre, nom, conditionnement, prix_cdp, prix_prod, prix_sol, libelle_prix
-  (« prix producteur », « prix productrice », « prix coûtant »…), local, bio, precision (question « à préciser »,
+  (« prix producteur », « prix productrice », « prix coûtant »…), local, bio, conversion, precision (question « à préciser »,
   ex. « Pomme ou pomme-poire ? » → champ obligatoire côté client), description, stock (vide = illimité), actif,
   icone (clé d'icône : `pomme`, `ble`… ; filtrée `[a-z_]` côté serveur), ordre (réel ; ▲▼ renumérotent 1, 2, 3…).
 - `type="commande"` : periode_id, jeton (récap public), numero, nom, prenom, email, tel, adhesion, creneau, paiement,
   lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod, qte_txt, prix_txt, montant_txt}]`,
   total, total_txt, commentaire, date, paye (0/1), paye_par, paye_le, rgpd, creneau_txt,
-  source (`papier` pour une saisie console, absent = en ligne), saisi_par.
+  source (`papier` pour une saisie console, absent = en ligne), saisi_par ; si « souhaite adhérer » : adh_adresse, adh_cp,
+  adh_ville, adh_montant, adh_montant_txt.
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages (v0.15 validée)
+## Pages (v0.24 validée)
 
-Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `panier.js`), `recu.html?c=`
-(récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
+Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `commande.js`, polices `polices.css`),
+`recu.html?c=` (récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
 Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, via `_gestion.html` ou `_droits.html` pour les PDF/CSV) :
-`index.html`, `config.html` (admin), `periode.html` (+ ?copie=), `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=),
-`commandes.html` (tableaux de bord : commandes/paiements, par produit, par producteur, par lieu, règlements),
-`commande.html`, `saisie.html` (commande papier), `export.html` (CSV), `import.html`, `completer_icones.html`,
-`bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
-Inclus : `_style`, `_lien` (encadré lien à diffuser), `_recap`, `_mail.tpl`, `_paiement`, `_icone` / `_icones*`,
-`_polices`, `_logo_oeuf`, `_pdf_style`, `_catalogue`, `_exemple_decembre_2026_v2.html` (catalogue de décembre en JSON).
+`index.html`, `config.html` (admin : catégories, activité d'adhésion, lien vers l'import JSON), `periode.html` (+ ?copie=),
+`produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=), `reprendre.html` (reprendre un producteur),
+`import_tableur.html` (+ `import_tableur.js`, `gabarit.html` CSV, `gabarit_produits_roue_solidaire.ods`),
+`commandes.html` (tableaux de bord), `commande.html`, `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
+`completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
+Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail.tpl`, `_paiement`, `_icone` / `_icones*`,
+`_polices`, `_logo_oeuf`, `_logos_partenaires`, `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
+`_pastille_adhesion`, `_exemple_decembre_2026_v3.html` (catalogue de décembre en JSON).
 
 ## Règle de livraison (demandée par Norbert le 30/11/2026) — À APPLIQUER À CHAQUE MODIFICATION
 
@@ -166,6 +196,28 @@ Inclus : `_style`, `_lien` (encadré lien à diffuser), `_recap`, `_mail.tpl`, `
 - Paramètres SQL : un même nom `:x` ne doit pas servir à deux choses dans une page (ex. `:o` ouverte / `:ord` ordre).
 - Outils de vérification utilisés dans l'environnement de Claude (pas de Paheko local) : contrôle de structure des gabarits,
   exécution de toutes les requêtes `#select` sur une base SQLite d'essai (catalogue de décembre), aperçus PDF avec WeasyPrint.
+
+### Pièges découverts le 30/11/2026
+- **Un inclus ne renvoie pas ses variables** sans `keep` : `_gestion.html` calcule `$droits` mais la page qui l'inclut ne le voit pas
+  → « Configurer » renvoyait à l'accueil sans rien dire. Faire `{{:include file="_droits.html" keep="droits"}}` dans la page.
+- **Le pied « version » d'une page non modifiée ne bouge pas** : Norbert a cru à un problème de cache (accueil resté en « 0.4 »,
+  puis aucune page en « 0.23 » quand seul un inclus changeait). Dans le LISEZMOI, dire **quelle page affiche quel numéro**,
+  et éviter une version qui ne change aucun pied de page.
+- **Un lot de nouveaux fichiers peut disparaître sans message** (vu le 30/11 : les 8 nouveaux fichiers de la 0.21 absents ;
+  cause probable : la phrase « si la 0.22 est déjà installée… » en tête du LISEZMOI, ou le fichier .ods). Toujours faire vérifier
+  la **liste des fichiers** ; mettre les fichiers inhabituels (.ods) **seuls**, en dernier ; ne pas mettre de raccourci
+  « si déjà installé » en tête du LISEZMOI.
+- **Activités / cotisations** : la table `services_users` est renommée `services_subscriptions` en Paheko 1.4 → ne pas l'interroger
+  en SQL ; utiliser la section documentée `{{#subscriptions user=… id_service=… active=true}}` (fonctionne sur Andernach).
+  `SELECT id, label FROM services` et `SELECT … FROM users WHERE email = :e COLLATE NOCASE` fonctionnent.
+- **Les `{{:assign}}` dans `#select` / `#foreach` sont perdus** : pour des résultats multiples, écrire des lettres dans une
+  capture (`capture="brut"`) puis les classer en SQL (`instr`).
+- **Safari** : les `<option>` d'un `<datalist>` doivent avoir un **texte** (sinon lignes blanches).
+- **Navigateur intégré de l'application Claude** : Paheko.cloud lui répond « 402 Payment Required » → impossible d'agir à la place
+  de Norbert par ce moyen ; seule piste : Chrome + extension Claude (non essayée).
+- Fichiers statiques du module (`.js`, `.css`) servis directement (`commande.js` fonctionne) ; mettre `?v=X.Y` dans l'adresse.
+- **Lire un tableur sans IA** : le navigateur lit le .ods (zip → `content.xml`, `DecompressionStream('deflate-raw')`) ou le .csv,
+  puis envoie une liste JSON que le serveur revérifie entièrement. Excel : enregistrer en .ods ou .csv.
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 

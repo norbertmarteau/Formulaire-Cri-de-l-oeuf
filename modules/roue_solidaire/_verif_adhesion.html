@@ -1,0 +1,6 @@
+{{*
+	Vérifie dans Paheko, à l'instant, l'adhésion correspondant à une adresse e-mail. Réservé aux gestionnaires (rien sinon).
+	Variable reçue : email. Écrit un code : non_configure | sans_email | inconnu | jamais | expiree | a_jour
+	(jamais = membre trouvé mais jamais inscrit à l'activité). L'activité se choisit dans « Configurer ».
+	S'utilise avec capture : {{:include file="_verif_adhesion.html" email=… capture="code"}}
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if $droits.gerer}}{{:assign svc=$module.config.adh_service|intval}}{{if !$svc}}non_configure{{elseif !$email}}sans_email{{else}}{{:include file="_verif_brut.html" email=$email svc=$svc capture="brut"}}{{#select CASE WHEN instr(:b, 'A') > 0 THEN 'a_jour' WHEN instr(:b, 'E') > 0 THEN 'expiree' WHEN instr(:b, 'M') > 0 THEN 'jamais' ELSE 'inconnu' END AS code_adh; :b=$brut}}{{$code_adh}}{{/select}}{{/if}}{{/if}}

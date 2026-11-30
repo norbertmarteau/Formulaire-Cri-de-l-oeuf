@@ -1,4 +1,6 @@
 {{:include file="_gestion.html"}}
+{{* _gestion.html vérifie le droit « gérer » mais ne transmet pas $droits : on le recalcule ici (sinon « Configurer » renvoie toujours à l'accueil) *}}
+{{:include file="_droits.html" keep="droits"}}
 {{if !$droits.admin}}
 	{{:redirect url="./index.html"}}
 	{{:error message="Réservé aux administrateurs de Paheko." code=403}}
@@ -11,7 +13,10 @@
 		:g=$_POST.cats_gerer|json_encode}}
 		{{:assign .="cats"}}
 	{{/select}}
-	{{:save key="config" cats_gerer=$cats.liste|json_decode}}
+	{{* Activité d'adhésion : seulement un identifiant d'activité qui existe (0 = vérification désactivée) *}}
+	{{:assign svc=null}}
+	{{#select s.id FROM services AS s WHERE s.id = :s; :s=$_POST.adh_service|intval}}{{:assign .="svc"}}{{/select}}
+	{{:save key="config" cats_gerer=$cats.liste|json_decode adh_service=$svc.id|intval}}
 	{{:redirect url="./config.html?ok=1"}}
 {{/form}}
 
@@ -46,9 +51,32 @@
 			</tbody>
 		</table>
 	</fieldset>
+	<fieldset>
+		<legend>Vérification des adhésions dans Paheko</legend>
+		<p class="help">
+			Choisissez l'activité qui correspond à l'adhésion (par exemple « Adhésion annuelle »). La console indiquera alors, pour chaque
+			commande, si l'adresse e-mail correspond à un membre et si son adhésion est à jour — l'état du jour, recalculé à chaque affichage.
+			Seuls les gestionnaires voient cette information ; la personne qui commande ne la voit jamais.
+		</p>
+		<dl>
+			<dt><label for="f_adh_service">Activité d'adhésion</label></dt>
+			<dd><select name="adh_service" id="f_adh_service">
+				<option value="0">— pas de vérification —</option>
+				{{#select s.id, s.label FROM services AS s ORDER BY s.label COLLATE NOCASE}}
+					<option value="{{$id}}" {{if $id == $module.config.adh_service}}selected="selected"{{/if}}>{{$label}}</option>
+				{{/select}}
+			</select></dd>
+		</dl>
+	</fieldset>
 	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
+	<fieldset>
+		<legend>Outil avancé</legend>
+		<p class="help">Pour ajouter des produits, le plus simple est la page Produits d'une période › « Importer des produits (tableur) ».
+		L'outil ci-dessous crée une période complète à partir d'un texte au format JSON (par exemple l'exemple de décembre 2026).</p>
+		<p>{{:linkbutton shape="plus" label="Importer un catalogue complet (JSON)" href="import.html"}}</p>
+	</fieldset>
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.21</p>
 {{:admin_footer}}

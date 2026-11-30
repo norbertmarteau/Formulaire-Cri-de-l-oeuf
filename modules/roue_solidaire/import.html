@@ -48,6 +48,7 @@
 			'libelle_prix', trim(COALESCE(json_extract(value, '$.libelle_prix'), 'prix producteur')),
 			'local', CASE WHEN json_extract(value, '$.local') THEN json('true') ELSE json('false') END,
 			'bio', CASE WHEN json_extract(value, '$.bio') THEN json('true') ELSE json('false') END,
+			'conversion', CASE WHEN json_extract(value, '$.conversion') THEN json('true') ELSE json('false') END,
 			'precision', trim(COALESCE(json_extract(value, '$.precision'), '')),
 			'description', trim(COALESCE(json_extract(value, '$.description'), '')),
 			'stock', CASE WHEN COALESCE(json_extract(value, '$.stock'), '') = '' THEN NULL ELSE CAST(json_extract(value, '$.stock') AS REAL) END) AS o
@@ -94,6 +95,7 @@
 			libelle_prix=$d.libelle_prix
 			local=$d.local
 			bio=$d.bio
+			conversion=$d.conversion
 			precision=$d.precision
 			description=$d.description
 			stock=$d.stock
@@ -120,11 +122,11 @@
 				<br />Pas de catalogue sous la main ? {{:linkbutton shape="plus" label="Charger l'exemple de décembre 2026" href="import.html?exemple=1"}}
 			{{/if}}
 		</p>
-		<p><textarea name="json" cols="100" rows="22" style="width: 100%; font-family: monospace; font-size: .85em;">{{if $_POST.json}}{{$_POST.json}}{{elseif $_GET.exemple}}{{:include file="_exemple_decembre_2026_v2.html"}}{{/if}}</textarea></p>
+		<p><textarea name="json" cols="100" rows="22" style="width: 100%; font-family: monospace; font-size: .85em;">{{if $_POST.json}}{{$_POST.json}}{{elseif $_GET.exemple}}{{:include file="_exemple_decembre_2026_v3.html"}}{{/if}}</textarea></p>
 	</fieldset>
 	<p class="submit">{{:button type="submit" name="import" label="Importer" shape="right" class="main"}}</p>
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
 {{:admin_footer}}

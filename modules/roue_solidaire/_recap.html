@@ -4,12 +4,12 @@
 *}}
 <style>
 .rs-recap { max-width: 50em; }
-.rs-recap .entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5em 2em; align-items: baseline; border-bottom: 3px solid var(--rs-vert); padding-bottom: .3em; margin-bottom: .8em; }
-.rs-recap .entete h2 { margin: 0; color: var(--rs-vert-fonce); }
+.rs-recap .entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5em 2em; align-items: baseline; border-bottom: 3px solid var(--rs-orange); padding-bottom: .3em; margin-bottom: .8em; }
+.rs-recap .entete h2 { margin: 0; color: var(--rs-noir); }
 .rs-recap table.list { width: 100%; }
-.rs-recap tfoot th, .rs-recap tfoot td { font-size: 1.15em; border-top: 2px solid var(--rs-vert); }
+.rs-recap tfoot th, .rs-recap tfoot td { font-size: 1.15em; border-top: 2px solid var(--rs-orange); }
 .rs-recap .infos { display: grid; grid-template-columns: max-content 1fr; gap: .3em 1.2em; margin: 1em 0; }
-.rs-recap .infos .lib { font-weight: bold; color: var(--rs-vert-fonce); }
+.rs-recap .infos .lib { font-weight: bold; color: var(--rs-noir); }
 </style>
 <div class="rs rs-recap">
 	{{if $_GET.ok && $public}}
@@ -29,6 +29,10 @@
 		<span class="lib">Retrait</span><span>{{$cmd.creneau_txt}}</span>
 		<span class="lib">Règlement</span><span>{{:include file="_paiement.html" mode=$cmd.paiement}}, au moment du retrait
 			{{if !$public}} — {{if $cmd.paye}}<strong>payé</strong>{{if $cmd.paye_par}} (noté par {{$cmd.paye_par}} le {{$cmd.paye_le}}){{/if}}{{else}}<strong>pas encore payé</strong>{{/if}}{{/if}}</span>
+		{{if $cmd.adhesion == "souhaite" && $cmd.adh_montant_txt}}
+			<span class="lib">Nouvelle adhésion</span><span>{{$cmd.adh_montant_txt}} € (prix libre), réglé au retrait, à part de la commande
+				<br />{{$cmd.adh_adresse}}, {{$cmd.adh_cp}} {{$cmd.adh_ville}}</span>
+		{{/if}}
 		{{if !$public}}
 			<span class="lib">Adhésion</span><span>{{if $cmd.adhesion == "a_jour"}}Adhérent·e à jour{{elseif $cmd.adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Pas adhérent·e, souhaite le devenir{{/if}}</span>
 			<span class="lib">Contact</span><span>{{$cmd.email}}{{if $cmd.tel}} — {{$cmd.tel}}{{/if}}</span>

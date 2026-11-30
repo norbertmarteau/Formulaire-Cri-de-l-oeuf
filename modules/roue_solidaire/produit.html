@@ -77,6 +77,7 @@
 			libelle_prix=$_POST.libelle_prix|trim
 			local=$_POST.local|boolval
 			bio=$_POST.bio|boolval
+			conversion=$_POST.conversion|boolval
 			precision=$_POST.precision|trim
 			description=$_POST.description|trim
 			stock=$v.stock
@@ -99,6 +100,7 @@
 			libelle_prix=$_POST.libelle_prix|trim
 			local=$_POST.local|boolval
 			bio=$_POST.bio|boolval
+			conversion=$_POST.conversion|boolval
 			precision=$_POST.precision|trim
 			description=$_POST.description|trim
 			stock=$v.stock
@@ -159,11 +161,11 @@
 				</select>
 			</dd>
 			<dt><label for="f_nom">Nom</label> <b>(obligatoire)</b></dt>
-			<dd><input type="text" name="nom" id="f_nom" size="50" value="{{$f.nom}}" required="required" placeholder="Jus de pomme" /></dd>
+			<dd><input type="text" name="nom" id="f_nom" size="50" value="{{$f.nom}}" required="required" /></dd>
 			<dt>Icône (facultatif)</dt>
 			<dd>{{:include file="_icones_select.html" champ="icone" choix=$f.icone}}</dd>
 			<dt><label for="f_cond">Conditionnement</label> <b>(obligatoire)</b></dt>
-			<dd><input type="text" name="conditionnement" id="f_cond" size="30" value="{{$f.conditionnement}}" required="required" placeholder="1 litre, au kg, boîte de 6…" /></dd>
+			<dd><input type="text" name="conditionnement" id="f_cond" size="30" value="{{$f.conditionnement}}" required="required" /></dd>
 			<dd class="help">C'est l'unité commandée : la quantité saisie par le client compte des « {{$f.conditionnement|or:"unités"}} ».</dd>
 			<dt><label for="f_ordre">Ordre d'affichage</label></dt>
 			<dd><input type="number" name="ordre" id="f_ordre" value="{{$f.ordre}}" step="any" style="width: 5em;" />
@@ -172,9 +174,11 @@
 				<input type="checkbox" name="local" id="f_local" value="1" {{if $f.local}}checked="checked"{{/if}} /> <label for="f_local">LOCAL</label>
 				&nbsp;
 				<input type="checkbox" name="bio" id="f_bio" value="1" {{if $f.bio}}checked="checked"{{/if}} /> <label for="f_bio">BIO</label>
+				&nbsp;
+				<input type="checkbox" name="conversion" id="f_conversion" value="1" {{if $f.conversion}}checked="checked"{{/if}} /> <label for="f_conversion">EN CONVERSION BIO</label>
 			</dt>
 			<dt><label for="f_precision">Question « à préciser » (facultatif)</label></dt>
-			<dd><input type="text" name="precision" id="f_precision" size="60" value="{{$f.precision}}" placeholder="Pomme ou pomme-poire ?" /></dd>
+			<dd><input type="text" name="precision" id="f_precision" size="60" value="{{$f.precision}}" /></dd>
 			<dd class="help">Si elle est remplie, le client devra y répondre pour commander ce produit.</dd>
 			<dt><label for="f_desc">Description (facultatif)</label></dt>
 			<dd><textarea name="description" id="f_desc" cols="70" rows="3">{{$f.description}}</textarea></dd>
@@ -250,5 +254,5 @@
 })();
 </script>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
 {{:admin_footer}}

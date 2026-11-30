@@ -13,8 +13,20 @@
 | 29/11/2026 | 0.12 | testée | Menu déroulant d'icônes, « Compléter les icônes manquantes », PDF bons de commande (1 page / producteur), PDF préparation par lieu |
 | 29/11/2026 | 0.13 | testée | « sacs » → « préparation des commandes » (`preparation.html`) |
 | 29/11/2026 | 0.14 | testée | Bon de commande papier (PDF) + saisie des commandes papier dans la console |
-| 29/11/2026 | 0.15 | **validée** par Norbert — code dans `modules/` | Bouton PDF hors du soulignement des titres ; prix producteur sur le bon papier ; zip d'installation complète + `INSTALLATION.md` |
+| 29/11/2026 | 0.15 | validée (installée sur le Paheko du Cri de l'œuf le 30/11) | Bouton PDF hors du soulignement des titres ; prix producteur sur le bon papier ; zip d'installation complète + `INSTALLATION.md` |
 
+| 30/11/2026 | 0.16 | intégrée en 0.17 | En conversion bio ; une ligne vide + « + Ajouter une ligne » (lieux, producteurs) ; plus de textes grisés ; adhésion « souhaite adhérer » (adresse, CP, ville, montant à part) ; iPhone sans zoom, panier fin ; bon papier : cases plus grandes |
+| 30/11/2026 | 0.17 | testée | 14 icônes (56 en tout) ; menu de la période (onglets) ; couleurs du logo ; vérification des adhésions dans Paheko (console) |
+| 30/11/2026 | 0.18 | testée | Correctif : « Configurer » ne s'ouvrait pas (`$droits` non transmis par `_gestion.html`) |
+| 30/11/2026 | 0.19–0.20 | testées | Page de commande : bandeau crème collant par producteur, cartes produits, prix producteur en gras, panier corrigé |
+| 30/11/2026 | 0.21–0.23 | testées | Reprendre un producteur / suggestions ; import tableur (.ods/.csv) + gabarit ; page client et bon papier aux couleurs du catalogue ; texte des prix ; sauts de ligne de l'accueil ; BIO/LOCAL/conversion sur le bon papier ; couverture : nouveau logo + 10 logos partenaires ; bloc sous les onglets en 4 lignes |
+| 30/11/2026 | 0.24 | **validée** par Norbert — code dans `modules/` | Case « Retirer » pour les producteurs (produits supprimés, refusé si commandés ; pas recopiés en duplication) ; suggestions visibles dans Safari |
 ## Séance du 29/11/2026 (soir)
 - v0.15 validée par Norbert et envoyée sur `main`.
 - Planche PDF des icônes (`docs/icones_roue_solidaire_v0.15.pdf`) et source des icônes (`outils/icones.py`) ajoutées.
+
+## Séance du 30/11/2026
+- Nouvelle règle : un zip par version + `LISEZMOI.txt` ; tests sur Andernach, installation sur le Cri de l'œuf à la fin.
+- Versions 0.16 à 0.24 livrées et testées sur Andernach ; **0.24 validée** → code sur `main` (50 fichiers).
+- Difficultés d'installation (pied « 0.4 » de l'accueil jamais mis à jour, lot de nouveaux fichiers absent) : voir les pièges dans `CLAUDE.md`.
+- Catalogue d'octobre 2026 (extrait de 3 pages, 2 producteurs) converti au format d'import : `donnees/catalogue_octobre_2026_extrait.json`.

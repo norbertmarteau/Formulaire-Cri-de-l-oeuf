@@ -37,21 +37,12 @@
 {{:include file="_style.html"}}
 {{:include file="_icones.html"}}
 <style>
-.rs .rs-titre-bouton { display: flex; justify-content: space-between; align-items: center; gap: 1em; border-bottom: 2px solid var(--rs-vert); margin-bottom: .5em; }
+.rs .rs-titre-bouton { display: flex; justify-content: space-between; align-items: center; gap: 1em; border-bottom: 2px dotted var(--rs-orange); margin-bottom: .5em; }
 .rs .rs-titre-bouton h3.rs-groupe { margin: 0; padding: .2em 0; border: 0; }
 </style>
 
 <div class="rs">
-<p class="actions">
-	{{:linkbutton shape="left" label="Retour" href="index.html"}}
-	{{:linkbutton shape="edit" label="Produits" href="produits.html?periode=%d"|args:$per.id}}
-	{{:linkbutton shape="export" label="Export tableur (CSV)" href="export.html?periode=%d"|args:$per.id}}
-	{{:linkbutton shape="plus" label="Saisir une commande papier" href="saisie.html?periode=%d"|args:$per.id}}
-	{{:linkbutton shape="export" label="Bon de commande papier (PDF)" href="bon_papier.html?p=%s"|args:$per.jeton target="_blank"}}
-</p>
-
-{{:include file="_lien.html" per=$per}}
-
+{{:include file="_menu_periode.html" per=$per actif="commandes"}}
 {{if $_GET.ok == "paiements"}}<p class="block confirm" style="clear: both;">Paiements enregistrés.</p>{{/if}}
 {{if $_GET.ok == "supprime"}}<p class="block confirm" style="clear: both;">La commande a été supprimée.</p>{{/if}}
 
@@ -114,6 +105,7 @@
 			json_extract(d.document, '$.nom') AS nom,
 			json_extract(d.document, '$.prenom') AS prenom,
 			json_extract(d.document, '$.adhesion') AS adhesion,
+			json_extract(d.document, '$.email') AS email,
 			json_extract(d.document, '$.creneau_txt') AS creneau,
 			json_extract(d.document, '$.paiement') AS paiement,
 			json_extract(d.document, '$.total_txt') AS total,
@@ -127,7 +119,8 @@
 				<td>{{$numero}}</td>
 				<td>{{$date_txt}}</td>
 				<th>{{$nom}} {{$prenom}}{{if $source == "papier"}} <span class="rs-badge rs-epuise">papier</span>{{/if}}</th>
-				<td>{{if $adhesion == "a_jour"}}à jour{{elseif $adhesion == "incertain"}}<strong>pas sûr·e</strong>{{else}}<strong>souhaite adhérer</strong>{{/if}}</td>
+				<td>{{if $adhesion == "a_jour"}}à jour{{elseif $adhesion == "incertain"}}<strong>pas sûr·e</strong>{{else}}<strong>souhaite adhérer</strong>{{/if}}
+					{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}<br />{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
 				<td>{{$creneau}}</td>
 				<td>{{:include file="_paiement.html" mode=$paiement}}</td>
 				<td class="rs-num">{{$total}} €</td>
@@ -177,7 +170,7 @@
 				<td class="rs-num">{{$prix_prod}} €</td>
 				<td class="rs-num">{{$paye}} €</td>
 				<td class="rs-num">{{$cout}} €</td>
-				<td class="rs-num" {{if $negatif}}style="color: #a4461a; font-weight: bold;"{{/if}}>{{$ecart}} €</td>
+				<td class="rs-num" {{if $negatif}}style="color: var(--rs-orange-fonce); font-weight: bold;"{{/if}}>{{$ecart}} €</td>
 			</tr>
 		{{/select}}
 		</tbody>
@@ -301,23 +294,40 @@
 		</tbody>
 	</table>
 
-	<h3 class="rs-groupe">Adhésions à vérifier</h3>
-	<p class="help">Les personnes qui ne sont pas sûres d'être à jour, ou qui souhaitent adhérer.</p>
-	<table class="list" style="max-width: 60em;">
-		<thead><tr><th>Nom</th><th>Situation</th><th>E-mail</th><th>Téléphone</th><th>Retrait</th></tr></thead>
+	<h3 class="rs-groupe">Adhésions</h3>
+	<p class="help">Toutes les commandes de la période : l'adhésion déclarée par la personne et, si une activité d'adhésion est choisie dans
+	« Configurer », ce qu'en dit Paheko aujourd'hui (recherche par l'adresse e-mail de la commande).
+	« ⚠ à vérifier » : la personne s'est déclarée à jour mais Paheko ne trouve pas d'adhésion à jour.
+	« E-mail non trouvé » ne veut pas dire « pas adhérent·e » : la personne a peut-être une autre adresse dans Paheko.
+	Ces informations restent dans la console : la personne qui commande ne les voit jamais.</p>
+	{{if !$module.config.adh_service}}<p class="block alert">La vérification dans Paheko n'est pas active : un administrateur doit choisir l'activité d'adhésion dans « Configurer ».</p>{{/if}}
+	{{#select COUNT(*) AS n, replace(printf('%.2f', TOTAL(json_extract(document, '$.adh_montant'))), '.', ',') AS total
+		FROM module_data_roue_solidaire
+		WHERE json_extract(document, '$.type') = 'commande' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND json_extract(document, '$.adhesion') = 'souhaite';
+		:pid=$per.id}}
+		<p><strong>{{$n}}</strong> nouvelle(s) adhésion(s) demandée(s) — montants annoncés : <strong>{{$total}} €</strong></p>
+	{{/select}}
+	<table class="list">
+		<thead><tr><th>Nom</th><th>Déclaré</th><th>Dans Paheko</th><th>Adresse</th><th class="rs-num">Adhésion</th><th>E-mail</th><th>Téléphone</th><th>Retrait</th></tr></thead>
 		<tbody>
 		{{#select d.id,
 			json_extract(d.document, '$.nom') AS nom, json_extract(d.document, '$.prenom') AS prenom,
 			json_extract(d.document, '$.adhesion') AS adhesion, json_extract(d.document, '$.email') AS email,
-			json_extract(d.document, '$.tel') AS tel, json_extract(d.document, '$.creneau_txt') AS creneau
+			json_extract(d.document, '$.tel') AS tel, json_extract(d.document, '$.creneau_txt') AS creneau,
+			json_extract(d.document, '$.adh_adresse') AS adresse, json_extract(d.document, '$.adh_cp') AS cp,
+			json_extract(d.document, '$.adh_ville') AS ville, json_extract(d.document, '$.adh_montant_txt') AS montant
 			FROM module_data_roue_solidaire AS d
 			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
-			AND json_extract(d.document, '$.adhesion') IN ('incertain', 'souhaite')
-			ORDER BY json_extract(d.document, '$.nom') COLLATE NOCASE;
+			ORDER BY CASE json_extract(d.document, '$.adhesion') WHEN 'souhaite' THEN 1 WHEN 'incertain' THEN 2 ELSE 3 END,
+			json_extract(d.document, '$.nom') COLLATE NOCASE;
 			:pid=$per.id}}
 			<tr>
 				<th>{{$nom}} {{$prenom}}</th>
-				<td>{{if $adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Souhaite adhérer{{/if}}</td>
+				<td>{{if $adhesion == "a_jour"}}À jour{{elseif $adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Souhaite adhérer{{/if}}</td>
+				<td>{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
+				<td>{{if $adresse}}{{$adresse}}, {{$cp}} {{$ville}}{{/if}}</td>
+				<td class="rs-num">{{if $montant}}{{$montant}} €{{/if}}</td>
 				<td>{{$email}}</td><td>{{$tel}}</td><td>{{$creneau}}</td>
 			</tr>
 		{{/select}}
@@ -326,5 +336,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.22</p>
 {{:admin_footer}}

@@ -32,14 +32,28 @@
 
 	{{#select
 		(:a IN ('a_jour', 'incertain', 'souhaite')) AS adhesion_ok,
+		(trim(:mt) GLOB '[0-9]*' AND NOT replace(trim(:mt), ',', '.') GLOB '*[^0-9.]*') AS montant_ok,
+		round(CAST(replace(trim(:mt), ',', '.') AS REAL), 2) AS montant,
+		replace(printf('%.2f', CAST(replace(trim(:mt), ',', '.') AS REAL)), '.', ',') AS montant_txt,
 		(:m IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique')) AS paiement_ok,
 		(SELECT trim(json_extract(value, '$.lieu')) || ' — ' || trim(json_extract(value, '$.quand'))
 			|| CASE WHEN trim(COALESCE(json_extract(value, '$.adresse'), '')) != '' THEN ' (' || trim(json_extract(value, '$.adresse')) || ')' ELSE '' END
 			FROM json_each(:cr) WHERE json_extract(value, '$.id') = :c LIMIT 1) AS creneau_txt;
-		:a=$_POST.adhesion :m=$_POST.paiement :cr=$per.creneaux|json_encode :c=$_POST.creneau}}
+		:a=$_POST.adhesion :m=$_POST.paiement :cr=$per.creneaux|json_encode :c=$_POST.creneau :mt=$_POST.adh_montant|trim}}
 		{{:assign .="ctl"}}
 	{{/select}}
 	{{if !$ctl.adhesion_ok}}{{:error message="Indiquez où vous en êtes de votre adhésion à l'association."}}{{/if}}
+	{{* Nouvelle adhésion : coordonnées postales + montant à prix libre (noté à part, non ajouté au total de la commande) *}}
+	{{:assign adh_adresse=""}}{{:assign adh_cp=""}}{{:assign adh_ville=""}}{{:assign adh_montant=null}}{{:assign adh_montant_txt=""}}
+	{{if $_POST.adhesion == "souhaite"}}
+		{{:assign adh_adresse=$_POST.adh_adresse|trim}}
+		{{:assign adh_cp=$_POST.adh_cp|trim}}
+		{{:assign adh_ville=$_POST.adh_ville|trim}}
+		{{if !$adh_adresse || !$adh_cp || !$adh_ville}}{{:error message="Pour adhérer, indiquez l'adresse, le code postal et la ville."}}{{/if}}
+		{{if !$ctl.montant_ok}}{{:error message="Pour adhérer, indiquez le montant que vous souhaitez donner pour votre adhésion (prix libre), en euros."}}{{/if}}
+		{{:assign adh_montant=$ctl.montant}}
+		{{:assign adh_montant_txt=$ctl.montant_txt}}
+	{{/if}}
 	{{if !$ctl.creneau_txt}}{{:error message="Choisissez le lieu et la date où vous récupérerez votre commande."}}{{/if}}
 	{{if !$ctl.paiement_ok}}{{:error message="Indiquez comment vous réglerez votre commande."}}{{/if}}
 
@@ -129,6 +143,11 @@
 		date=$maintenant
 		rgpd="papier"
 		source="papier"
+		adh_adresse=$adh_adresse
+		adh_cp=$adh_cp
+		adh_ville=$adh_ville
+		adh_montant=$adh_montant
+		adh_montant_txt=$adh_montant_txt
 		saisi_par=$moi._name
 		paye=$_POST.paye|boolval
 		paye_par=$paye_par
@@ -138,7 +157,7 @@
 
 	{{if $c_email && $_POST.envoyer_mail}}
 		{{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$jeton}}
-		{{:include file="_mail.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
+		{{:include file="_mail.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
 		{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps}}
 	{{/if}}
 	{{:redirect url="./saisie.html?periode=%d&ok=%d"|args:$per.id:$nouvelle_commande}}
@@ -151,14 +170,14 @@
 
 <style>
 .rs-public { max-width: 62em; }
-.rs-public .rs-intro { border: 2px solid var(--rs-vert); border-radius: .6em; overflow: hidden; margin: 1em 0 1.5em; }
-.rs-public .rs-intro .entete { background: var(--rs-vert); color: #fff; padding: .6em 1em; font-size: 1.15em; font-weight: bold; }
+.rs-public .rs-intro { border: 2px solid var(--rs-orange); border-radius: .6em; overflow: hidden; margin: 1em 0 1.5em; }
+.rs-public .rs-intro .entete { background: var(--rs-orange); color: #fff; padding: .6em 1em; font-size: 1.15em; font-weight: bold; }
 .rs-public .rs-intro .corps { padding: .7em 1em; background: #fff; }
-.rs-public .rs-intro .limite { padding: .5em 1em; background: var(--rs-orange-clair); border-top: 1px solid #f3b993; }
+.rs-public .rs-intro .limite { padding: .5em 1em; background: var(--rs-orange-clair); border-top: 1px solid var(--rs-orange-bord); }
 .rs-public .rs-choix { display: flex; flex-direction: column; gap: .4em; }
 .rs-public .rs-prod { display: grid; grid-template-columns: minmax(0, 1fr) 7em 10em 5.5em; gap: .3em .8em; align-items: center; padding: .6em .2em; border-bottom: 1px solid #e3e3e3; }
 .rs-public .rs-prod .nom { font-weight: bold; }
-.rs-public .rs-prod .icone { color: var(--rs-vert); font-size: 1.15em; }
+.rs-public .rs-prod .icone { color: var(--rs-orange); font-size: 1.15em; }
 .rs-public h3.rs-groupe .rs-ico { color: var(--rs-orange); }
 .rs-public .rs-prod .reperes, .rs-public .rs-prod .desc { font-size: .85em; color: #555; margin-top: .15em; }
 .rs-public .rs-prod label { display: flex; flex-direction: column; margin: 0; }
@@ -172,23 +191,35 @@
 .rs-public .rs-prod .mini { font-size: .75em; color: #555; text-align: center; white-space: nowrap; line-height: 1.3; }
 .rs-public .rs-prod .mini.plancher, .rs-public .rs-prod .mini.soutien {
 	display: block; font-size: .8em; font-weight: bold; border-radius: .25em; padding: .1em .5em; }
-.rs-public .rs-prod .mini.plancher { background: #fdf0e8; color: #a4461a; border: 1px solid #f3b993; margin-bottom: .25em; }
-.rs-public .rs-prod .mini.soutien { background: #e8f0fb; color: #2b5797; border: 1px solid #b7cbe8; margin-top: .25em; }
+.rs-public .rs-prod .mini.plancher { background: var(--rs-orange-clair); color: var(--rs-orange-fonce); border: 1px solid var(--rs-orange-bord); margin-bottom: .25em; }
+.rs-public .rs-prod .mini.soutien { background: var(--rs-jaune-clair); color: var(--rs-jaune-fonce); border: 1px solid var(--rs-jaune-bord); margin-top: .25em; }
 .rs-public .rs-prod .mini.unite { display: block; margin-top: .25em; font-size: .8em; font-weight: bold; color: #333;
 	background: #f1f1f1; border: 1px solid #d5d5d5; border-radius: .25em; padding: .1em .4em; white-space: normal; line-height: 1.2; }
 .rs-public .rs-prod .rs-lt { text-align: right; font-weight: bold; white-space: nowrap; }
 .rs-public .rs-err { grid-column: 1 / -1; color: #a01c1c; font-weight: bold; font-size: .9em; }
 .rs-public .rs-prod.erreur input.rs-p { border-color: #a01c1c; background: #fdeaea; }
-.rs-public .rs-prod.choisi { background: var(--rs-vert-clair); }
-.rs-public #rs-panier { position: sticky; bottom: 0; z-index: 5; background: #fff; border: 2px solid var(--rs-vert); border-radius: .6em .6em 0 0; padding: .6em 1em; margin-top: 1.5em; box-shadow: 0 -3px 10px rgba(0,0,0,.12); }
+.rs-public .rs-prod.choisi { background: var(--rs-creme); }
+.rs-public #rs-panier { position: sticky; bottom: 0; z-index: 5; background: #fff; border: 2px solid var(--rs-orange); border-radius: .6em .6em 0 0; padding: .6em 1em; margin-top: 1.5em; box-shadow: 0 -3px 10px rgba(0,0,0,.12); }
 .rs-public #rs-panier .ligne1 { display: flex; flex-wrap: wrap; gap: .5em 1.5em; align-items: center; justify-content: space-between; }
-.rs-public #rs-panier .total { font-size: 1.3em; font-weight: bold; color: var(--rs-vert-fonce); }
+.rs-public #rs-panier .total { font-size: 1.3em; font-weight: bold; color: var(--rs-noir); }
 .rs-public #rs-panier ul { margin: .5em 0 0; padding-left: 1.2em; max-height: 40vh; overflow: auto; font-size: .9em; }
 .rs-public #rs-panier .msg { color: #a01c1c; font-weight: bold; }
+/* Saisie : police de 16 px dans les champs = pas de zoom automatique sur iPhone ; case quantité plus grande */
+.rs-public input, .rs-public select, .rs-public textarea { font-size: 16px !important; }
+.rs-public .rs-prod input.rs-q, .rs-public .rs-prod input.rs-p { padding: .4em .5em !important; font-weight: bold; }
+.rs-public .rs-adh-details { background: var(--rs-creme); border-radius: .5em; padding: .4em 1em; margin-top: .6em; }
 @media (max-width: 600px) {
 	.rs-public .rs-prod { grid-template-columns: 7em 10em minmax(0, 1fr); }
 	.rs-public .rs-prod .info { grid-column: 1 / -1; }
+	/* Panier compact sur téléphone : une seule ligne fine, détail replié */
+	.rs-public #rs-panier { padding: .35em .6em; border-width: 1px; margin-left: -.5em; margin-right: -.5em; }
+	.rs-public #rs-panier .ligne1 { flex-wrap: nowrap; gap: .5em; font-size: .9em; }
+	.rs-public #rs-panier .ligne1 .etiquette, .rs-public #rs-panier .ligne1 .sep { display: none; }
+	.rs-public #rs-panier .total { font-size: 1.05em; white-space: nowrap; }
+	.rs-public #rs-panier .ligne1 button { padding: .3em .6em; font-size: .95em; white-space: nowrap; }
+	.rs-public #rs-panier ul { max-height: 30vh; }
 }
+
 </style>
 
 <div class="rs rs-public">
@@ -226,6 +257,19 @@
 			<span><input type="radio" name="adhesion" id="f_adh1" value="a_jour" {{if $_POST.adhesion == "a_jour"}}checked="checked"{{/if}} required="required" /> <label for="f_adh1">Je suis adhérent·e, à jour de ma cotisation</label></span>
 			<span><input type="radio" name="adhesion" id="f_adh2" value="incertain" {{if $_POST.adhesion == "incertain"}}checked="checked"{{/if}} /> <label for="f_adh2">Je ne suis pas sûr·e d'être à jour</label></span>
 			<span><input type="radio" name="adhesion" id="f_adh3" value="souhaite" {{if $_POST.adhesion == "souhaite"}}checked="checked"{{/if}} /> <label for="f_adh3">Je ne suis pas adhérent·e mais je souhaiterais le devenir</label></span>
+		</div>
+		<div id="rs-adh-details" class="rs-adh-details">
+			<p><strong>Pour adhérer</strong> (les nom, prénom, e-mail et téléphone sont ceux indiqués plus haut) :</p>
+			<dl>
+				<dt><label for="f_adh_adresse">Adresse</label></dt>
+				<dd><input type="text" name="adh_adresse" id="f_adh_adresse" value="{{$_POST.adh_adresse}}" size="40" autocomplete="street-address" /></dd>
+				<dt><label for="f_adh_cp">Code postal</label> et <label for="f_adh_ville">ville</label></dt>
+				<dd><input type="text" name="adh_cp" id="f_adh_cp" value="{{$_POST.adh_cp}}" size="6" inputmode="numeric" autocomplete="postal-code" />
+					<input type="text" name="adh_ville" id="f_adh_ville" value="{{$_POST.adh_ville}}" size="25" autocomplete="address-level2" /></dd>
+				<dt><label for="f_adh_montant">Montant de mon adhésion (prix libre)</label></dt>
+				<dd><input type="text" name="adh_montant" id="f_adh_montant" value="{{$_POST.adh_montant}}" size="6" inputmode="decimal" /> €
+					<span class="rs-aide">réglé au retrait, à part de la commande</span></dd>
+			</dl>
 		</div>
 	</fieldset>
 
@@ -340,7 +384,7 @@
 
 	<div id="rs-panier">
 		<div class="ligne1">
-			<span><strong>Mon panier</strong> : <span id="rs-nb">0 produit</span> — <a href="#" id="rs-voir">voir le détail</a></span>
+			<span><strong class="etiquette">Mon panier : </strong><span id="rs-nb">0 produit</span><span class="sep"> — </span> <a href="#" id="rs-voir">détail</a></span>
 			<span class="total">Total : <span id="rs-total">0,00</span> €</span>
 			{{:button type="submit" name="saisir" label="Enregistrer la commande papier" shape="right" class="main"}}
 		</div>
@@ -349,9 +393,9 @@
 	</div>
 </form>
 
-<script type="text/javascript" src="panier.js?v=0.5"></script>
+<script type="text/javascript" src="commande.js?v=0.17"></script>
 
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.15</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
 {{:admin_footer}}

@@ -1,0 +1,240 @@
+{
+ "titre": "Octobre 2026",
+ "livraison": "Livraison le 10 novembre 2026",
+ "date_limite": "2026-11-06T23:59",
+ "intro": "**Achats groupés de produits locaux.** Pour chaque produit, je choisis le prix le plus juste pour moi, à partir du prix coup de pouce (le minimum, qui permet l'accès à toutes et tous). Le prix producteur est le prix auquel nous achetons le produit ; le prix soutien est pour celles et ceux qui souhaitent donner un peu plus.\n\nPour que tout le monde ait accès à une alimentation choisie, que les producteurs et productrices soient justement rémunérés et que le système perdure, certains donnent plus pour que d'autres puissent donner moins.",
+ "creneaux": [
+  {
+   "id": "c1",
+   "lieu": "Aux Teppes, atelier de cuisine du Cri de l'œuf",
+   "adresse": "Près du 16 rue Léandre Vaillat",
+   "quand": "à préciser"
+  },
+  {
+   "id": "c2",
+   "lieu": "Au bureau du Cri de l'œuf",
+   "adresse": "21 route de Chevennes",
+   "quand": "à préciser"
+  },
+  {
+   "id": "c3",
+   "lieu": "Au bureau du Cri de l'œuf",
+   "adresse": "21 route de Chevennes",
+   "quand": "à préciser"
+  },
+  {
+   "id": "c4",
+   "lieu": "Au bureau du Cri de l'œuf",
+   "adresse": "21 route de Chevennes",
+   "quand": "à préciser"
+  },
+  {
+   "id": "c5",
+   "lieu": "À la Minoterie",
+   "adresse": "Rue de la Minoterie, sur le Terrain d'Aventures",
+   "quand": "à préciser"
+  },
+  {
+   "id": "c6",
+   "lieu": "Aux Petites Cantines",
+   "adresse": "Avenue Germain Perréard",
+   "quand": "à préciser"
+  }
+ ],
+ "groupes": [
+  {
+   "id": "g1",
+   "nom": "Audrey Suchet",
+   "lieu": "Saint-Jorioz (74)",
+   "icone": "confiture_fraise"
+  },
+  {
+   "id": "g2",
+   "nom": "Benoit Bonneton",
+   "lieu": "Chantesse (38)",
+   "icone": "noix_entiere"
+  }
+ ],
+ "produits": [
+  {
+   "nom": "Sirop de fraise, framboise ou mûre",
+   "conditionnement": "bouteille de 25 cl",
+   "prix_cdp": 2.5,
+   "prix_prod": 5.0,
+   "prix_sol": 5.5,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "Fraise, framboise ou mûre ?",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "sirop"
+  },
+  {
+   "nom": "Sirop de fraise, framboise ou mûre",
+   "conditionnement": "bouteille de 50 cl",
+   "prix_cdp": 3.5,
+   "prix_prod": 7.0,
+   "prix_sol": 7.7,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "Fraise, framboise ou mûre ?",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "sirop"
+  },
+  {
+   "nom": "Confiture de fraise, framboise, framboise jaune, casseille, cassis ou mûre",
+   "conditionnement": "pot de 230 g",
+   "prix_cdp": 2.25,
+   "prix_prod": 4.5,
+   "prix_sol": 4.95,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "Fraise, framboise, framboise jaune, casseille, cassis ou mûre ?",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "confiture"
+  },
+  {
+   "nom": "Confiture de fraise, framboise, framboise jaune, casseille, cassis ou mûre",
+   "conditionnement": "pot de 330 g",
+   "prix_cdp": 3.0,
+   "prix_prod": 6.0,
+   "prix_sol": 6.6,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "Fraise, framboise, framboise jaune, casseille, cassis ou mûre ?",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "confiture"
+  },
+  {
+   "nom": "Coulis de fraise",
+   "conditionnement": "bouteille de 250 g",
+   "prix_cdp": 2.5,
+   "prix_prod": 5.0,
+   "prix_sol": 5.5,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "fraise"
+  },
+  {
+   "nom": "Gelée de coing",
+   "conditionnement": "pot de 230 g",
+   "prix_cdp": 2.25,
+   "prix_prod": 4.5,
+   "prix_sol": 4.95,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "confiture"
+  },
+  {
+   "nom": "Gelée de mûre",
+   "conditionnement": "pot de 330 g",
+   "prix_cdp": 3.0,
+   "prix_prod": 6.0,
+   "prix_sol": 6.6,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "confiture_mure"
+  },
+  {
+   "nom": "Compote pomme (60 %) fraises (40 %) sans sucre ajouté",
+   "conditionnement": "pot de 720 g",
+   "prix_cdp": 3.0,
+   "prix_prod": 6.0,
+   "prix_sol": 6.6,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": false,
+   "conversion": false,
+   "precision": "",
+   "description": "Les fruits sont certifiés bio, mais pas encore les confitures et sirops (à venir).",
+   "groupe": "g1",
+   "icone": "bocal"
+  },
+  {
+   "nom": "Noix",
+   "conditionnement": "sac de 3 kg",
+   "prix_cdp": 9.5,
+   "prix_prod": 19.0,
+   "prix_sol": 20.9,
+   "libelle_prix": "prix productrice",
+   "local": true,
+   "bio": true,
+   "conversion": false,
+   "precision": "",
+   "description": "Attention : commande en novembre, livraison en décembre.",
+   "groupe": "g2",
+   "icone": "noix_entiere"
+  },
+  {
+   "nom": "Noix",
+   "conditionnement": "sac de 5 kg",
+   "prix_cdp": 15.5,
+   "prix_prod": 31.0,
+   "prix_sol": 34.1,
+   "libelle_prix": "prix productrice",
+   "local": true,
+   "bio": true,
+   "conversion": false,
+   "precision": "",
+   "description": "Attention : commande en novembre, livraison en décembre.",
+   "groupe": "g2",
+   "icone": "noix_entiere"
+  },
+  {
+   "nom": "Noix",
+   "conditionnement": "au kg",
+   "prix_cdp": 3.15,
+   "prix_prod": 6.3,
+   "prix_sol": 6.9,
+   "libelle_prix": "prix productrice",
+   "local": true,
+   "bio": true,
+   "conversion": false,
+   "precision": "",
+   "description": "Attention : commande en novembre, livraison en décembre.",
+   "groupe": "g2",
+   "icone": "noix_entiere"
+  },
+  {
+   "nom": "Cerneaux de noix",
+   "conditionnement": "400 g",
+   "prix_cdp": 5.5,
+   "prix_prod": 11.0,
+   "prix_sol": 12.1,
+   "libelle_prix": "prix producteur",
+   "local": true,
+   "bio": true,
+   "conversion": false,
+   "precision": "",
+   "description": "Attention : commande en novembre, livraison en décembre.",
+   "groupe": "g2",
+   "icone": "cerneaux"
+  }
+ ]
+}

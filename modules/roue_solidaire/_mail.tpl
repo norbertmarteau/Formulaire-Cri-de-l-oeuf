@@ -11,7 +11,8 @@ Commande n° {{$numero}} — {{$prenom|raw}} {{$nom|raw}}
 {{/foreach}}
 TOTAL : {{$total}} €
 
-Retrait : {{$creneau|raw}}
+Retrait : {{$creneau|raw}}{{if $adh_montant}}
+Adhésion au Cri de l'œuf (prix libre) : {{$adh_montant|raw}} €, à régler au retrait, à part de la commande{{/if}}
 Règlement au retrait : {{:include file="_paiement.html" mode=$paiement}}
 
 Votre récapitulatif (à imprimer si besoin) :

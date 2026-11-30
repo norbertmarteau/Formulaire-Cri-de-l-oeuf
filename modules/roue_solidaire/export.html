@@ -1,7 +1,7 @@
 {{:http type="text/csv; charset=utf-8" download="roue_solidaire_commandes.csv"}}{{*
 	Export CSV des commandes d'une période : une ligne par produit commandé (séparateur « ; », UTF-8 avec BOM,
 	s'ouvre directement dans LibreOffice / Excel). Réservé aux gestionnaires. :http doit rester tout en haut.
-*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}﻿"N°";"Date";"Nom";"Prénom";"E-mail";"Téléphone";"Adhésion";"Retrait";"Règlement";"Payé";"Producteur";"Produit";"Conditionnement";"Précision";"Quantité";"Prix unitaire";"Montant";"Prix producteur";"Total commande";"Remarques";"Origine"
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}﻿"N°";"Date";"Nom";"Prénom";"E-mail";"Téléphone";"Adhésion";"Retrait";"Règlement";"Payé";"Producteur";"Produit";"Conditionnement";"Précision";"Quantité";"Prix unitaire";"Montant";"Prix producteur";"Total commande";"Remarques";"Origine";"Adresse (adhésion)";"Code postal";"Ville";"Montant adhésion"
 {{#select
 	json_extract(d.document, '$.numero') AS numero,
 	json_extract(d.document, '$.date') AS date,
@@ -23,9 +23,13 @@
 	replace(printf('%.2f', json_extract(l.value, '$.prix_prod')), '.', ',') AS prix_prod,
 	json_extract(d.document, '$.total_txt') AS total,
 	CASE WHEN json_extract(d.document, '$.source') = 'papier' THEN 'papier' ELSE 'en ligne' END AS origine,
+	CASE WHEN l.key != 0 THEN '' WHEN substr(json_extract(d.document, '$.adh_adresse'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.adh_adresse') ELSE COALESCE(json_extract(d.document, '$.adh_adresse'), '') END AS adh_adresse,
+	CASE WHEN l.key != 0 THEN '' WHEN substr(json_extract(d.document, '$.adh_cp'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.adh_cp') ELSE COALESCE(json_extract(d.document, '$.adh_cp'), '') END AS adh_cp,
+	CASE WHEN l.key != 0 THEN '' WHEN substr(json_extract(d.document, '$.adh_ville'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.adh_ville') ELSE COALESCE(json_extract(d.document, '$.adh_ville'), '') END AS adh_ville,
+	CASE WHEN l.key = 0 THEN COALESCE(json_extract(d.document, '$.adh_montant_txt'), '') ELSE '' END AS adh_montant,
 	CASE WHEN l.key != 0 THEN '' WHEN substr(json_extract(d.document, '$.commentaire'), 1, 1) IN ('=', '+', '-', '@') THEN char(39) || json_extract(d.document, '$.commentaire') ELSE json_extract(d.document, '$.commentaire') END AS commentaire
 	FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
 	WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
 	ORDER BY CAST(json_extract(d.document, '$.numero') AS INTEGER), l.key;
-	:pid=$per.id :gr=$per.groupes|json_encode}}"{{$numero}}";"{{$date}}";"{{$nom|replace:'"':'""'|raw}}";"{{$prenom|replace:'"':'""'|raw}}";"{{$email|replace:'"':'""'|raw}}";"{{$tel|replace:'"':'""'|raw}}";"{{$adhesion}}";"{{$creneau|replace:'"':'""'|raw}}";"{{$paiement}}";"{{$paye}}";"{{$producteur|replace:'"':'""'|raw}}";"{{$produit|replace:'"':'""'|raw}}";"{{$cond|replace:'"':'""'|raw}}";"{{$precision|replace:'"':'""'|raw}}";"{{$qte}}";"{{$prix}}";"{{$montant}}";"{{$prix_prod}}";"{{$total}}";"{{$commentaire|replace:'"':'""'|raw}}";"{{$origine}}"
+	:pid=$per.id :gr=$per.groupes|json_encode}}"{{$numero}}";"{{$date}}";"{{$nom|replace:'"':'""'|raw}}";"{{$prenom|replace:'"':'""'|raw}}";"{{$email|replace:'"':'""'|raw}}";"{{$tel|replace:'"':'""'|raw}}";"{{$adhesion}}";"{{$creneau|replace:'"':'""'|raw}}";"{{$paiement}}";"{{$paye}}";"{{$producteur|replace:'"':'""'|raw}}";"{{$produit|replace:'"':'""'|raw}}";"{{$cond|replace:'"':'""'|raw}}";"{{$precision|replace:'"':'""'|raw}}";"{{$qte}}";"{{$prix}}";"{{$montant}}";"{{$prix_prod}}";"{{$total}}";"{{$commentaire|replace:'"':'""'|raw}}";"{{$origine}}";"{{$adh_adresse|replace:'"':'""'|raw}}";"{{$adh_cp|replace:'"':'""'|raw}}";"{{$adh_ville|replace:'"':'""'|raw}}";"{{$adh_montant}}"
 {{/select}}

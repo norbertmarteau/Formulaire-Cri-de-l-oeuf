@@ -17,6 +17,8 @@ body { font-size: 9pt; }
 .ligne > span { display: table-cell; white-space: nowrap; padding-right: 2mm; }
 .ligne > span.trait { width: 50%; border-bottom: .3mm dotted #777; }
 .choix { display: inline-block; margin: .8mm 4mm .8mm 0; }
+.adh { margin-top: 1.5mm; padding-top: 1mm; border-top: .25mm dashed #cfdcc0; }
+.adh .ligne { margin: 1.6mm 0; }
 .case { display: inline-block; width: 3.4mm; height: 3.4mm; border: .35mm solid #444; border-radius: .5mm; vertical-align: -.6mm; margin-right: 1.2mm; }
 table.prod { width: 100%; border-collapse: collapse; }
 table.prod thead { display: table-header-group; }
@@ -29,13 +31,18 @@ table.prod .nom { font-weight: 700; }
 table.prod .cond, table.prod .preciser { color: #555; font-size: 7.5pt; }
 table.prod .preciser { display: block; margin-top: .6mm; }
 table.prod .preciser i { display: inline-block; width: 38mm; border-bottom: .3mm dotted #777; }
-table.prod .p { text-align: center; white-space: nowrap; font-size: 8.5pt; width: 14mm; }
+table.prod .p { text-align: center; white-space: nowrap; font-size: 8pt; width: 13mm; }
 table.prod .p.cdp { color: #1e5a6e; font-weight: 700; } table.prod .p.prod { color: #ee7a2f; font-weight: 700; } table.prod .p.sol { color: #c98408; font-weight: 700; }
-table.prod .boite { width: 14mm; }
-table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; border-radius: .6mm; background: #fff; }
+table.prod .boite { width: 14mm; } table.prod .boite.large { width: 21mm; }
+table.prod .boite span { display: block; height: 7.5mm; border: .35mm solid #555; border-radius: .6mm; background: #fff; }
 .total { margin-top: 3mm; text-align: right; font-size: 12pt; font-weight: 700; }
 .total span { display: inline-block; width: 32mm; height: 8mm; border: .5mm solid #333; border-radius: 1mm; vertical-align: middle; margin-left: 2mm; }
 .rs-ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+table.prod .badge { font-size: 6pt; padding: 0 1.2mm; margin-left: 1mm; vertical-align: .3mm; }
+.badge.bio { background: #dcecc4; color: #2f5d2a; } .badge.local { background: #fde3cf; color: #b4501a; }
+.badge.conversion { background: #fff; color: #2f5d2a; border: .25mm dashed #8dbe4e; }
+.texte-prix { font-size: 8.5pt; color: #444; margin: 0 0 3mm; }
+.texte-prix p { margin: 0 0 1.4mm; }
 </style>
 </head>
 <body>
@@ -54,6 +61,12 @@ table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; 
 			<span class="choix"><span class="case"></span>je suis à jour</span>
 			<span class="choix"><span class="case"></span>je ne suis pas sûr·e</span>
 			<span class="choix"><span class="case"></span>je souhaite adhérer</span></div>
+		<div class="adh">
+			<em>Si je souhaite adhérer :</em>
+			<div class="ligne"><span>Adresse :</span><span class="trait" style="width: 80%;"></span></div>
+			<div class="ligne"><span>Code postal :</span><span class="trait" style="width: 18%;"></span><span>&nbsp; Ville :</span><span class="trait"></span></div>
+			<div class="ligne"><span>Montant de mon adhésion (prix libre, réglé à part de la commande) :</span><span class="trait" style="width: 22%;"></span><span>€</span></div>
+		</div>
 	</div>
 
 	<div class="cadre">
@@ -71,11 +84,10 @@ table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; 
 		<span class="choix"><span class="case"></span>en Gentiane numérique</span>
 	</div>
 
-	<p class="note">Pour chaque produit : la <strong>quantité</strong> (bouteilles, kg, boîtes… selon le conditionnement) et <strong>mon prix</strong> par unité,
-	au moins le prix coup de pouce ; le prix producteur est le prix auquel l'association achète le produit ; le prix soutien est un repère pour donner un peu plus. Total = quantité × mon prix.</p>
+	{{:include file="_texte_prix.html"}}
 
 	<table class="prod">
-		<thead><tr><th class="g">Produit</th><th>Coup de pouce</th><th>Prix producteur</th><th>Soutien</th><th>Quantité</th><th>Mon prix</th><th>Total</th></tr></thead>
+		<thead><tr><th class="g">Produit</th><th>Prix<br />coup de pouce</th><th>Prix<br />producteur</th><th>Prix<br />soutien</th><th>Quantité</th><th>Mon prix</th><th>Total</th></tr></thead>
 		<tbody>
 		{{#foreach from=$per.groupes item="g"}}
 			{{#select COUNT(*) AS n FROM module_data_roue_solidaire
@@ -91,6 +103,9 @@ table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; 
 				json_extract(p.document, '$.icone') AS icone,
 				json_extract(p.document, '$.conditionnement') AS cond,
 				json_extract(p.document, '$.precision') AS question,
+				json_extract(p.document, '$.local') AS local,
+				json_extract(p.document, '$.bio') AS bio,
+				json_extract(p.document, '$.conversion') AS conversion,
 				replace(printf('%.2f', json_extract(p.document, '$.prix_cdp')), '.', ',') AS cdp,
 				replace(printf('%.2f', json_extract(p.document, '$.prix_prod')), '.', ',') AS prod,
 				replace(printf('%.2f', json_extract(p.document, '$.prix_sol')), '.', ',') AS sol
@@ -101,13 +116,14 @@ table.prod .boite span { display: block; height: 6mm; border: .35mm solid #555; 
 				:pid=$per.id :gid=$g.id}}
 				<tr>
 					<td>{{:include file="_icone.html" nom=$icone couleur="#4e7f2a"}} <span class="nom">{{$nom}}</span> <span class="cond">({{$cond}})</span>
+						{{if $local}}<span class="badge local">LOCAL</span>{{/if}}{{if $bio}}<span class="badge bio">BIO</span>{{/if}}{{if $conversion}}<span class="badge conversion">EN CONVERSION BIO</span>{{/if}}
 						{{if $question}}<span class="preciser">{{$question}} <i></i></span>{{/if}}</td>
 					<td class="p cdp">{{$cdp}} €</td>
 					<td class="p prod">{{$prod}} €</td>
 					<td class="p sol">{{$sol}} € et +</td>
 					<td class="boite"><span></span></td>
-					<td class="boite"><span></span></td>
-					<td class="boite"><span></span></td>
+					<td class="boite large"><span></span></td>
+					<td class="boite large"><span></span></td>
 				</tr>
 			{{/select}}
 			{{/if}}

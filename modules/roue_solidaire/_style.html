@@ -1,27 +1,61 @@
 <style>
-.rs { --rs-vert: #2f7d32; --rs-vert-fonce: #1f4d2b; --rs-vert-clair: #eef6e9; --rs-orange: #e8743b; --rs-orange-clair: #fdf0e8; --rs-gris: #6b6b6b; }
-.rs .rs-badge { display: inline-block; font-size: .75em; font-weight: bold; padding: .05em .5em; border-radius: 1em; margin-right: .3em; vertical-align: middle; }
-.rs .rs-local { background: var(--rs-orange-clair); color: #a4461a; border: 1px solid #f3b993; }
-.rs .rs-bio { background: var(--rs-vert-clair); color: var(--rs-vert-fonce); border: 1px solid #b7d7a8; }
+/* Couleurs du logo du Cri de l'œuf : orange œuf (actions, alertes, onglet en cours), jaune d'œuf (repères, totaux),
+   anthracite (textes), crème (fonds des cases). */
+.rs {
+	--rs-orange: #e8641a; --rs-orange-fonce: #b54a0c; --rs-orange-clair: #fdebdc; --rs-orange-bord: #f6b98f;
+	--rs-jaune: #f2b134; --rs-jaune-fonce: #875e00; --rs-jaune-clair: #fdf3d9; --rs-jaune-bord: #efd38a;
+	--rs-noir: #2b2b2b; --rs-creme: #fff6e8; --rs-creme-bord: #ecd9bd; --rs-gris: #6b6b6b;
+}
+.rs .rs-badge { display: inline-block; font-size: .75em; font-weight: bold; padding: .05em .5em; border-radius: .3em; margin-right: .3em; vertical-align: middle; }
+.rs .rs-local { background: var(--rs-orange-clair); color: var(--rs-orange-fonce); border: 1px solid var(--rs-orange-bord); }
+.rs .rs-bio { background: var(--rs-jaune-clair); color: var(--rs-jaune-fonce); border: 1px solid var(--rs-jaune-bord); }
+.rs .rs-conversion { background: #fff; color: var(--rs-jaune-fonce); border: 1px dashed var(--rs-jaune); }
 .rs .rs-epuise { background: #eee; color: #555; border: 1px solid #ccc; }
-.rs .rs-etat-ouverte { background: var(--rs-vert-clair); color: var(--rs-vert-fonce); border: 1px solid #b7d7a8; }
-.rs .rs-etat-fermee, .rs .rs-etat-passee { background: #f3f3f3; color: #555; border: 1px solid #ccc; }
+.rs .rs-etat-ouverte { background: var(--rs-orange); color: #fff; border: 1px solid var(--rs-orange); border-radius: 1em; }
+.rs .rs-etat-fermee, .rs .rs-etat-passee { background: #f3f3f3; color: #555; border: 1px solid #ccc; border-radius: 1em; }
+.rs .rs-adh-ok { background: var(--rs-creme); color: var(--rs-noir); border: 1px solid var(--rs-noir); }
+.rs .rs-adh-ko { background: var(--rs-orange-clair); color: var(--rs-orange-fonce); border: 1px solid var(--rs-orange-bord); }
+.rs .rs-adh-neutre { background: #f3f3f3; color: #555; border: 1px dashed #bbb; }
+.rs .rs-adh-alerte { color: var(--rs-orange-fonce); white-space: nowrap; }
 .rs .rs-num { text-align: right; white-space: nowrap; }
 .rs .rs-chiffres { display: flex; flex-wrap: wrap; gap: .8em; margin: 1em 0 1.5em; clear: both; }
-.rs .rs-chiffre { flex: 1 1 10em; background: var(--rs-vert-clair); border-radius: .6em; padding: .7em 1em; }
+.rs .rs-chiffre { flex: 1 1 10em; background: var(--rs-creme); border-top: 4px solid var(--rs-noir); border-radius: .5em; padding: .6em 1em .7em; }
 .rs .rs-chiffre .lib { display: block; font-size: .85em; color: var(--rs-gris); }
-.rs .rs-chiffre .val { display: block; font-size: 1.4em; font-weight: bold; color: var(--rs-vert-fonce); }
-.rs .rs-chiffre.orange { background: var(--rs-orange-clair); }
-.rs .rs-chiffre.orange .val { color: #a4461a; }
+.rs .rs-chiffre .val { display: block; font-size: 1.4em; font-weight: bold; color: var(--rs-noir); }
+.rs .rs-chiffre:nth-child(2n) { background: var(--rs-jaune-clair); border-top-color: var(--rs-jaune); }
+.rs .rs-chiffre:nth-child(2n) .val { color: var(--rs-jaune-fonce); }
+.rs .rs-chiffre.orange { background: var(--rs-orange-clair); border-top-color: var(--rs-orange); }
+.rs .rs-chiffre.orange .val { color: var(--rs-orange-fonce); }
 .rs .rs-onglets { display: flex; flex-wrap: wrap; gap: .4em; margin: 1em 0; clear: both; }
-.rs .rs-onglets a { padding: .35em .9em; border-radius: .4em; border: 1px solid var(--rs-vert); text-decoration: none; color: var(--rs-vert-fonce); }
-.rs .rs-onglets a.actif { background: var(--rs-vert); color: #fff; }
-.rs h3.rs-groupe { margin: 1.5em 0 .4em; padding-bottom: .2em; border-bottom: 2px solid var(--rs-vert); color: var(--rs-vert-fonce); }
+.rs .rs-onglets a { padding: .35em .9em; border-radius: .3em; border: 1px solid var(--rs-orange-bord); background: #fff; text-decoration: none; color: var(--rs-noir); }
+.rs .rs-onglets a:hover { background: var(--rs-creme); }
+.rs .rs-onglets a.actif { background: var(--rs-orange); border-color: var(--rs-orange); color: #fff; font-weight: bold; }
+.rs h3.rs-groupe { margin: 1.5em 0 .4em; padding-bottom: .2em; border-bottom: 2px dotted var(--rs-orange); color: var(--rs-noir); }
+.rs h3.rs-groupe .rs-ico { color: var(--rs-orange); }
 .rs h3.rs-groupe small { font-weight: normal; color: var(--rs-gris); }
 .rs .rs-aide { color: var(--rs-gris); font-size: .9em; }
-.rs .rs-carte { border: 1px solid #ccd; border-radius: .6em; padding: .7em 1em; margin: 0 0 1em; break-inside: avoid; }
-.rs .rs-diffuser { background: #fdf0e8; border: 2px solid #e8743b; border-radius: .6em; padding: .7em 1em; margin: 1em 0; line-height: 2; }
-.rs .rs-lien { word-break: break-all; background: #f6f6f6; padding: .3em .5em; border-radius: .3em; }
+.rs .rs-carte { border: 1px solid var(--rs-creme-bord); border-radius: .5em; padding: .7em 1em; margin: 0 0 1em; background: #fff; break-inside: avoid; }
+.rs .rs-lien { word-break: break-all; background: #fff; border: 1px solid var(--rs-orange-bord); padding: .3em .5em; border-radius: .3em; }
+
+/* Menu de la période (Produits / Commandes / Lieux et producteurs) */
+.rs nav.rs-menu { clear: both; display: flex; flex-wrap: wrap; gap: .25em; border-bottom: 2px solid var(--rs-orange); margin: .5em 0 0; }
+.rs nav.rs-menu a { padding: .4em 1em; border: 1px solid var(--rs-orange-bord); border-bottom: none; border-radius: .4em .4em 0 0; background: #fff; color: var(--rs-noir); text-decoration: none; }
+.rs nav.rs-menu a:hover { background: var(--rs-creme); }
+.rs nav.rs-menu a.actif { background: var(--rs-orange); border-color: var(--rs-orange); color: #fff; font-weight: bold; }
+.rs nav.rs-menu a.retour { color: var(--rs-gris); }
+/* Bloc sous les onglets : une ligne par fonction (état, lien à diffuser, documents, outils de la page) */
+.rs .rs-diffusion { background: var(--rs-creme); border-radius: 0 0 .4em .4em; padding: .3em .8em; margin: 0 0 1em; }
+.rs .rs-diffusion .rang { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .8em; padding: .35em 0; }
+.rs .rs-diffusion .rang + .rang { border-top: 1px dashed var(--rs-creme-bord); }
+.rs .rs-diffusion .lib { flex: 0 0 11em; font-weight: bold; color: var(--rs-gris); font-size: .85em; text-transform: uppercase; letter-spacing: .03em; }
+.rs .rs-diffusion .contenu { flex: 1 1 20em; display: flex; flex-wrap: wrap; align-items: center; gap: .35em .5em; }
+.rs .rs-diffusion .rs-action { display: inline-block; padding: .2em .7em; border: 1px solid var(--rs-orange-bord); border-radius: .3em;
+	background: #fff; color: var(--rs-noir); text-decoration: none; font: inherit; font-size: .95em; line-height: 1.4; cursor: pointer; }
+.rs .rs-diffusion .rs-action:hover { background: var(--rs-orange-clair); }
+.rs .rs-diffusion button.rs-action.rs-copier { border-color: var(--rs-orange); color: var(--rs-orange-fonce); font-weight: bold; }
+.rs .rs-diffusion .rs-action.outil { border-color: #c9c9c9; }
+.rs .rs-diffusion .rs-action.outil:hover { background: #f3f3f3; }
+@media (max-width: 600px) { .rs .rs-diffusion .lib { flex-basis: 100%; } }
 @media print {
 	.rs .rs-onglets, .rs .actions, .rs form .submit, #menu, header.header nav { display: none !important; }
 }
