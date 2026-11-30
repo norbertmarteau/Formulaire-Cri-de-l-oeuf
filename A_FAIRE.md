@@ -19,7 +19,8 @@
 ## v0.24 — validée le 30/11/2026
 - [x] Code envoyé sur `main`
 - [ ] Confirmer que Paheko accepte le fichier `gabarit_produits_roue_solidaire.ods` dans le code du module (sinon retirer son lien
-  de `import_tableur.html` et garder le .csv) ; supprimer `sacs.html` restant sur Andernach
+  de `import_tableur.html` et garder le .csv)
+- [x] `sacs.html` n'est plus sur Andernach (vérifié par Norbert le 30/11/2026)
 - [ ] Mettre « version X.Y » à jour sur **toutes** les pages au prochain export complet (pieds disparates : 0.15 à 0.24)
 - [ ] Petit bouton ▾ à côté du champ « Nouveau producteur » (ajouté par Paheko ?) : à vérifier s'il gêne
 - [ ] Page « Saisir une commande papier » : même présentation que la page client (bandeaux, cartes) si demandé
