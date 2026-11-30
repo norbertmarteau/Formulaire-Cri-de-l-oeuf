@@ -120,9 +120,17 @@
 	{{:assign maintenant=$now|date:"Y-m-d H:i"}}
 	{{:assign paye_par=""}}
 	{{:assign paye_le=""}}
+	{{:assign encs="[]"}}
+	{{:assign encr=null}}
 	{{if $_POST.paye}}
 		{{:assign paye_par=$moi._name}}
 		{{:assign paye_le=$now|date:"d/m/Y H:i"}}
+		{{* 0.38 : un encaissement du total (commande) et de l'adhésion, avec le mode déclaré *}}
+		{{#select json_array(json_object('m', :t, 'a', :am, 'mode', :md, 'le', :le, 'par', :par)) AS enc;
+			:t=$calc.total :am=$adh_montant|or:0 :md=$_POST.paiement :le=$paye_le :par=$paye_par}}
+			{{:assign .="encr"}}
+		{{/select}}
+		{{:assign encs=$encr.enc}}
 	{{/if}}
 	{{:save type="commande"
 		periode_id=$per.id|intval
@@ -152,6 +160,7 @@
 		paye=$_POST.paye|boolval
 		paye_par=$paye_par
 		paye_le=$paye_le
+		encaissements=$encs|json_decode
 		assign_new_id="nouvelle_commande"
 	}}
 
@@ -375,7 +384,7 @@
 		</dl>
 		<p>
 			<input type="checkbox" name="paye" id="f_paye" value="1" {{if $_POST.paye}}checked="checked"{{/if}} />
-			<label for="f_paye">Déjà payé (règlement joint au bon)</label>
+			<label for="f_paye">Déjà payé (règlement joint au bon, adhésion comprise)</label>
 		</p>
 		<p>
 			<input type="checkbox" name="envoyer_mail" id="f_mail" value="1" {{if $_POST.envoyer_mail}}checked="checked"{{/if}} />
@@ -398,5 +407,5 @@
 
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.29</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.38</p>
 {{:admin_footer}}

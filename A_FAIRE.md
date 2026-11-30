@@ -46,7 +46,7 @@
   (7 questions + version de Paheko) ; puis récapitulatif comptable par période, puis bouton « Passer en compta »
   (PDF de l'étude envoyé au trésorier le 30/11 ; il penche pour la façon 2)
 - [x] Modifier une commande côté gestion : v0.37 (validée le 30/11). Mode d'emploi à compléter (bouton « Modifier », FAQ « Je me suis trompé·e »).
-- [ ] **v0.38 encaissements** (validé par Norbert le 30/11, 23 h 50) : liste des encaissements par commande (montant, mode, date, qui),
+- [x] **v0.38 encaissements + v0.39 journal / historique sur les fiches : validées le 01/12** (validé par Norbert le 30/11, 23 h 50) : liste des encaissements par commande (montant, mode, date, qui),
   complément / à rendre après modification d'une commande payée ; règlements et compteurs = encaissements réels ; puis compta en 0.39.
   Installer 0.37 + 0.38 ensemble sur le Cri de l'œuf.
 - [ ] Effacement RGPD des coordonnées des clients après une période (bouton dans la console)
@@ -64,3 +64,10 @@
 - [x] 0.35 installée sur le Paheko du Cri de l'œuf (30/11). - [x] Lien permanent envoyé au webmaster par Norbert (30/11, 22 h 20) : reste à le voir en place sur le site. Lien
   `https://le-cri-de-l-oeuf.garradin.eu/m/roue_solidaire/commander.html` (bouton « Copier le lien permanent » ;
   ⚠ la note PDF au webmaster contenait une faute dans l'adresse, « le-cri-de-loeuf »).
+
+## Prochaine version
+- [ ] Installer 0.35 → 0.39 sur le Paheko du Cri de l'œuf (paquet `roue_solidaire_maj_cri_v0.35_vers_v0.39.zip`).
+- [ ] **0.40 « Passer en compta »** (façon 2, réponses du trésorier dans `docs/etudes/compta_paheko.md`) : ventes 707 + adhésions 756 par caisse
+  (530, 5112, 530GEN, 512GEN) à partir des mouvements non passés ; achats 607 / 401xx par producteur (montant et date de facture saisis) ;
+  projet RS ; administrateurs seulement ; correspondance producteur → 401 dans Configurer.
+- [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches.

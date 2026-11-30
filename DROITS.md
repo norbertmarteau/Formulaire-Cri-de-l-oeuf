@@ -25,6 +25,9 @@ Points de vigilance :
 
 ## Historique
 
+- 01/12/2026 (v0.38 et v0.39 validées) : aucun nouvel accès. Encaisser / noter un rendu / annuler un encaissement : page d'une commande
+  (gestionnaires, `_gestion.html`) ; montants calculés côté serveur (jamais repris du navigateur), mode vérifié dans la liste des 4 modes.
+
 - 30/11/2026 (v0.37 validée) : **nouvel accès gestionnaires** `modifier.html?id=` (modifier une commande). Droit « gérer » vérifié par
   `_gestion.html` ; id filtré (`intval`), commande et période rechargées côté serveur ; prix, quantités, créneau, règlement revérifiés et total
   recalculé (plancher = coup de pouce, ou prix d'origine s'il était plus bas) ; jeton, numéro, date, source et « payé » inchangés ;

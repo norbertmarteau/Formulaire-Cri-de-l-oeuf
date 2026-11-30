@@ -114,3 +114,4 @@
 - 30/11, 22 h 30 : modes d'emploi refaits en v0.35 à partir de 7 captures de Norbert (dont 2 d'Andernach pour le rappel) ; lien permanent envoyé au webmaster.
 - 30/11, 23 h : modifier une commande (bénévoles seulement, bouton sur la page d'une commande, liste inchangée), client prévenu par e-mail (case cochée d'office), possible après la date limite. Réponses du trésorier (compta façon 2, chèques 5112, adhésions encaissées avec la commande → 756, droits = administrateurs).
 - 30/11, 23 h 50 : Norbert, « à la place du trésorier » : une commande payée puis modifiée fausse le suivi de caisse → **encaissements réels** par commande (0.38) avant la compta (0.39).
+- 01/12, 0 h : Norbert peinait à avoir une vue d'ensemble (modifications, changements de mode, remboursements) → principe expliqué : la compta ne regarde que les mouvements d'argent ; ajout du journal des encaissements et de l'historique sur les fiches de retrait (0.39).

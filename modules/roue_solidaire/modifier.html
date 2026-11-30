@@ -126,7 +126,17 @@
 		{{:assign .="hist"}}
 	{{/select}}
 
+	{{* 0.38 : les encaissements ne changent pas ; « payé » = soldée avec le nouveau total (commande + adhésion). *}}
+	{{#select (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END) AS enc,
+		(abs(:nt + :nda - (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e)) < 0.005
+			AND json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) > 0) AS solde;
+		:doc=$cmd|json_encode :nt=$calc.total :nda=$adh_montant|or:0}}
+		{{:assign .="encs"}}
+	{{/select}}
+
 	{{:save id=$cmd.id
+		encaissements=$encs.enc|json_decode
+		paye=$encs.solde|boolval
 		nom=$c_nom
 		prenom=$c_prenom
 		email=$c_email
@@ -239,7 +249,8 @@
 </p>
 <p class="block alert" style="clear: both;">Vous modifiez la <strong>commande n° {{$cmd.numero}}</strong> ({{$cmd.prenom}} {{$cmd.nom}}, {{$cmd.total_txt}} €).
 	Elle garde son numéro et le lien de son récapitulatif. Rien n'est changé tant que vous n'avez pas cliqué sur « Enregistrer les modifications ».
-	{{if $cmd.paye}}<br /><strong>Cette commande est déjà marquée payée</strong> : si le total change, pensez à encaisser ou à rendre la différence.{{/if}}</p>
+	{{if $cmd.paye}}<br /><strong>Cette commande est déjà payée</strong> : si le total change, la console indiquera le complément à encaisser
+	ou la somme à rendre (page de la commande, « Règlement »).{{/if}}</p>
 <p class="help">Pour retirer un produit, videz sa quantité. Les prix sont contrôlés comme en ligne (pas en dessous du coup de pouce,
 	sauf pour un produit déjà commandé à un prix plus bas avant une hausse du coup de pouce).</p>
 {{:form_errors}}
@@ -401,5 +412,5 @@
 
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.37</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.38</p>
 {{:admin_footer}}

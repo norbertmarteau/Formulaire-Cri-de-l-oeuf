@@ -15,23 +15,28 @@
 
 {{* ---------- Enregistrement des paiements cochés (vue Commandes) ---------- *}}
 {{#form on="paiements"}}
-	{{#select json_group_array(json_object('id', x.id, 'paye', x.nouveau)) AS liste FROM (
+	{{* 0.38 : cocher = encaisser le reste dû (commande + adhésion) avec le mode déclaré ; décocher une commande soldée = annuler ses encaissements.
+		Seules les commandes « pas payées » ou « payées » ont une case : les écarts (complément, à rendre) se règlent sur la page de la commande. *}}
+	{{:assign quand=$now|date:"d/m/Y H:i"}}
+	{{#select json_group_array(json_object('id', x.id, 'paye', x.nouveau, 'enc', json(x.enc))) AS liste FROM (
 		SELECT d.id,
 			EXISTS (SELECT 1 FROM json_each(:sel) WHERE CAST(value AS INTEGER) = d.id) AS nouveau,
-			COALESCE(json_extract(d.document, '$.paye'), 0) AS ancien
+			(CASE WHEN abs(round((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) AS etat,
+			CASE WHEN EXISTS (SELECT 1 FROM json_each(:sel) WHERE CAST(value AS INTEGER) = d.id)
+				THEN json_insert((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#]', json_object('m', round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END), 2), 'a', round((CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', :le, 'par', :par))
+				ELSE json_array() END AS enc
 		FROM module_data_roue_solidaire AS d
 		WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
-	) AS x WHERE x.nouveau != x.ancien;
-		:sel=$_POST.paye|json_encode :pid=$per.id}}
+	) AS x WHERE (x.etat = 'non' AND x.nouveau) OR (x.etat = 'paye' AND NOT x.nouveau);
+		:sel=$_POST.paye|json_encode :pid=$per.id :le=$quand :par=$moi._name}}
 		{{:assign .="chg"}}
 	{{/select}}
 	{{:assign changements=$chg.liste|json_decode}}
-	{{:assign quand=$now|date:"d/m/Y H:i"}}
 	{{#foreach from=$changements item="c"}}
 		{{if $c.paye}}
-			{{:save id=$c.id paye=true paye_par=$moi._name paye_le=$quand}}
+			{{:save id=$c.id paye=true paye_par=$moi._name paye_le=$quand encaissements=$c.enc}}
 		{{else}}
-			{{:save id=$c.id paye=false paye_par="" paye_le=""}}
+			{{:save id=$c.id paye=false paye_par="" paye_le="" encaissements=$c.enc}}
 		{{/if}}
 	{{/foreach}}
 	{{:redirect url="./commandes.html?periode=%d&ok=paiements"|args:$per.id}}
@@ -54,9 +59,9 @@
 {{#select
 	COUNT(*) AS nb,
 	replace(printf('%.2f', TOTAL(json_extract(d.document, '$.total'))), '.', ',') AS total,
-	replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_extract(d.document, '$.total') END)), '.', ',') AS encaisse,
-	replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(d.document, '$.paye'), 0) != 1 THEN json_extract(d.document, '$.total') END)), '.', ',') AS reste,
-	SUM(COALESCE(json_extract(d.document, '$.paye'), 0) != 1) AS nb_non_payees,
+	replace(printf('%.2f', TOTAL((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END))), '.', ',') AS encaisse,
+	replace(printf('%.2f', TOTAL(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END), 2))), '.', ',') AS reste,
+	SUM((CASE WHEN abs(round((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) != 'paye') AS nb_non_payees,
 	(SELECT TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))
 		FROM module_data_roue_solidaire AS c, json_each(c.document, '$.lignes') AS l
 		WHERE json_extract(c.document, '$.type') = 'commande' AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)) AS cout
@@ -114,6 +119,8 @@
 			json_extract(d.document, '$.paiement') AS paiement,
 			json_extract(d.document, '$.total_txt') AS total,
 			COALESCE(json_extract(d.document, '$.paye'), 0) AS paye,
+			(CASE WHEN abs(round((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) AS etat,
+			replace(printf('%.2f', abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS ecart_txt,
 			json_extract(d.document, '$.source') AS source,
 			json_extract(d.document, '$.rappel_le') AS rappel_le
 			FROM module_data_roue_solidaire AS d
@@ -130,7 +137,9 @@
 				<td>{{$creneau}}</td>
 				<td>{{:include file="_paiement.html" mode=$paiement}}</td>
 				<td class="rs-num">{{$total}} €</td>
-				<td><input type="checkbox" name="paye[]" id="f_p{{$id}}" value="{{$id}}" {{if $paye}}checked="checked"{{/if}} /> <label for="f_p{{$id}}">payé</label></td>
+				<td>{{if $etat == "complement"}}<a href="commande.html?id={{$id}}" class="rs-badge rs-local" title="Commande modifiée après paiement">complément {{$ecart_txt}} €</a>
+					{{elseif $etat == "rendre"}}<a href="commande.html?id={{$id}}" class="rs-badge rs-local" title="Commande modifiée après paiement">à rendre {{$ecart_txt}} €</a>
+					{{else}}<input type="checkbox" name="paye[]" id="f_p{{$id}}" value="{{$id}}" {{if $etat == "paye"}}checked="checked"{{/if}} /> <label for="f_p{{$id}}">payé</label>{{/if}}</td>
 				<td class="actions">{{:linkbutton shape="eye" label="Voir" href="commande.html?id=%d"|args:$id}}</td>
 			</tr>
 		{{/select}}
@@ -256,6 +265,9 @@
 					json_extract(d.document, '$.total_txt') AS total,
 					json_extract(d.document, '$.commentaire') AS commentaire,
 					COALESCE(json_extract(d.document, '$.paye'), 0) AS paye,
+					(CASE WHEN abs(round((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) AS etat,
+					replace(printf('%.2f', abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS ecart_txt,
+					(SELECT group_concat(CASE WHEN (CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)) < 0 THEN 'rendu ' ELSE '' END || replace(printf('%.2f', abs((CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)))), '.', ',') || ' € ' || CASE json_extract(e.value, '$.mode') WHEN 'especes' THEN 'espèces' WHEN 'cheque' THEN 'chèque' WHEN 'gentiane_papier' THEN 'Gentiane papier' WHEN 'gentiane_numerique' THEN 'Gentiane numérique' ELSE COALESCE(json_extract(e.value, '$.mode'), '') END || CASE WHEN COALESCE(json_extract(e.value, '$.le'), '') != '' THEN ' le ' || substr(json_extract(e.value, '$.le'), 1, 5) ELSE '' END, ' ; ') FROM json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e) AS deja,
 					json_extract(d.document, '$.lignes') AS lignes
 					FROM module_data_roue_solidaire AS d
 					WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
@@ -266,7 +278,8 @@
 					<div style="border-top: 1px solid #e3e3e3; padding: .4em 0;">
 						<strong>N° {{$numero}} — {{$nom}} {{$prenom}}</strong>{{if $tel}} · {{$tel}}{{/if}}
 						· {{$total}} € — {{:include file="_paiement.html" mode=$paiement}}
-						{{if $paye}}<span class="rs-badge rs-bio">payé</span>{{else}}<span class="rs-badge rs-local">à encaisser</span>{{/if}}
+						{{if $etat == "paye"}}<span class="rs-badge rs-bio">payé</span>{{elseif $etat == "rendre"}}<span class="rs-badge rs-local">à rendre {{$ecart_txt}} €</span>{{else}}<span class="rs-badge rs-local">à encaisser {{$ecart_txt}} €</span>{{/if}}
+						{{if $deja}}<br /><span class="rs-aide">{{if $etat == "paye"}}Réglé{{else}}Déjà réglé{{/if}} : {{$deja}}</span>{{/if}}
 						<ul style="margin: .2em 0;">
 						{{#foreach from=$ll item="l"}}
 							<li>{{$l.qte_txt}} × {{$l.nom}} ({{$l.conditionnement}}){{if $l.precision}} — <em>{{$l.precision}}</em>{{/if}}</li>
@@ -280,26 +293,95 @@
 	{{/select}}
 
 {{elseif $vue == "paiements"}}
-	<h3 class="rs-groupe">Par mode de règlement</h3>
+	<h3 class="rs-groupe">Encaissé, par caisse</h3>
+	<p class="help">Les sommes réellement encaissées (et rendues), d'après les encaissements notés dans chaque commande :
+	c'est ce que doit contenir chaque caisse. Les adhésions encaissées avec les commandes sont comptées à part.</p>
 	<table class="list" style="max-width: 50em;">
-		<thead><tr><th>Mode</th><th class="rs-num">Commandes</th><th class="rs-num">Total</th><th class="rs-num">Encaissé</th><th class="rs-num">Reste</th></tr></thead>
+		<thead><tr><th>Mode</th><th class="rs-num">Encaissements</th><th class="rs-num">Commandes</th><th class="rs-num">Adhésions</th><th class="rs-num">Total</th></tr></thead>
 		<tbody>
-		{{#select json_extract(document, '$.paiement') AS mode,
-			COUNT(*) AS n,
-			replace(printf('%.2f', TOTAL(json_extract(document, '$.total'))), '.', ',') AS t,
-			replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(document, '$.paye'), 0) = 1 THEN json_extract(document, '$.total') END)), '.', ',') AS e,
-			replace(printf('%.2f', TOTAL(CASE WHEN COALESCE(json_extract(document, '$.paye'), 0) != 1 THEN json_extract(document, '$.total') END)), '.', ',') AS r
-			FROM module_data_roue_solidaire
-			WHERE json_extract(document, '$.type') = 'commande' AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
-			GROUP BY json_extract(document, '$.paiement') ORDER BY 1;
+		{{#select x.mode, COUNT(*) AS n,
+			replace(printf('%.2f', TOTAL(x.m)), '.', ',') AS m,
+			replace(printf('%.2f', TOTAL(x.a)), '.', ',') AS a,
+			replace(printf('%.2f', TOTAL(x.m) + TOTAL(x.a)), '.', ',') AS t
+			FROM (
+				SELECT json_extract(e.value, '$.mode') AS mode, CAST(json_extract(e.value, '$.m') AS REAL) AS m, CAST(json_extract(e.value, '$.a') AS REAL) AS a
+				FROM module_data_roue_solidaire AS c, json_each(c.document, '$.encaissements') AS e
+				WHERE json_extract(c.document, '$.type') = 'commande' AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_type(c.document, '$.encaissements') = 'array'
+				UNION ALL
+				SELECT json_extract(c.document, '$.paiement'), CAST(json_extract(c.document, '$.total') AS REAL), (CASE WHEN json_extract(c.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(c.document, '$.adh_montant') AS REAL), 0) ELSE 0 END)
+				FROM module_data_roue_solidaire AS c
+				WHERE json_extract(c.document, '$.type') = 'commande' AND CAST(json_extract(c.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+				AND json_type(c.document, '$.encaissements') IS NOT 'array' AND COALESCE(json_extract(c.document, '$.paye'), 0) = 1
+			) AS x GROUP BY x.mode ORDER BY 1;
 			:pid=$per.id}}
 			<tr>
 				<th>{{:include file="_paiement.html" mode=$mode}}</th>
-				<td class="rs-num">{{$n}}</td><td class="rs-num">{{$t}} €</td><td class="rs-num">{{$e}} €</td><td class="rs-num">{{$r}} €</td>
+				<td class="rs-num">{{$n}}</td><td class="rs-num">{{$m}} €</td><td class="rs-num">{{$a}} €</td><td class="rs-num"><strong>{{$t}} €</strong></td>
 			</tr>
+		{{else}}
+			<tr><td colspan="5">Rien d'encaissé pour l'instant.</td></tr>
 		{{/select}}
 		</tbody>
 	</table>
+
+	<h3 class="rs-groupe">Reste à encaisser, par mode annoncé</h3>
+	<table class="list" style="max-width: 50em;">
+		<thead><tr><th>Mode annoncé</th><th class="rs-num">Nombre</th><th class="rs-num">Commandes</th><th class="rs-num">Adhésions</th><th class="rs-num">Total</th></tr></thead>
+		<tbody>
+		{{#select json_extract(d.document, '$.paiement') AS mode, COUNT(*) AS n,
+			replace(printf('%.2f', TOTAL(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END), 2))), '.', ',') AS m,
+			replace(printf('%.2f', TOTAL(round((CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS a,
+			replace(printf('%.2f', TOTAL(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS t
+			FROM module_data_roue_solidaire AS d
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND (CASE WHEN abs(round((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(d.document, '$.total') AS REAL) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN CAST(json_extract(d.document, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(d.document, '$.encaissements') AS e) WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) != 'paye'
+			GROUP BY json_extract(d.document, '$.paiement') ORDER BY 1;
+			:pid=$per.id}}
+			<tr>
+				<th>{{:include file="_paiement.html" mode=$mode}}</th>
+				<td class="rs-num">{{$n}}</td><td class="rs-num">{{$m}} €</td><td class="rs-num">{{$a}} €</td><td class="rs-num"><strong>{{$t}} €</strong></td>
+			</tr>
+		{{else}}
+			<tr><td colspan="5">Tout est encaissé.</td></tr>
+		{{/select}}
+		</tbody>
+	</table>
+	<p class="help">Un montant négatif = de l'argent à rendre (commande payée puis diminuée). Les compléments et les sommes à rendre
+	se notent sur la page de la commande.</p>
+
+	<h3 class="rs-groupe">Journal des encaissements</h3>
+	<p class="help">Tous les mouvements d'argent de la période, dans l'ordre : encaissements, compléments après une modification,
+	sommes rendues. C'est ce que reprendra la comptabilité ; une modification de commande ne change jamais une ligne déjà notée,
+	elle en ajoute une.</p>
+	<table class="list">
+		<thead><tr><th>Date</th><th>N°</th><th>Nom</th><th>Mouvement</th><th>Mode</th><th class="rs-num">Commande</th><th class="rs-num">Adhésion</th><th class="rs-num">Total</th><th>Noté par</th></tr></thead>
+		<tbody>
+		{{#select d.id, json_extract(d.document, '$.numero') AS numero,
+			json_extract(d.document, '$.nom') AS nom, json_extract(d.document, '$.prenom') AS prenom,
+			COALESCE(json_extract(e.value, '$.le'), '') AS le, COALESCE(json_extract(e.value, '$.par'), '') AS par,
+			json_extract(e.value, '$.mode') AS mode, json_extract(e.value, '$.reprise') AS reprise,
+			CASE WHEN (CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)) < 0 THEN 'rendu' WHEN e.key > 0 THEN 'complément' ELSE 'encaissement' END AS sorte,
+			replace(printf('%.2f', CAST(json_extract(e.value, '$.m') AS REAL)), '.', ',') AS m,
+			replace(printf('%.2f', CAST(json_extract(e.value, '$.a') AS REAL)), '.', ',') AS a,
+			replace(printf('%.2f', (CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL))), '.', ',') AS t
+			FROM module_data_roue_solidaire AS d, json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			ORDER BY substr(json_extract(e.value, '$.le'), 7, 4) || substr(json_extract(e.value, '$.le'), 4, 2) || substr(json_extract(e.value, '$.le'), 1, 2) || substr(json_extract(e.value, '$.le'), 12, 5), CAST(json_extract(d.document, '$.numero') AS INTEGER), e.key;
+			:pid=$per.id}}
+			<tr>
+				<td>{{if $le}}{{$le}}{{else}}—{{/if}}{{if $reprise}} <span class="rs-aide">(avant 0.38)</span>{{/if}}</td>
+				<td><a href="commande.html?id={{$id}}">{{$numero}}</a></td><td>{{$nom}} {{$prenom}}</td>
+				<td>{{if $sorte == "rendu"}}<strong>rendu</strong>{{else}}{{$sorte}}{{/if}}</td>
+				<td>{{:include file="_paiement.html" mode=$mode}}</td>
+				<td class="rs-num">{{$m}} €</td><td class="rs-num">{{$a}} €</td><td class="rs-num"><strong>{{$t}} €</strong></td><td>{{$par}}</td>
+			</tr>
+		{{else}}
+			<tr><td colspan="9">Aucun mouvement pour l'instant.</td></tr>
+		{{/select}}
+		</tbody>
+	</table>
+	<p class="help">Les totaux par caisse sont dans le tableau « Encaissé, par caisse » ci-dessus.</p>
 
 	<h3 class="rs-groupe">Adhésions</h3>
 	<p class="help">Toutes les commandes de la période : l'adhésion déclarée par la personne et, si une activité d'adhésion est choisie dans
@@ -345,5 +427,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.39</p>
 {{:admin_footer}}

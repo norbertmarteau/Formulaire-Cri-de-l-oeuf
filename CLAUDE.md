@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.37 validée par Norbert le 30/11/2026** (55 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.39 validée par Norbert le 01/12/2026** (55 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach est en 0.37 ; le Paheko du Cri de l'œuf en 0.35** (la 0.37 n'y sera installée qu'avec la 0.38 « encaissements », décision du 30/11 à 23 h 50).
+  **Andernach est en 0.39 ; le Paheko du Cri de l'œuf en 0.35** (paquet cumulatif 0.35 → 0.39 livré le 01/12 à 0 h 15, à installer).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -154,6 +154,17 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Couleurs : le menu, les titres et l'en-tête des tableaux suivent la personnalisation de **chaque** Paheko (Andernach gris/bleu,
   Cri de l'œuf orange/jaune) ; le module ne colore que ses blocs. **Décidé le 30/11 : on ne touche pas aux couleurs** (pas de couleurs de tableaux propres au module ; ne pas le reproposer).
 
+## Encaissements (0.38 → 0.39, validés le 01/12/2026)
+- Chaque commande garde ses **mouvements d'argent** ; une modification ne touche jamais un mouvement noté, elle crée un écart
+  (état `complement` ou `rendre`), réglé par un nouveau mouvement sur la page de la commande (« Encaisser X € » / « Noter : X € rendus »,
+  mode choisi ; « Annuler le dernier encaissement »). États : `non`, `paye`, `complement`, `rendre`.
+- Dû = total + adhésion (si « souhaite adhérer ») : l'adhésion est encaissée avec la commande (réponse du trésorier) → part `a`.
+- Fragments SQL communs générés par `build/enc_sql.py` (outil de Claude) : EM, EA, DA, RESTE, ETAT, ENTREES (avec reprise des anciens
+  « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
+- Vue « Règlements et adhésions » : « Encaissé, par caisse », « Reste à encaisser, par mode annoncé », **« Journal des encaissements »**
+  (0.39) ; fiches de retrait (vue par lieu, PDF) : « Déjà réglé : 40,00 € espèces le 08/12 ; … — reste 2,00 € » (0.39).
+- La compta (0.40) partira des mouvements pas encore passés (marquer chaque mouvement passé).
+
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
 - `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer), `adh_service`
@@ -170,7 +181,8 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod, qte_txt, prix_txt, montant_txt}]`,
   total, total_txt, commentaire, date, paye (0/1), paye_par, paye_le, rgpd, creneau_txt,
   source (`papier` pour une saisie console, absent = en ligne), saisi_par, rappel_le, rappel_par (0.32), modifie_le, modifie_par,
-  modifs `[{le, par, avant, apres}]` (0.37) ; si « souhaite adhérer » : adh_adresse, adh_cp,
+  modifs `[{le, par, avant, apres}]` (0.37), **encaissements** `[{m, a, mode, le, par, reprise?}]` (0.38 : m = part commande,
+  a = part adhésion, négatif = rendu ; `reprise` = « payé » d'avant la 0.38 relu comme un encaissement du total) ; si « souhaite adhérer » : adh_adresse, adh_cp,
   adh_ville, adh_montant, adh_montant_txt.
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
