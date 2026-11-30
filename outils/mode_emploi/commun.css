@@ -1,0 +1,50 @@
+@page { size: A4; margin: 16mm 15mm 16mm 15mm;
+  @bottom-left { content: "La Roue solidaire — " string(doc); font: 8pt "Open Sans"; color: #8a7a6a; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Open Sans"; color: #8a7a6a; } }
+@page couverture { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+body { font-family: "Open Sans", sans-serif; font-size: 10.5pt; line-height: 1.45; color: #2b2622; }
+h1, h2, h3 { font-family: "Londrina Solid", sans-serif; font-weight: 400; color: #e8641a; line-height: 1.1; }
+h1 { string-set: doc content(); }
+h2 { font-size: 21pt; margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 1mm dotted #e8641a; page-break-after: avoid; }
+h2.saut { page-break-before: always; }
+h3 { font-size: 14pt; color: #4f8a2c; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+p { margin: 0 0 2.2mm; }
+.couv { page: couverture; height: 297mm; background: #fbf3e0; position: relative; text-align: center; }
+.couv .bande { background: #e8641a; height: 14mm; }
+.couv img.logo { width: 70mm; margin-top: 45mm; }
+.couv h1 { font-size: 38pt; margin: 14mm 15mm 3mm; color: #e8641a; }
+.couv .sous { font-family: "Londrina Solid"; font-size: 20pt; color: #4f8a2c; margin: 0 20mm; }
+.couv .info { position: absolute; bottom: 25mm; left: 0; right: 0; font-size: 10pt; color: #6b5a4a; }
+figure { margin: 3mm 0 4mm; page-break-inside: avoid; }
+figure img { width: 100%; border: .3mm solid #d9c9b0; border-radius: 1.5mm; }
+figure.moyen img { width: 75%; display: block; margin: 0 auto; }
+figure.petit img { width: 55%; display: block; margin: 0 auto; }
+figcaption { font-size: 8.5pt; color: #6b5a4a; margin-top: 1mm; font-style: italic; }
+ol.reperes { list-style: none; padding: 0; margin: 1mm 0 3mm; counter-reset: r; }
+ol.reperes li { counter-increment: r; position: relative; padding-left: 8mm; margin-bottom: 1.3mm; }
+ol.reperes li::before { content: counter(r); position: absolute; left: 0; top: .1mm; width: 5.2mm; height: 5.2mm; border-radius: 50%;
+  background: #e8641a; color: #fff; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 5.2mm; }
+.encadre { background: #fbf3e0; border-left: 1.5mm solid #e8641a; padding: 2.5mm 4mm; margin: 3mm 0; border-radius: 0 1.5mm 1.5mm 0; page-break-inside: avoid; }
+.encadre.vert { border-left-color: #4f8a2c; background: #eef5e6; }
+.encadre.rouge { border-left-color: #b3261e; background: #fbe9e7; }
+.encadre b.titre { display: block; font-family: "Londrina Solid"; font-weight: 400; font-size: 12.5pt; color: #e8641a; margin-bottom: .5mm; }
+.encadre.vert b.titre { color: #4f8a2c; } .encadre.rouge b.titre { color: #b3261e; }
+.btn { display: inline-block; border: .3mm solid #d9a46b; background: #fff7ec; border-radius: 1mm; padding: 0 1.3mm; font-size: 9.5pt; white-space: nowrap; }
+table.cycle { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.8pt; }
+table.cycle td { border-bottom: .3mm solid #e6d8c0; padding: 1.6mm 2mm; vertical-align: top; }
+table.cycle td.n { width: 8mm; font-family: "Londrina Solid"; font-size: 15pt; color: #e8641a; text-align: center; }
+table.cycle td.q { width: 34mm; font-weight: 700; }
+.prix { display: flex; gap: 3mm; margin: 3mm 0; }
+.prix div { flex: 1; border-radius: 1.5mm; padding: 2mm 3mm; font-size: 9.5pt; }
+.prix .cdp { background: #e3eef6; border: .4mm solid #4d8fcc; }
+.prix .prod { background: #fdeadb; border: .4mm solid #e8641a; }
+.prix .sout { background: #fdf3d0; border: .4mm solid #d6a400; }
+.prix b { display: block; font-size: 11pt; }
+ul { margin: 1mm 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+.sommaire { columns: 2; column-gap: 8mm; font-size: 10pt; }
+.sommaire p { margin: 0 0 1.5mm; }
+.note { font-size: 8.5pt; color: #6b5a4a; }
+figure img { width: auto; max-width: 100%; max-height: 135mm; display: block; margin: 0 auto; }
+figure.moyen img { width: auto; max-width: 78%; }
+figcaption { text-align: center; }
+figure.iphone img { max-height: 170mm; }

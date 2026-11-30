@@ -89,3 +89,6 @@
 - Export 0.15 → 0.31 installé sur le Paheko du Cri de l'œuf ; **« Version 0.31 validée »**.
 - Demande d'un **mode d'emploi PDF avec copies d'écran** pour les bénévoles → deux documents (bénévoles / clients), captures
   envoyées par Norbert (ordinateur + e-mail sur iPhone), données personnelles floutées.
+- Captures iPhone (Andernach) ajoutées à la fiche clients ; capture de la page « Dupliquer » ajoutée au guide des bénévoles.
+- Remarque faite à Norbert : le texte d'accueil de décembre contient encore des lignes « . » (aération) devenues inutiles.
+- « note dans GitHub » : sources des modes d'emploi versées dans `outils/mode_emploi/` (captures floutées seulement).

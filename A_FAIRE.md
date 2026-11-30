@@ -2,7 +2,8 @@
 
 ## v0.15 — validée le 29/11/2026
 - [x] Code envoyé sur `main`
-- [ ] Corriger le texte d'accueil de la période de décembre (contient encore « prix solidaire », redit la page « Quels prix ? »)
+- [ ] Corriger le texte d'accueil de la période de décembre (et de sa copie) : retirer les lignes « . » devenues inutiles ;
+  vérifier « prix solidaire » → « prix soutien »
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
 ## v0.31 — validée le 30/11/2026

@@ -9,6 +9,8 @@ Le dépôt contient :
   **Le Paheko du Cri de l'œuf est en 0.31 depuis le 30/11/2026** (export cumulatif 0.15 → 0.31 installé par Norbert).
 - `docs/mode_emploi_benevoles_v0.31.pdf` et `docs/comment_commander_clients_v0.31.pdf` — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
+- `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
+  `prepare.py` pour recadrer / flouter / numéroter de nouvelles captures) : voir son `LISEZMOI.md`
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (4 lots de fichiers)
 - `docs/icones_roue_solidaire_v0.24.pdf` — planche des **56 icônes** avec leur nom dans le menu déroulant (et leur code)
 - `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) ; `outils/gen_icones.py` régénère
@@ -122,6 +124,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   Les données de l'export Framasoft ont été effacées de l'espace de travail ; elles ne vont jamais dans le dépôt.
 - **Mode d'emploi** : deux PDF séparés (bénévoles / clients), à partir des captures de Norbert ; toujours **flouter** noms,
   e-mails, liens `recu.html?c=` (jeton = accès à la commande) et retirer la barre du navigateur avant de diffuser une capture.
+- **Modes d'emploi à tenir à jour** à chaque changement visible de la console (sources dans `outils/mode_emploi/`).
 - Faire tourner une copie de Paheko dans l'environnement de Claude a été refusé : les captures viennent de Norbert.
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
@@ -144,7 +147,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages (v0.24 validée)
+## Pages (v0.31)
 
 Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `commande.js`, polices `polices.css`),
 `recu.html?c=` (récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
@@ -164,9 +167,9 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
   contenant les fichiers à installer **et un `LISEZMOI.txt`** : pas à pas d'installation (fichiers nouveaux à déposer,
   fichiers à remplacer puis ré-enregistrer avec une ligne vide, fichiers à supprimer, lots de 15 max, vérification du
   pied de version, puis ce qu'il faut tester).
-- **Deux Paheko** : on teste sur **Andernach** (andernach.paheko.cloud, Paheko de travail) ; le module v0.15 est aussi
-  installé et fonctionne sur le **Paheko du Cri de l'œuf** (installé le 30/11/2026, usage réel). On n'installe sur le Paheko du Cri de l'œuf
-  qu'**une fois tout finalisé et validé** : préparer alors un **export** = zip cumulatif depuis la v0.15 (ou complet)
+- **Deux Paheko** : on teste sur **Andernach** (andernach.paheko.cloud, Paheko de travail) ; le module est aussi
+  installé sur le **Paheko du Cri de l'œuf** (usage réel, **v0.31** depuis le 30/11/2026). On n'installe sur le Paheko du Cri de l'œuf
+  qu'**une fois validé sur Andernach** : préparer alors un **export** = zip cumulatif depuis la version installée (0.31)
   avec son propre `LISEZMOI.txt`.
 
 ## Règles de travail (reprises du projet Paheko-colo, demandées par Norbert)
