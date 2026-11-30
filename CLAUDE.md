@@ -159,7 +159,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   (état `complement` ou `rendre`), réglé par un nouveau mouvement sur la page de la commande (« Encaisser X € » / « Noter : X € rendus »,
   mode choisi ; « Annuler le dernier encaissement »). États : `non`, `paye`, `complement`, `rendre`.
 - Dû = total + adhésion (si « souhaite adhérer ») : l'adhésion est encaissée avec la commande (réponse du trésorier) → part `a`.
-- Fragments SQL communs générés par `build/enc_sql.py` (outil de Claude) : EM, EA, DA, RESTE, ETAT, ENTREES (avec reprise des anciens
+- Fragments SQL communs générés par `outils/enc_sql.py` : EM, EA, DA, RESTE, ETAT, ENTREES (avec reprise des anciens
   « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
 - Vue « Règlements et adhésions » : « Encaissé, par caisse », « Reste à encaisser, par mode annoncé », **« Journal des encaissements »**
   (0.39) ; fiches de retrait (vue par lieu, PDF) : « Déjà réglé : 40,00 € espèces le 08/12 ; … — reste 2,00 € » (0.39).
