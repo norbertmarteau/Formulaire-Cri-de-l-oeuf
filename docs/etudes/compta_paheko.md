@@ -46,3 +46,26 @@ connues ; test sur Andernach avec un exercice d'essai ; `DROITS.md` à jour.
 6. Date des écritures : distribution, dépôt en banque, facture ?
 7. Adhésions prises avec les commandes : déjà saisies dans « Activités et cotisations » ?
 + version du Paheko du Cri de l'œuf.
+
+## Réponses du trésorier (30/11/2026, 23 h, relayées par Norbert) — façon 2 retenue
+- Compta tenue dans Paheko : **oui**. Plan comptable associatif (2018, révision 2025) avec quelques modifications. Exercice ouvert : **2026**.
+- Comptes : `512A` Compte courant · `512GEN` Compte Gentiane numérique · `530` Caisse · `530GEN` Caisse monnaie locale en Gentianes ·
+  `707` Vente de marchandises · `607` Achats de marchandises · `756` Cotisations (adhésions). (Aussi `512B` Livret bleu, `512HA` Hello Asso.)
+- Un compte fournisseur par producteur, **créés** : 401APP Aux Plantes Paysannes, 401AS Audrey Suchet, 401BC Biocoop, 401BS Biosicula,
+  401DB Didier Bunaz, 401FCP Ferme au champ de la pierre, 401JMA Jardin de Mahila, 401JMU Jardin des Murmures, 401MVP Le Moulin de Vers Pré,
+  401NC Les Noyers de Chantesse, 401NM Nathalie Masse - les trésors d'abeille, 401RF Le Rucher des Forges, 401SL Simon Letondal,
+  401SV La Savonnerie du Vuache.
+- Projet analytique : existe, « La Roue Solidaire », code `RS`.
+- Achats : à la **date de la facture**, après réception (le montant de la facture peut différer du bon de commande).
+- Paiement des producteurs : virement depuis le compte courant en priorité ; aussi virement Gentiane numérique, parfois espèces,
+  Gentiane papier ou chèque.
+- Gentiane : caisse et compte **à part, sans conversion** en euros (réutilisées pour une partie des salaires, éventuellement les producteurs).
+- Date des écritures : **date de la saisie par le trésorier**.
+- Adhésions prises avec les commandes : saisies dans le compte `756` Cotisations.
+
+### Points à éclaircir (30/11)
+- Chèques : aucun compte donné (512A directement, ou un compte « chèques à encaisser » à créer ?).
+- Date : ventes = date de saisie, achats = date de la facture (à saisir) — à confirmer.
+- Adhésions (`adh_montant`) : le module les compte-t-il (ligne 756) ou le trésorier continue-t-il à part ? Sont-elles encaissées avec la commande ?
+- Règlement des producteurs : laissé au trésorier dans Paheko (« régler la dette ») — à confirmer.
+- Qui peut passer en compta (trésorier seul ? admins ?) ; version du Paheko du Cri de l'œuf (API ≥ 1.3.6).
