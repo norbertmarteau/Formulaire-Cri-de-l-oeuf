@@ -2,11 +2,18 @@
 
 ## v0.15 — validée le 29/11/2026
 - [x] Code envoyé sur `main`
-- [ ] Corriger le texte d'accueil de la période de décembre (et de sa copie) : retirer les lignes « . » devenues inutiles ;
-  vérifier « prix solidaire » → « prix soutien »
+- [ ] Texte d'accueil de décembre : vérifier « prix solidaire » → « prix soutien » (les points : voir v0.34)
 - [ ] Commandes de décembre (formulaire Framasoft) : saisie par les bénévoles avec « Saisir une commande papier »
   (laisser l'e-mail vide pour ne pas envoyer de confirmation ; règlement obligatoire ; prix ≥ coup de pouce ; repérer les doublons)
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
+
+## v0.34 — validée le 30/11/2026
+- [x] Code envoyé sur `main` (53 fichiers) ; installée sur Andernach
+- [ ] Installer sur le Paheko du Cri de l'œuf (paquet 0.31 → 0.34) ; y rédiger le modèle de rappel avec **le lien d'adhésion du Cri de l'œuf**
+- [ ] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf
+- [ ] Modes d'emploi à mettre à jour : lien vers la fiche, bouton « Envoyer un rappel » + réglage du modèle, noms des PDF,
+  texte d'accueil (plus de points), cases à droite sur ordinateur, logo Biocoop
+- [ ] Décider : couleurs de tableaux propres au module (identiques sur tous les Paheko) ou couleurs de chaque Paheko
 
 ## v0.31 — validée le 30/11/2026
 - [x] Code envoyé sur `main` ; modes d'emploi PDF dans `docs/`
@@ -23,7 +30,7 @@
 - [ ] Confirmer que Paheko accepte le fichier `gabarit_produits_roue_solidaire.ods` dans le code du module (sinon retirer son lien
   de `import_tableur.html` et garder le .csv)
 - [x] `sacs.html` n'est plus sur Andernach (vérifié par Norbert le 30/11/2026)
-- [ ] Mettre « version X.Y » à jour sur **toutes** les pages au prochain export complet (pieds disparates : 0.15 à 0.31)
+- [ ] Mettre « version X.Y » à jour sur **toutes** les pages au prochain export complet (pieds disparates : 0.15 à 0.34)
 - [ ] Petit bouton ▾ à côté du champ « Nouveau producteur » (ajouté par Paheko ?) : à vérifier s'il gêne
 - [ ] Page « Saisir une commande papier » : même présentation que la page client (bandeaux, cartes) si demandé
 - [ ] Vérification d'adhésion : pas dans l'export tableur (non demandé)
@@ -36,7 +43,7 @@
 ## Plus tard (idées / demandes)
 - [ ] **Compta** (demande du trésorier) : étude faite (`docs/etudes/compta_paheko.md`) ; attendre les réponses du trésorier
   (7 questions + version de Paheko) ; puis récapitulatif comptable par période, puis bouton « Passer en compta »
-  (PDF de l'étude pour le trésorier proposé à Norbert, non encore fait)
+  (PDF de l'étude envoyé au trésorier le 30/11 ; il penche pour la façon 2)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
 - [ ] Effacement RGPD des coordonnées des clients après une période (bouton dans la console)
 - [ ] Page « Icônes » pour les administrateurs : ajouter une icône en collant un tracé SVG (bibliothèque libre type Tabler, MIT) — proposée, non demandée

@@ -205,7 +205,7 @@
 				<label for="f_ouverte">Commandes ouvertes (le lien public fonctionne jusqu'à la date limite)</label>
 			</dt>
 			<dt><label for="f_intro">Texte d'accueil de la page de commande</label></dt>
-			<dd class="help">Chaque retour à la ligne est gardé tel quel (inutile de mettre des points pour aérer). Mise en forme simple : **gras**, listes avec « - ».
+			<dd class="help">Un retour à la ligne passe à la ligne ; une ligne vide sépare deux paragraphes (plus besoin de mettre des points pour aérer). Mise en forme simple : **gras**, listes avec « - ».
 				Ce texte s'affiche en haut de la page de commande et dans le catalogue PDF.</dd>
 			<dd><textarea name="intro" id="f_intro" cols="70" rows="12">{{$_POST.intro|or:$f.intro}}</textarea></dd>
 		</dl>
@@ -360,5 +360,5 @@
 	});
 })();
 </script>
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.24</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
 {{:admin_footer}}

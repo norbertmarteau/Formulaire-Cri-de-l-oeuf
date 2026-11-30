@@ -59,6 +59,11 @@
 @media print {
 	.rs .rs-onglets, .rs .actions, .rs form .submit, #menu, header.header nav { display: none !important; }
 }
+/* 0.33 : petit bouton « Envoyer un rappel » sous le nom ; mention discrète une fois envoyé */
+.rs a.rs-rappel { display: inline-block; margin-top: .3em; padding: .15em .7em; font-size: .8em; font-weight: 600; white-space: nowrap;
+	color: var(--rs-orange, #e8641a); background: #fff; border: 1px solid var(--rs-orange, #e8641a); border-radius: 1em; text-decoration: none; }
+.rs a.rs-rappel:hover { background: var(--rs-orange, #e8641a); color: #fff; }
+.rs .rs-rappel-fait { display: inline-block; margin-top: .3em; font-size: .8em; font-weight: normal; color: #6b6b6b; white-space: nowrap; }
 </style>
 <script type="text/javascript">
 document.addEventListener('click', function (e) {

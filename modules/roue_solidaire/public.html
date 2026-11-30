@@ -194,6 +194,10 @@ h1 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400;
 .rs-public .rs-intro { border: 2px solid var(--rs-orange); border-radius: .6em; overflow: hidden; margin: 1em 0 1.5em; }
 .rs-public .rs-intro .entete { background: var(--rs-orange); color: #fff; padding: .6em 1em; font-size: 1.15em; font-weight: bold; }
 .rs-public .rs-intro .corps { padding: .7em 1em; background: #fff; }
+/* 0.32 : un retour à la ligne = une ligne ; une ligne vide = un paragraphe espacé (plus besoin des points) */
+.rs-public .rs-intro .corps p { margin: 0 0 .9em; }
+.rs-public .rs-intro .corps p:last-child { margin-bottom: 0; }
+.rs-public .rs-intro .corps li p { margin: 0; }
 .rs-public .rs-intro .limite { padding: .5em 1em; background: var(--rs-orange-clair); border-top: 1px solid var(--rs-orange-bord); }
 .rs-public .rs-choix { display: flex; flex-direction: column; gap: .4em; }
 /* Un producteur = un bloc sur fond grisé, avec un bandeau crème qui reste en haut de l'écran pendant qu'on fait défiler ses produits */
@@ -243,6 +247,13 @@ h1 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400;
 .rs-public input, .rs-public select, .rs-public textarea { font-size: 16px !important; }
 .rs-public .rs-prod input.rs-q, .rs-public .rs-prod input.rs-p { padding: .4em .5em !important; font-weight: bold; }
 .rs-public .rs-adh-details { background: var(--rs-creme); border-radius: .5em; padding: .4em 1em; margin-top: .6em; }
+/* 0.32 — ordinateur et tablette seulement (au-delà de 600 px) : les cases Quantité / Mon prix collées à droite de la carte,
+   le montant de la ligne passe sous « Mon prix » (le téléphone garde sa présentation, inchangée) */
+@media (min-width: 601px) {
+	.rs-public .rs-prod { grid-template-columns: minmax(0, 1fr) 7em 10em; }
+	.rs-public .rs-prod .rs-lt { grid-column: 3; text-align: right; font-size: .95em; }
+	.rs-public .rs-prod .rs-lt:empty { display: none; }
+}
 @media (max-width: 600px) {
 	.rs-public .rs-prod { grid-template-columns: 7em 10em minmax(0, 1fr); }
 	.rs-public .rs-prod .info { grid-column: 1 / -1; }
@@ -267,8 +278,8 @@ h1 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400;
 	{{if $per.intro}}
 		{{* Chaque retour à la ligne du texte d'accueil devient un vrai saut de ligne (Markdown demande sinon une ligne vide) *}}
 		{{:assign intro_p=null}}
-		{{#select replace(replace(:it, char(13), ''), char(10), char(10) || char(10)) AS t; :it=$per.intro}}{{:assign .="intro_p"}}{{/select}}
-		<div class="corps web-content">{{$intro_p.t|escape|markdown|replace:"&amp;":"&"|raw}}</div>
+		{{#select replace(replace(replace(replace(replace(replace(trim(replace(:it, char(13), ''), char(10)), char(10) || char(10), char(2)), char(10) || '- ', char(3) || '- '), char(10) || '* ', char(3) || '* '), char(10), '%%BR%%' || char(10)), char(3), char(10) || char(10)), char(2), char(10) || char(10)) AS t; :it=$per.intro}}{{:assign .="intro_p"}}{{/select}}
+		<div class="corps web-content">{{$intro_p.t|escape|markdown|replace:"%%BR%%":"<br />"|replace:"&amp;":"&"|raw}}</div>
 	{{/if}}
 	<div class="limite">
 		Commandes jusqu'au <strong>{{$etat.limite_txt}}</strong>.
@@ -453,5 +464,5 @@ h1 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400;
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.29</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
 {{:admin_footer}}

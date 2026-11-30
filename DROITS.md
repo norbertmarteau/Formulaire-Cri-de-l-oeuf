@@ -7,8 +7,8 @@ Principe : **refuser par défaut**. Chaque page vérifie elle-même les droits c
 | **Public** (client, sans compte) | lien `public.html?p=<jeton de la période>` | voir le catalogue de la période **ouverte** et avant la date limite, passer une commande, télécharger le catalogue PDF (`catalogue.html?p=`) et le **bon de commande papier vierge** (`bon_papier.html?p=`, sans aucune donnée personnelle) |
 | **Client ayant commandé** | lien `recu.html?c=<jeton de la commande>` (dans l'e-mail et à l'écran) | revoir / imprimer **sa** commande. Pas de modification ni d'annulation en ligne |
 | **Membre Paheko sans droit** | connecté, catégorie non cochée | rien : message « réservé aux bénévoles de la Roue solidaire » |
-| **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé — pas la fiche membre) ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; cocher « payé » ; supprimer une commande |
-| **Administrateur Paheko** | `perm_users` ou `perm_config` = 9 | comme gestionnaire + page « Configurer » (catégories, activité d'adhésion, lien vers l'import JSON) |
+| **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé) ; **lien vers la fiche membre** (la page de Paheko applique ses propres droits) ; **envoyer l'e-mail de rappel d'adhésion** (`rappel.html`) à un client dont l'adhésion est expirée ou absente ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; cocher « payé » ; supprimer une commande |
+| **Administrateur Paheko** | `perm_users` ou `perm_config` = 9 | comme gestionnaire + page « Configurer » (catégories, activité d'adhésion, e-mails, **modèle du rappel d'adhésion**, lien vers l'import JSON) |
 
 Points de vigilance :
 - jetons publics = `uuid` (non devinables) ; aucun id de commande dans une URL publique ;
@@ -23,6 +23,15 @@ Points de vigilance :
   comme `commande.js` (rien de personnel) ; `gabarit.html` (CSV vierge) réservé aux gestionnaires.
 
 ## Historique
+
+- 30/11/2026 (v0.34 validée) : **nouveaux accès** pour les gestionnaires :
+  - lien du nom du client vers sa **fiche membre Paheko** (si son e-mail correspond à un membre) — c'est la page de Paheko,
+    qui applique ses propres droits : le module ne donne aucun accès en plus ;
+  - **e-mail de rappel d'adhésion** (`rappel.html?c=ID`) : tout revérifié côté serveur (droit « gérer », commande existante,
+    e-mail = fiche membre, adhésion expirée ou absente aujourd'hui, modèle enregistré) ; envoyé **uniquement à l'adresse de la
+    fiche membre** (jamais à une adresse reçue du navigateur) ; aperçu puis envoi (jeton anti-CSRF) ; date et auteur notés
+    (`rappel_le`, `rappel_par`). Le modèle (objet, texte) se règle dans Configurer (administrateurs).
+  - Noms des PDF : construits côté serveur, nettoyés (`[A-Za-z0-9_.-]`) dans la page PDF ; aucune donnée personnelle.
 
 - 30/11/2026 (v0.31 validée) : aucun changement d'accès. Exemple de décembre retiré du module ; « Compléter les icônes »
   lit les autres périodes du même Paheko (gestionnaires seulement, comme avant). Un import ponctuel de commandes (0.30) a été

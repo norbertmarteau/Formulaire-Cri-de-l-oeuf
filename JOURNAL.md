@@ -26,6 +26,9 @@
 | 30/11/2026 | 0.29 | validée | E-mail : vraie cause des lignes recollées (retour à la ligne après une balise), titres en majuscules, plus de traits |
 | 30/11/2026 | 0.30 | abandonnée | Import ponctuel des commandes Framasoft de décembre — retiré à la demande de Norbert |
 | 30/11/2026 | 0.31 | **validée** par Norbert — code dans `modules/` ; installée sur le Paheko du Cri de l'œuf | Exemple de décembre retiré ; « Compléter les icônes » depuis les autres périodes ; export cumulatif 0.15 → 0.31 |
+| 30/11/2026 | 0.32 | testée | Biocoop + logos non déformés, lien fiche membre + e-mail de rappel d'adhésion, cases à droite sur ordinateur, noms des PDF, retours à la ligne du texte d'accueil |
+| 30/11/2026 | 0.33 | testée | Correctif : parenthèses dans un `if` ; bouton « Envoyer un rappel » |
+| 30/11/2026 | 0.34 | **validée** par Norbert — code dans `modules/` (53 fichiers) ; Andernach en 0.34, Cri de l'œuf en 0.31 → mise à jour préparée | Correctif : accolades dans le SQL du rappel |
 ## Séance du 29/11/2026 (soir)
 - v0.15 validée par Norbert et envoyée sur `main`.
 - Planche PDF des icônes (`docs/icones_roue_solidaire_v0.15.pdf`) et source des icônes (`outils/icones.py`) ajoutées.
@@ -40,3 +43,4 @@
   **0.31 validée** et installée sur le Paheko du Cri de l'œuf → `main` (50 fichiers). Modes d'emploi PDF (bénévoles, clients) dans `docs/`.
 - Modes d'emploi complétés (vue iPhone, page « Dupliquer ») ; sources dans `outils/mode_emploi/`. Fin de séance (« note dans GitHub »).
 - Après-midi : intégration WordPress (note PDF au webmaster), borne de terrain, photos des produits (maquettes, pour plus tard), étude compta (`docs/etudes/`).
+- Soir : étude compta en PDF pour le trésorier (il penche pour la façon 2) ; 0.32 → 0.34 validée ; paquet 0.31 → 0.34 pour le Cri de l'œuf.

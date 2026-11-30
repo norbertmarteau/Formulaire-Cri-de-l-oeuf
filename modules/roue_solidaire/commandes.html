@@ -8,6 +8,10 @@
 {{if !$per}}{{:redirect url="./index.html"}}{{/if}}
 {{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
 {{:assign vue=$_GET.vue|or:"commandes"}}
+{{* 0.32 : noms des PDF = RS_<période>_<document>_<lieu ou producteur>_<date-heure>.pdf (lettres, chiffres et tirets seulement) *}}
+{{:assign ps=null}}
+{{#select substr(trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(lower(trim(:x)), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'à', 'a'), 'â', 'a'), 'ä', 'a'), 'À', 'a'), 'Â', 'a'), 'î', 'i'), 'ï', 'i'), 'Î', 'i'), 'ô', 'o'), 'ö', 'o'), 'Ô', 'o'), 'ù', 'u'), 'û', 'u'), 'ü', 'u'), 'ç', 'c'), 'Ç', 'c'), 'œ', 'oe'), 'Œ', 'oe'), 'æ', 'ae'), ' ', '-'), '''', '-'), '’', '-'), ',', '-'), '.', '-'), '(', ''), ')', ''), '/', '-'), '&', '-'), '---', '-'), '--', '-'), '--', '-'), '-'), 1, 30) AS s; :x=$per.titre}}{{:assign .="ps"}}{{/select}}
+{{:assign dt=$now|date:"Y-m-d_H-i"}}
 
 {{* ---------- Enregistrement des paiements cochés (vue Commandes) ---------- *}}
 {{#form on="paiements"}}
@@ -110,7 +114,8 @@
 			json_extract(d.document, '$.paiement') AS paiement,
 			json_extract(d.document, '$.total_txt') AS total,
 			COALESCE(json_extract(d.document, '$.paye'), 0) AS paye,
-			json_extract(d.document, '$.source') AS source
+			json_extract(d.document, '$.source') AS source,
+			json_extract(d.document, '$.rappel_le') AS rappel_le
 			FROM module_data_roue_solidaire AS d
 			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
 			ORDER BY CAST(json_extract(d.document, '$.numero') AS INTEGER);
@@ -118,9 +123,10 @@
 			<tr>
 				<td>{{$numero}}</td>
 				<td>{{$date_txt}}</td>
-				<th>{{$nom}} {{$prenom}}{{if $source == "papier"}} <span class="rs-badge rs-epuise">papier</span>{{/if}}</th>
+				{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}
+				<th>{{:include file="_lien_fiche.html" nom=$nom prenom=$prenom email=$email code=$code_v cid=$id rappel=$rappel_le}}{{if $source == "papier"}} <span class="rs-badge rs-epuise">papier</span>{{/if}}</th>
 				<td>{{if $adhesion == "a_jour"}}à jour{{elseif $adhesion == "incertain"}}<strong>pas sûr·e</strong>{{else}}<strong>souhaite adhérer</strong>{{/if}}
-					{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}<br />{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
+					<br />{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
 				<td>{{$creneau}}</td>
 				<td>{{:include file="_paiement.html" mode=$paiement}}</td>
 				<td class="rs-num">{{$total}} €</td>
@@ -179,17 +185,17 @@
 {{* ======================= PAR PRODUCTEUR (bons de commande) ======================= *}}
 {{elseif $vue == "producteurs"}}
 	<p class="help">Ce qu'il faut commander à chaque producteur, avec le détail des choix « à préciser », et ce qu'il faudra lui payer (prix producteur).</p>
-	<p>{{:linkbutton shape="export" label="PDF : bons de commande (une page par producteur)" href="bons_producteurs.html?periode=%d"|args:$per.id target="_blank"}}</p>
+	<p>{{:linkbutton shape="export" label="PDF : bons de commande (une page par producteur)" href="bons_producteurs.html?periode=%d&f=%s_bons-producteurs_%s"|args:$per.id:$ps.s:$dt target="_blank"}}</p>
 	{{#foreach from=$per.groupes item="g"}}
-		{{#select COUNT(*) AS n FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+		{{#select COUNT(*) AS n, substr(trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(lower(trim(:gn)), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'à', 'a'), 'â', 'a'), 'ä', 'a'), 'À', 'a'), 'Â', 'a'), 'î', 'i'), 'ï', 'i'), 'Î', 'i'), 'ô', 'o'), 'ö', 'o'), 'Ô', 'o'), 'ù', 'u'), 'û', 'u'), 'ü', 'u'), 'ç', 'c'), 'Ç', 'c'), 'œ', 'oe'), 'Œ', 'oe'), 'æ', 'ae'), ' ', '-'), '''', '-'), '’', '-'), ',', '-'), '.', '-'), '(', ''), ')', ''), '/', '-'), '&', '-'), '---', '-'), '--', '-'), '--', '-'), '-'), 1, 30) AS gs FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
 			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
 			AND json_extract(l.value, '$.groupe') = :gid;
-			:pid=$per.id :gid=$g.id}}
+			:pid=$per.id :gid=$g.id :gn=$g.nom}}
 			{{:assign .="ng"}}
 		{{/select}}
 		{{if $ng.n}}
 		<div class="rs-carte">
-			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF" href="bons_producteurs.html?periode=%d&groupe=%s"|args:$per.id:$g.id target="_blank"}}</div>
+			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF" href="bons_producteurs.html?periode=%d&groupe=%s&f=%s_bon_%s_%s"|args:$per.id:$g.id:$ps.s:$ng.gs:$dt target="_blank"}}</div>
 			<table class="list">
 				<thead><tr><th>Produit</th><th>Précision</th><th class="rs-num">Quantité</th><th class="rs-num">Prix producteur</th><th class="rs-num">À payer au producteur</th></tr></thead>
 				<tbody>
@@ -230,13 +236,13 @@
 {{* ======================= PAR LIEU (préparation des commandes) ======================= *}}
 {{elseif $vue == "creneaux"}}
 	<p class="help">Les créneaux sont regroupés par lieu de distribution. Le PDF de chaque lieu contient les quantités à y apporter, puis une fiche par commande (avec cases à cocher) pour préparer les commandes.</p>
-	<p>{{:linkbutton shape="export" label="PDF : préparation de tous les lieux (tout imprimer d'un coup)" href="preparation.html?periode=%d&tout=1"|args:$per.id target="_blank"}}</p>
+	<p>{{:linkbutton shape="export" label="PDF : préparation de tous les lieux (tout imprimer d'un coup)" href="preparation.html?periode=%d&tout=1&f=%s_preparation_tous-lieux_%s"|args:$per.id:$ps.s:$dt target="_blank"}}</p>
 	{{#select json_extract(value, '$.id') AS premier, json_extract(value, '$.lieu') AS lieu, json_extract(value, '$.adresse') AS adresse,
-		lower(trim(json_extract(value, '$.lieu'))) AS cle
+		lower(trim(json_extract(value, '$.lieu'))) AS cle, substr(trim(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(lower(trim((CASE WHEN instr((CASE WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'aux %' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'au %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à la %' OR trim(json_extract(value, '$.lieu')) LIKE 'À la %' THEN substr(trim(json_extract(value, '$.lieu')), 6) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à l''%' OR trim(json_extract(value, '$.lieu')) LIKE 'À l''%' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'la %' OR lower(trim(json_extract(value, '$.lieu'))) LIKE 'le %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'les %' THEN substr(trim(json_extract(value, '$.lieu')), 5) ELSE trim(json_extract(value, '$.lieu')) END), ',') > 0 THEN substr((CASE WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'aux %' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'au %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à la %' OR trim(json_extract(value, '$.lieu')) LIKE 'À la %' THEN substr(trim(json_extract(value, '$.lieu')), 6) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à l''%' OR trim(json_extract(value, '$.lieu')) LIKE 'À l''%' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'la %' OR lower(trim(json_extract(value, '$.lieu'))) LIKE 'le %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'les %' THEN substr(trim(json_extract(value, '$.lieu')), 5) ELSE trim(json_extract(value, '$.lieu')) END), 1, instr((CASE WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'aux %' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'au %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à la %' OR trim(json_extract(value, '$.lieu')) LIKE 'À la %' THEN substr(trim(json_extract(value, '$.lieu')), 6) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à l''%' OR trim(json_extract(value, '$.lieu')) LIKE 'À l''%' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'la %' OR lower(trim(json_extract(value, '$.lieu'))) LIKE 'le %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'les %' THEN substr(trim(json_extract(value, '$.lieu')), 5) ELSE trim(json_extract(value, '$.lieu')) END), ',') - 1) ELSE (CASE WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'aux %' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'au %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à la %' OR trim(json_extract(value, '$.lieu')) LIKE 'À la %' THEN substr(trim(json_extract(value, '$.lieu')), 6) WHEN trim(json_extract(value, '$.lieu')) LIKE 'à l''%' OR trim(json_extract(value, '$.lieu')) LIKE 'À l''%' THEN substr(trim(json_extract(value, '$.lieu')), 5) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'la %' OR lower(trim(json_extract(value, '$.lieu'))) LIKE 'le %' THEN substr(trim(json_extract(value, '$.lieu')), 4) WHEN lower(trim(json_extract(value, '$.lieu'))) LIKE 'les %' THEN substr(trim(json_extract(value, '$.lieu')), 5) ELSE trim(json_extract(value, '$.lieu')) END) END))), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'à', 'a'), 'â', 'a'), 'ä', 'a'), 'À', 'a'), 'Â', 'a'), 'î', 'i'), 'ï', 'i'), 'Î', 'i'), 'ô', 'o'), 'ö', 'o'), 'Ô', 'o'), 'ù', 'u'), 'û', 'u'), 'ü', 'u'), 'ç', 'c'), 'Ç', 'c'), 'œ', 'oe'), 'Œ', 'oe'), 'æ', 'ae'), ' ', '-'), '''', '-'), '’', '-'), ',', '-'), '.', '-'), '(', ''), ')', ''), '/', '-'), '&', '-'), '---', '-'), '--', '-'), '--', '-'), '-'), 1, 24) AS ls
 		FROM json_each(:cr) GROUP BY lower(trim(json_extract(value, '$.lieu'))) ORDER BY MIN(key);
 		:cr=$per.creneaux|json_encode}}
 		<div class="rs-carte">
-			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{$lieu}} {{if $adresse}}<small>({{$adresse}})</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF de ce lieu" href="preparation.html?periode=%d&cr=%s"|args:$per.id:$premier target="_blank"}}</div>
+			<div class="rs-titre-bouton"><h3 class="rs-groupe">{{$lieu}} {{if $adresse}}<small>({{$adresse}})</small>{{/if}}</h3>{{:linkbutton shape="export" label="PDF de ce lieu" href="preparation.html?periode=%d&cr=%s&f=%s_preparation_%s_%s"|args:$per.id:$premier:$ps.s:$ls:$dt target="_blank"}}</div>
 			{{#select json_extract(value, '$.id') AS cid, json_extract(value, '$.quand') AS quand FROM json_each(:cr)
 				WHERE lower(trim(json_extract(value, '$.lieu'))) = :cle ORDER BY key;
 				:cr=$per.creneaux|json_encode :cle=$cle}}
@@ -317,16 +323,18 @@
 			json_extract(d.document, '$.adhesion') AS adhesion, json_extract(d.document, '$.email') AS email,
 			json_extract(d.document, '$.tel') AS tel, json_extract(d.document, '$.creneau_txt') AS creneau,
 			json_extract(d.document, '$.adh_adresse') AS adresse, json_extract(d.document, '$.adh_cp') AS cp,
-			json_extract(d.document, '$.adh_ville') AS ville, json_extract(d.document, '$.adh_montant_txt') AS montant
+			json_extract(d.document, '$.adh_ville') AS ville, json_extract(d.document, '$.adh_montant_txt') AS montant,
+			json_extract(d.document, '$.rappel_le') AS rappel_le
 			FROM module_data_roue_solidaire AS d
 			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
 			ORDER BY CASE json_extract(d.document, '$.adhesion') WHEN 'souhaite' THEN 1 WHEN 'incertain' THEN 2 ELSE 3 END,
 			json_extract(d.document, '$.nom') COLLATE NOCASE;
 			:pid=$per.id}}
 			<tr>
-				<th>{{$nom}} {{$prenom}}</th>
+				{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}
+				<th>{{:include file="_lien_fiche.html" nom=$nom prenom=$prenom email=$email code=$code_v cid=$id rappel=$rappel_le}}</th>
 				<td>{{if $adhesion == "a_jour"}}À jour{{elseif $adhesion == "incertain"}}Pas sûr·e d'être à jour{{else}}Souhaite adhérer{{/if}}</td>
-				<td>{{:include file="_verif_adhesion.html" email=$email capture="code_v"}}{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
+				<td>{{:include file="_pastille_adhesion.html" code=$code_v declare=$adhesion}}</td>
 				<td>{{if $adresse}}{{$adresse}}, {{$cp}} {{$ville}}{{/if}}</td>
 				<td class="rs-num">{{if $montant}}{{$montant}} €{{/if}}</td>
 				<td>{{$email}}</td><td>{{$tel}}</td><td>{{$creneau}}</td>
@@ -337,5 +345,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.26</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
 {{:admin_footer}}

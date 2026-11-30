@@ -41,7 +41,8 @@ body { font-family: "Open Sans", "DejaVu Sans", Arial, sans-serif; font-size: 10
 .couv .asso img { height: 22mm; vertical-align: middle; }
 .couv .soutiens { font-size: 8pt; color: #777; margin: 4mm 0 2mm; }
 .couv .partenaires { text-align: center; line-height: 1; }
-.couv .partenaires img { height: 13mm; max-width: 34mm; margin: 1.5mm 2.5mm; vertical-align: middle; }
+.couv .partenaires img { width: auto; height: auto; max-height: 13mm; max-width: 38mm; margin: 1.5mm 2.5mm; vertical-align: middle; }
+/* 0.32 : largeur et hauteur « auto » + maximums = proportions gardées (le logo Halpades, très large, était écrasé) */
 .couv .asso span { font-family: "Londrina Solid", sans-serif; font-size: 16pt; color: var(--orange); vertical-align: middle; margin-left: 3mm; }
 
 /* Page des prix */
@@ -54,6 +55,7 @@ table.bulles td { width: 33%; vertical-align: top; text-align: center; }
 .nom-prix { font-family: "Londrina Solid", sans-serif; font-size: 17pt; margin-top: 2mm; }
 .nom-prix.cdp { color: var(--bleu); } .nom-prix.prod { color: var(--orange); } .nom-prix.sol { color: #c98408; }
 .intro p { margin: 0 0 2.5mm; }
+.intro li p { margin: 0; }
 ul.lieux { list-style: none; padding: 0; margin: 0; }
 ul.lieux li { background: var(--carte); border-left: 1.5mm solid var(--vert); padding: 2mm 3mm; margin-bottom: 2mm; break-inside: avoid; }
 ul.lieux li strong { color: var(--vert-fonce); }
@@ -120,8 +122,8 @@ h2.groupe .rs-ico { stroke: #ee7a2f; }
 	{{if $per.intro}}
 		{{* Chaque retour à la ligne du texte d'accueil devient un vrai saut de ligne (Markdown demande sinon une ligne vide) *}}
 		{{:assign intro_p=null}}
-		{{#select replace(replace(:it, char(13), ''), char(10), char(10) || char(10)) AS t; :it=$per.intro}}{{:assign .="intro_p"}}{{/select}}
-		<div class="intro">{{$intro_p.t|escape|markdown|replace:"&amp;":"&"|raw}}</div>
+		{{#select replace(replace(replace(replace(replace(replace(trim(replace(:it, char(13), ''), char(10)), char(10) || char(10), char(2)), char(10) || '- ', char(3) || '- '), char(10) || '* ', char(3) || '* '), char(10), '%%BR%%' || char(10)), char(3), char(10) || char(10)), char(2), char(10) || char(10)) AS t; :it=$per.intro}}{{:assign .="intro_p"}}{{/select}}
+		<div class="intro">{{$intro_p.t|escape|markdown|replace:"%%BR%%":"<br />"|replace:"&amp;":"&"|raw}}</div>
 	{{/if}}
 
 	<h3 class="titre section">Où et quand récupérer ma commande ?</h3>

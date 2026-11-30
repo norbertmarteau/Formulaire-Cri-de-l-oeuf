@@ -39,6 +39,7 @@
 	{{:include file="_verif_adhesion.html" email=$cmd.email capture="code_v"}}
 	{{:assign code_v=$code_v|trim}}
 	<p><strong>Adhésion dans Paheko (aujourd'hui)</strong> : {{:include file="_pastille_adhesion.html" code=$code_v declare=$cmd.adhesion}}
+	{{if $code_v != "inconnu" && $code_v != "sans_email" && $code_v != "non_configure"}}— fiche : {{:include file="_lien_fiche.html" nom=$cmd.nom prenom=$cmd.prenom email=$cmd.email code=$code_v cid=$cmd.id rappel=$cmd.rappel_le}}{{/if}}
 	{{if $code_v == "sans_email"}}<span class="rs-aide">pas d'adresse e-mail dans cette commande, vérification impossible.</span>{{/if}}</p>
 {{/if}}
 <form method="post" action="">
@@ -66,5 +67,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
 {{:admin_footer}}

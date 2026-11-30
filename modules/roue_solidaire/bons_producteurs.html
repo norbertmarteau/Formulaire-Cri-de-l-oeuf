@@ -1,4 +1,4 @@
-{{:http type="pdf" inline="bons_de_commande.pdf"}}{{*
+{{:http type="pdf" inline="RS_%s.pdf"|args:$_GET.f|regexp_replace:"/[^A-Za-z0-9_.-]/":""}}{{*
 	BONS DE COMMANDE PRODUCTEURS (PDF) : une page par producteur, avec les quantités à commander
 	(détail des choix « à préciser ») et le montant à lui payer au prix producteur.
 	bons_producteurs.html?periode=ID (tous) ou &groupe=ID (un seul). Réservé aux gestionnaires.

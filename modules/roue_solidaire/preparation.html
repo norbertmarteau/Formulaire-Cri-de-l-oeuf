@@ -1,4 +1,4 @@
-{{:http type="pdf" inline="preparation_commandes.pdf"}}{{*
+{{:http type="pdf" inline="RS_%s.pdf"|args:$_GET.f|regexp_replace:"/[^A-Za-z0-9_.-]/":""}}{{*
 	PRÉPARATION DES COMMANDES (PDF) pour UN lieu de distribution : tous les créneaux de ce lieu.
 	preparation.html?periode=ID&cr=ID_D_UN_CRENEAU_DU_LIEU (un lieu) ou ?periode=ID&tout=1 (tous les lieux qui ont des commandes,
 	l'un après l'autre). Réservé aux gestionnaires (contient noms et téléphones).
@@ -41,7 +41,7 @@ table.fiche .boite { display: inline-block; width: 4.2mm; height: 4.2mm; border:
 	<div class="entete">
 		<div class="logo">{{:include file="_logo_oeuf.html"}}</div>
 		<div><div class="titre t1">PRÉPARATION DES COMMANDES</div><div class="titre t2">La Roue solidaire — {{$per.titre}}</div></div>
-		<div class="droite">édité le {{$now|date:"d/m/Y"}}<br />version 0.26</div>
+		<div class="droite">édité le {{$now|date:"d/m/Y"}}<br />version 0.32</div>
 	</div>
 	<h1 class="qui">{{$L.lieu}}</h1>
 	<p class="sous">{{$L.adresse}}

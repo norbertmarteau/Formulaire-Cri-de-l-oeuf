@@ -1,0 +1,6 @@
+{{*
+	0.32 — Nom de la personne, avec un lien vers sa fiche membre Paheko si son e-mail correspond à un membre,
+	et, si son adhésion est expirée ou absente, un lien « envoyer un rappel » (rappel.html : e-mail du modèle de « Configurer »).
+	Gestionnaires seulement ; les pages de Paheko (fiche, message) appliquent leurs propres droits.
+	Variables reçues : nom, prenom, email, code (résultat de _verif_adhesion.html), cid (id de la commande), rappel (date du dernier rappel).
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{:assign mf=null}}{{if $droits.gerer && $email}}{{#select u.id AS uid FROM users AS u WHERE u.email = :e COLLATE NOCASE ORDER BY u.id LIMIT 1; :e=$email|trim}}{{:assign .="mf"}}{{/select}}{{/if}}{{if $mf.uid}}<a href="{{$admin_url}}users/details.php?id={{$mf.uid|intval}}" target="_blank" title="Ouvrir la fiche membre dans Paheko">{{$nom}} {{$prenom}}</a>{{:assign code_f=$code|trim}}{{if $code_f == "expiree" || $code_f == "jamais"}}{{if $rappel}}<br /><span class="rs-rappel-fait">✉ rappel envoyé le {{$rappel}}</span>{{elseif $cid}}<br /><a href="rappel.html?c={{$cid|intval}}" class="rs-rappel" title="Envoyer à cette personne l'e-mail de rappel d'adhésion">✉ Envoyer un rappel</a>{{/if}}{{/if}}{{else}}{{$nom}} {{$prenom}}{{/if}}

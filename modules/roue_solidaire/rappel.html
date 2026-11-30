@@ -1,0 +1,82 @@
+{{:include file="_gestion.html"}}
+{{:include file="_droits.html" keep="droits"}}
+{{*
+	0.32 — E-mail de rappel d'adhésion, envoyé par le module à partir du modèle de « Configurer ».
+	rappel.html?c=ID_COMMANDE. Gestionnaires seulement. Tout est revérifié ici, côté serveur :
+	- la commande existe ; son e-mail correspond à une fiche membre ; l'adhésion de ce membre est expirée ou absente (aujourd'hui) ;
+	- le message est envoyé à l'adresse de la FICHE MEMBRE (adresse interne à Paheko), jamais à une adresse reçue du navigateur ;
+	- aperçu d'abord, envoi seulement après clic ; date et auteur du rappel enregistrés dans la commande.
+*}}
+{{if !$droits.gerer}}
+	{{:redirect url="./index.html"}}
+	{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}
+{{/if}}
+{{:assign cmd=null}}
+{{#load type="commande" id=$_GET.c|intval}}{{:assign .="cmd"}}{{/load}}
+{{if !$cmd}}{{:redirect url="./index.html"}}{{/if}}
+{{:assign per=null}}
+{{#load type="periode" id=$cmd.periode_id|intval}}{{:assign .="per"}}{{/load}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+
+{{* Membre correspondant à l'e-mail de la commande *}}
+{{:assign membre=null}}
+{{if $cmd.email}}
+	{{#select u.id, u.email FROM users AS u WHERE u.email = :e COLLATE NOCASE ORDER BY u.id LIMIT 1; :e=$cmd.email|trim}}{{:assign .="membre"}}{{/select}}
+{{/if}}
+{{:include file="_verif_adhesion.html" email=$cmd.email capture="code_v"}}
+{{:assign code_v=$code_v|trim}}
+{{:assign possible=false}}
+{{* Brindille n'accepte pas les parenthèses dans un {{if}} : deux tests imbriqués *}}
+{{if $membre && $module.config.rappel_corps}}
+	{{if $code_v == "expiree" || $code_v == "jamais"}}{{:assign possible=true}}{{/if}}
+{{/if}}
+
+{{* Le message, avec les mots remplacés (texte brut). Pas d'accolades dans le SQL : Brindille les prend pour des variables → char(123) / char(125) *}}
+{{:assign msg=null}}
+{{#select
+	replace(replace(replace(replace(replace(:corps, char(123) || 'prenom' || char(125), :mp), char(123) || 'nom' || char(125), :mn), char(123) || 'periode' || char(125), :mper), char(123) || 'telephone' || char(125), :mtel), char(123) || 'email_contact' || char(125), :mmail) AS corps,
+	replace(replace(:objet, char(123) || 'prenom' || char(125), :mp), char(123) || 'periode' || char(125), :mper) AS objet;
+	:corps=$module.config.rappel_corps|or:"" :objet=$module.config.rappel_objet|or:"Votre adhésion au Cri de l'œuf"
+	:mp=$cmd.prenom|or:"" :mn=$cmd.nom|or:"" :mper=$per.titre|or:"" :mtel=$module.config.contact_tel|or:"" :mmail=$module.config.contact_email|or:""}}
+	{{:assign .="msg"}}
+{{/select}}
+
+{{#form on="envoyer"}}
+	{{if !$possible}}{{:error message="Ce rappel ne peut pas être envoyé (adhésion à jour, membre introuvable ou message non rédigé)."}}{{/if}}
+	{{:mail to=$membre.email subject=$msg.objet body=$msg.corps}}
+	{{:assign quand=$now|date:"d/m/Y H:i"}}
+	{{:save id=$cmd.id rappel_le=$quand rappel_par=$moi._name}}
+	{{:redirect url="./rappel.html?c=%d&ok=1"|args:$cmd.id}}
+{{/form}}
+
+{{:admin_header title="Rappel d'adhésion — commande n° %s"|args:$cmd.numero}}
+{{:include file="_style.html"}}
+<div class="rs">
+<p class="actions">{{:linkbutton shape="left" label="Retour à la commande" href="commande.html?id=%d"|args:$cmd.id}}
+	{{:linkbutton shape="left" label="Retour aux commandes" href="commandes.html?periode=%d&vue=paiements"|args:$cmd.periode_id}}</p>
+<div style="clear: both;"></div>
+{{:form_errors}}
+{{if $_GET.ok}}<p class="block confirm">Le rappel a été envoyé à {{$cmd.prenom}} {{$cmd.nom}}. (Certains e-mails peuvent arriver dans les indésirables.)</p>{{/if}}
+
+<fieldset>
+	<legend>Rappel d'adhésion — {{$cmd.prenom}} {{$cmd.nom}} (commande n° {{$cmd.numero}})</legend>
+	<p><strong>Adhésion dans Paheko (aujourd'hui)</strong> : {{:include file="_pastille_adhesion.html" code=$code_v declare=$cmd.adhesion}}</p>
+	{{if $cmd.rappel_le}}<p class="block alert">Un rappel a déjà été envoyé le {{$cmd.rappel_le}}{{if $cmd.rappel_par}} par {{$cmd.rappel_par}}{{/if}}.</p>{{/if}}
+	{{if !$membre}}
+		<p class="block alert">Aucune fiche membre de Paheko n'a l'adresse e-mail de cette commande : le module ne peut pas envoyer de rappel.</p>
+	{{elseif $code_v != "expiree" && $code_v != "jamais"}}
+		<p class="block confirm">D'après Paheko, l'adhésion n'est pas à rappeler (à jour, ou vérification non configurée).</p>
+	{{elseif !$module.config.rappel_corps}}
+		<p class="block alert">Le message de rappel n'est pas encore rédigé : un administrateur doit le compléter dans « Configurer ».</p>
+	{{else}}
+		<p>Destinataire : l'adresse de la fiche membre Paheko de {{$cmd.prenom}} {{$cmd.nom}}.</p>
+		<p><strong>Objet :</strong> {{$msg.objet}}</p>
+		<div style="white-space: pre-wrap; background: #fff; border: 1px solid #e3d3b8; border-radius: .5em; padding: .8em 1em; max-width: 46em;">{{$msg.corps}}</div>
+		<form method="post" action="">
+			<p class="submit">{{:button type="submit" name="envoyer" label="Envoyer ce rappel" shape="right" class="main"}}</p>
+		</form>
+	{{/if}}
+</fieldset>
+</div>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.34</p>
+{{:admin_footer}}

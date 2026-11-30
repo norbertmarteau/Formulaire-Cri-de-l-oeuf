@@ -25,8 +25,11 @@
 	{{if $cmail && !$cmail_ok}}{{:error message="L'adresse e-mail de contact ne semble pas valide."}}{{/if}}
 	{{if $copie && !$copie_ok}}{{:error message="L'adresse qui reçoit la copie des commandes ne semble pas valide."}}{{/if}}
 	{{#select substr(:t, 1, 40) AS tel; :t=$ctel}}{{:assign .="tel_court"}}{{/select}}
+	{{* 0.32 : modèle de l'e-mail de rappel d'adhésion (texte brut ; longueur limitée) *}}
+	{{#select substr(trim(:ro), 1, 150) AS objet, substr(replace(trim(:rc), char(13), ''), 1, 5000) AS corps; :ro=$_POST.rappel_objet :rc=$_POST.rappel_corps}}{{:assign .="rap"}}{{/select}}
 	{{:save key="config" cats_gerer=$cats.liste|json_decode adh_service=$svc.id|intval
-		contact_tel=$tel_court.tel contact_email=$cmail copie_email=$copie}}
+		contact_tel=$tel_court.tel contact_email=$cmail copie_email=$copie
+		rappel_objet=$rap.objet rappel_corps=$rap.corps}}
 	{{:redirect url="./config.html?ok=1"}}
 {{/form}}
 
@@ -104,6 +107,26 @@
 		<p class="help">L'expéditeur du message est toujours l'adresse de l'association réglée dans Paheko (Configuration) :
 		le module ne peut pas choisir l'adresse de réponse. Si quelqu'un répond au message, la réponse arrive à cette adresse.</p>
 	</fieldset>
+	<fieldset>
+		<legend>E-mail de rappel d'adhésion</legend>
+		<p class="help">Quand une commande vient d'un membre dont l'adhésion est expirée ou absente dans Paheko, les gestionnaires voient
+		un bouton « Envoyer un rappel » : le module envoie alors ce message à l'adresse de la fiche membre, après un aperçu.
+		Dans le texte, ces mots sont remplacés automatiquement : <code>{prenom}</code>, <code>{nom}</code>, <code>{periode}</code>,
+		<code>{telephone}</code> et <code>{email_contact}</code> (les coordonnées de contact ci-dessus).
+		Pour un lien, écrivez l'adresse complète (<code>https://…</code>) : elle sera cliquable dans la plupart des messageries.
+		Texte simple seulement (pas de gras, pas d'images) ; Paheko ajoute l'en-tête de l'association.</p>
+		{{:include file="_rappel_defaut.html" capture="rap_defaut"}}
+		<dl>
+			<dt><label for="f_robjet">Objet du message</label></dt>
+			<dd><input type="text" name="rappel_objet" id="f_robjet" value="{{$_POST.rappel_objet|or:$module.config.rappel_objet|or:"Votre adhésion au Cri de l'œuf"}}" size="60" maxlength="150" /></dd>
+			<dt><label for="f_rcorps">Texte du message</label></dt>
+			<dd><textarea name="rappel_corps" id="f_rcorps" cols="80" rows="16">{{$_POST.rappel_corps|or:$module.config.rappel_corps|or:$rap_defaut}}</textarea></dd>
+		</dl>
+		{{:assign crochet=null}}
+		{{#select instr(:c, '[') AS a; :c=$module.config.rappel_corps|or:""}}{{:assign .="crochet"}}{{/select}}
+		{{if !$module.config.rappel_corps}}<p class="block alert">Le message n'est pas encore enregistré : relisez le modèle proposé, complétez le lien, puis « Enregistrer ». Tant qu'il n'est pas enregistré, aucun rappel ne peut être envoyé.</p>
+		{{elseif $crochet.a}}<p class="block alert">Le message contient encore des crochets [ ] : supprimez-les et remplacez leur contenu par votre texte (par exemple l'adresse du lien d'adhésion).</p>{{/if}}
+	</fieldset>
 	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
 	<fieldset>
 		<legend>Outil avancé</legend>
@@ -114,5 +137,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.31</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.33</p>
 {{:admin_footer}}

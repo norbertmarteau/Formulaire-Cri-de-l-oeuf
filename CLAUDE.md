@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.31 validée par Norbert le 30/11/2026** (50 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.34 validée par Norbert le 30/11/2026** (53 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Le Paheko du Cri de l'œuf est en 0.31 depuis le 30/11/2026** (export cumulatif 0.15 → 0.31 installé par Norbert).
+  Andernach est en 0.34 ; **le Paheko du Cri de l'œuf est en 0.31** (mise à jour 0.31 → 0.34 préparée le 30/11 au soir).
 - `docs/mode_emploi_benevoles_v0.31.pdf` et `docs/comment_commander_clients_v0.31.pdf` — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -136,11 +136,29 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   **Pas** d'écriture par commande. `{{:api}}` = droits admin : contrôle d'accès dans le module, `DROITS.md` à mettre à jour.
 - Différence avec Paheko-colo : là-bas la compta n'est pas opérationnelle (mis en attente) ; ici, à confirmer avec le trésorier.
 
+### Version 0.32 → 0.34 (30/11 au soir, validée)
+- **Logos du catalogue** : + Fonds de dotation **Biocoop** (11e, en dernier) ; `.couv .partenaires img` en `width/height: auto` +
+  `max-height 13mm` / `max-width 38mm` → proportions gardées (Halpades était écrasé).
+- **Rappel d'adhésion** : nom du client = lien vers sa fiche membre (`{{$admin_url}}users/details.php?id=`) ; bouton orange
+  « ✉ Envoyer un rappel » sous le nom si adhésion expirée / absente → `rappel.html` (aperçu, envoi par `{{:mail}}` à l'adresse
+  de la fiche membre, `rappel_le` / `rappel_par`) ; modèle dans Configurer (`rappel_objet`, `rappel_corps`, texte par défaut
+  `_rappel_defaut.html`), mots remplacés `{prenom}` `{nom}` `{periode}` `{telephone}` `{email_contact}` ; avertissement s'il reste
+  des crochets [ ]. Inclus `_lien_fiche.html`. (Le formulaire de message de Paheko `users/message.php` ne se préremplit pas.)
+- **Page de commande sur ordinateur** (> 600 px) : 3 colonnes, cases collées à droite, montant de la ligne sous « Mon prix »
+  (`.rs-lt:empty` caché) ; téléphone inchangé.
+- **Noms des PDF** : `RS_<période>_<document>_<lieu ou producteur>_<AAAA-MM-JJ_HH-MM>.pdf`, slug fait en SQL dans
+  `commandes.html` (accents remplacés, article du lieu retiré, coupé à la virgule), passé en `?f=` et nettoyé par
+  `regexp_replace` dans `{{:http … inline=…}}` (fonctionne sur Andernach et ses versions).
+- **Texte d'accueil** : un retour à la ligne = `<br />` (marqueur `%%BR%%` posé en SQL puis remplacé après `markdown`), une ligne
+  vide = nouveau paragraphe (`p` avec marge), lignes `- ` / `* ` = liste ; plus besoin des lignes « . ».
+- Couleurs : le menu, les titres et l'en-tête des tableaux suivent la personnalisation de **chaque** Paheko (Andernach gris/bleu,
+  Cri de l'œuf orange/jaune) ; le module ne colore que ses blocs. Proposé : couleurs de tableaux propres au module (non décidé).
+
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
 - `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer), `adh_service`
   (id de l'activité Paheko qui compte comme adhésion ; 0 = pas de vérification), `contact_tel`, `contact_email`,
-  `copie_email` (e-mail de confirmation).
+  `copie_email` (e-mail de confirmation), `rappel_objet`, `rappel_corps` (modèle du rappel d'adhésion, 0.32).
 - `type="periode"` : titre, livraison (texte), date_limite (`AAAA-MM-JJTHH:MM`), ouverte (0/1), jeton (public),
   intro (Markdown), creneaux `[{id, lieu, adresse, quand}]` (un « lieu » = créneaux de même nom de lieu),
   groupes `[{id, nom, lieu, icone}]` (producteurs / catégories, dans l'ordre).
@@ -151,12 +169,12 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - `type="commande"` : periode_id, jeton (récap public), numero, nom, prenom, email, tel, adhesion, creneau, paiement,
   lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod, qte_txt, prix_txt, montant_txt}]`,
   total, total_txt, commentaire, date, paye (0/1), paye_par, paye_le, rgpd, creneau_txt,
-  source (`papier` pour une saisie console, absent = en ligne), saisi_par ; si « souhaite adhérer » : adh_adresse, adh_cp,
+  source (`papier` pour une saisie console, absent = en ligne), saisi_par, rappel_le, rappel_par (0.32) ; si « souhaite adhérer » : adh_adresse, adh_cp,
   adh_ville, adh_montant, adh_montant_txt.
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages (v0.31)
+## Pages (v0.34)
 
 Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `commande.js`, polices `polices.css`),
 `recu.html?c=` (récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
@@ -165,10 +183,10 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=), `reprendre.html` (reprendre un producteur),
 `import_tableur.html` (+ `import_tableur.js`, `gabarit.html` CSV, `gabarit_produits_roue_solidaire.ods`),
 `commandes.html` (tableaux de bord), `commande.html`, `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
-`completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
+`completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu), `rappel.html` (rappel d'adhésion, 0.32).
 Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v4.tpl` + `_mail_nettoyage.html` (e-mail), `_paiement`, `_icone` / `_icones*`,
 `_polices`, `_logo_oeuf`, `_logos_partenaires`, `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
-`_pastille_adhesion`. (L'exemple de décembre `_exemple_decembre_*` a été retiré en 0.31.)
+`_pastille_adhesion`, `_lien_fiche` (nom → fiche + bouton rappel), `_rappel_defaut` (modèle par défaut). (L'exemple de décembre `_exemple_decembre_*` a été retiré en 0.31.)
 
 ## Règle de livraison (demandée par Norbert le 30/11/2026) — À APPLIQUER À CHAQUE MODIFICATION
 
@@ -177,8 +195,8 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
   fichiers à remplacer puis ré-enregistrer avec une ligne vide, fichiers à supprimer, lots de 15 max, vérification du
   pied de version, puis ce qu'il faut tester).
 - **Deux Paheko** : on teste sur **Andernach** (andernach.paheko.cloud, Paheko de travail) ; le module est aussi
-  installé sur le **Paheko du Cri de l'œuf** (usage réel, **v0.31** depuis le 30/11/2026). On n'installe sur le Paheko du Cri de l'œuf
-  qu'**une fois validé sur Andernach** : préparer alors un **export** = zip cumulatif depuis la version installée (0.31)
+  installé sur le **Paheko du Cri de l'œuf** (usage réel). On n'installe sur le Paheko du Cri de l'œuf
+  qu'**une fois validé sur Andernach** : préparer alors un **export** = zip cumulatif depuis la version qui y est installée
   avec son propre `LISEZMOI.txt`.
 
 ## Règles de travail (reprises du projet Paheko-colo, demandées par Norbert)
@@ -259,6 +277,14 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
 - **Un retour à la ligne placé JUSTE APRÈS une balise `{{…}}` est supprimé** (comme le `?>` de PHP) : dans un texte brut
   (e-mail, CSV), terminer ces lignes par une **espace** puis nettoyer (`_mail_nettoyage.html`). Ce n'était PAS Outlook
   (fausse piste de la 0.28).
+
+### Pièges découverts le 30/11 au soir (0.32 → 0.34)
+- **Pas de parenthèses dans un `{{if}}`** : `{{if $a && ($b == "x" || $c == "y")}}` → « Error in "if" block: Unexpected '(' ».
+  Imbriquer deux `{{if}}`.
+- **Pas d'accolades `{ }` dans le SQL d'un `{{#select}}`** : Brindille les prend pour des variables et les transforme en paramètres
+  (`'{prenom}'` → `':p0'` → « 14 arguments supplied, but 7 required »). Écrire `char(123) || 'prenom' || char(125)`.
+- Ces deux contrôles sont dans `verif.py` (outil de Claude) depuis la 0.34.
+- `{{:http type="pdf" inline=…}}` accepte des filtres (`|args:`, `|regexp_replace:`) : c'est ainsi qu'on nomme les PDF.
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 
