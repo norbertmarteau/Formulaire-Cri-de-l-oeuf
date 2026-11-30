@@ -14,7 +14,8 @@
 	replace(printf('%.2f', abs(round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS ecart_txt,
 	round((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) AS encaisse,
 	(CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) AS du_adh,
-	json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS nb_enc;
+	json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS nb_enc,
+	json_extract((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#-1].compta') AS dernier_compta;
 	:doc=$doc}}
 	{{:assign .="pay"}}
 {{/select}}
@@ -30,16 +31,21 @@
 	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
 {{/form}}
 {{#form on="annuler_enc"}}
-	{{#select json_remove((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#-1]') AS enc, json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS nb;
+	{{#select json_remove((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#-1]') AS enc, json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS nb,
+		json_extract((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#-1].compta') AS en_compta;
 		:doc=$doc}}
 		{{:assign .="nouv"}}
 	{{/select}}
 	{{if !$nouv.nb}}{{:error message="Aucun encaissement à annuler."}}{{/if}}
+	{{if $nouv.en_compta}}{{:error message="Cet encaissement est déjà passé en comptabilité : il ne peut plus être annulé. Modifiez la commande, puis notez un complément ou une somme rendue."}}{{/if}}
 	{{:save id=$cmd.id encaissements=$nouv.enc|json_decode paye=false paye_par="" paye_le=""}}
 	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
 {{/form}}
 {{#form on="delete"}}
 	{{if !$_POST.confirme}}{{:error message="Cochez la case de confirmation pour supprimer la commande."}}{{/if}}
+	{{#select EXISTS (SELECT 1 FROM json_each((CASE WHEN json_type(:docx, '$.encaissements') = 'array' THEN json_extract(:docx, '$.encaissements') WHEN COALESCE(json_extract(:docx, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:docx, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:docx, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:docx, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:docx, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:docx, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:docx, '$.paye_le'), ''), 'par', COALESCE(json_extract(:docx, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e WHERE json_extract(e.value, '$.compta') IS NOT NULL) AS en_compta; :docx=$cmd|json_encode}}
+		{{if $en_compta}}{{:error message="Cette commande a des encaissements déjà passés en comptabilité : elle ne peut plus être supprimée. Modifiez-la (et notez la somme rendue) à la place."}}{{/if}}
+	{{/select}}
 	{{:delete id=$cmd.id}}
 	{{:redirect url="./commandes.html?periode=%d&ok=supprime"|args:$cmd.periode_id}}
 {{/form}}
@@ -81,12 +87,13 @@
 		replace(printf('%.2f', CAST(json_extract(e.value, '$.a') AS REAL)), '.', ',') AS a,
 		(CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL) < 0) AS rendu,
 		replace(printf('%.2f', abs(CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL))), '.', ',') AS t,
-		json_extract(e.value, '$.le') AS le, json_extract(e.value, '$.par') AS par, json_extract(e.value, '$.reprise') AS reprise
+		json_extract(e.value, '$.le') AS le, json_extract(e.value, '$.par') AS par, json_extract(e.value, '$.reprise') AS reprise,
+		json_extract(e.value, '$.compta') AS compta
 		FROM json_each((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e ORDER BY e.key;
 		:doc=$doc}}
 		<tr><td>{{$le}}{{if $reprise}} <span class="rs-aide">(coché « payé » avant la 0.38)</span>{{/if}}</td><td>{{$par}}</td>
 			<td>{{:include file="_paiement.html" mode=$mode}}</td><td class="rs-num">{{$m}} €</td><td class="rs-num">{{$a}} €</td>
-			<td class="rs-num"><strong>{{if $rendu}}rendu {{/if}}{{$t}} €</strong></td></tr>
+			<td class="rs-num"><strong>{{if $rendu}}rendu {{/if}}{{$t}} €</strong>{{if $compta}}<br /><span class="rs-aide">en compta (n° {{$compta}})</span>{{/if}}</td></tr>
 	{{/select}}
 	{{if $pay.nb_enc}}</tbody></table>{{/if}}
 	<form method="post" action="">
@@ -115,7 +122,9 @@
 			{{/if}}
 		</p>
 	{{/if}}
-	{{if $pay.encaisse || $cmd.paye}}
+	{{if $pay.dernier_compta}}
+		<p class="rs-aide">Le dernier encaissement est passé en comptabilité : il ne peut plus être annulé.</p>
+	{{elseif $pay.encaisse || $cmd.paye}}
 		<p>{{:button type="submit" name="annuler_enc" label="Annuler le dernier encaissement" shape="left"}}
 		<span class="rs-aide">en cas d'erreur de saisie</span></p>
 	{{/if}}
@@ -137,5 +146,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.38</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.41</p>
 {{:admin_footer}}

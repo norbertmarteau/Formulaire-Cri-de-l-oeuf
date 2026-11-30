@@ -1,0 +1,335 @@
+{{:include file="_gestion.html"}}
+{{*
+	PASSER EN COMPTA (0.41) : compta.html?periode=ID — façon 2 de l'étude (docs/etudes/compta_paheko.md), réponses du trésorier.
+	Réservé aux ADMINISTRATEURS de Paheko qui ont AUSSI le droit d'écrire en comptabilité (vérifié ici, côté serveur) :
+	{{:api}} écrit dans la compta avec les droits administrateur.
+	1. Ventes : une écriture (date du jour = date de saisie) avec les encaissements PAS ENCORE PASSÉS de la période :
+	   débit (ou crédit si négatif) de chaque caisse (espèces 530, chèques 5112, Gentiane papier 530GEN, Gentiane numérique 512GEN),
+	   crédit 707 (part commandes) et 756 (part adhésions), projet RS sur les lignes 7.
+	   Chaque encaissement passé reçoit le n° de l'écriture (champ « compta ») : jamais passé deux fois, plus annulable.
+	   Le formulaire porte les totaux affichés : si les encaissements ont changé entre-temps, rien n'est écrit.
+	2. Achats : une « dette » par producteur (607 / 401…), montant et date de la FACTURE saisis par le trésorier ;
+	   jamais passé deux fois.
+	   noté dans la période : compta_achats = objet groupe → écriture, montant, date, compte, le, par.
+	Tous les comptes, le projet et l'exercice sont vérifiés AVANT d'appeler l'API.
+*}}
+{{:assign per=null}}
+{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}
+{{if !$per}}{{:redirect url="./index.html"}}{{/if}}
+{{#users id=$logged_user.id}}{{:assign .="moi"}}{{/users}}
+
+{{* Droit compta : administrateur ET écriture en comptabilité *}}
+{{:assign cpt=null}}
+{{#select ((c.perm_config >= 9 OR c.perm_users >= 9) AND c.perm_accounting >= 2) AS ok
+	FROM users_categories AS c WHERE c.id = :uc;
+	:uc=$logged_user.id_category}}
+	{{:assign .="cpt"}}
+{{/select}}
+
+{{* Réglages : comptes et projet (valeurs du trésorier par défaut) *}}
+{{#select COALESCE(NULLIF(json_extract(:cf, '$.especes'), ''), '530') AS especes,
+	COALESCE(NULLIF(json_extract(:cf, '$.cheque'), ''), '5112') AS cheque,
+	COALESCE(NULLIF(json_extract(:cf, '$.gentiane_papier'), ''), '530GEN') AS gentiane_papier,
+	COALESCE(NULLIF(json_extract(:cf, '$.gentiane_numerique'), ''), '512GEN') AS gentiane_numerique,
+	COALESCE(NULLIF(json_extract(:cf, '$.ventes'), ''), '707') AS ventes,
+	COALESCE(NULLIF(json_extract(:cf, '$.adhesions'), ''), '756') AS adhesions,
+	COALESCE(NULLIF(json_extract(:cf, '$.achats'), ''), '607') AS achats,
+	COALESCE(NULLIF(json_extract(:cf, '$.projet'), ''), 'RS') AS projet,
+	COALESCE(json_extract(:cf, '$.fournisseurs'), json_object()) AS fournisseurs;
+	:cf=$module.config.compta|json_encode}}
+	{{:assign .="cc"}}
+{{/select}}
+{{:assign aujourdhui=$now|date:"Y-m-d"}}
+{{:assign quand=$now|date:"d/m/Y H:i"}}
+
+{{* Exercice ouvert à la date du jour, projet *}}
+{{:assign ex=null}}
+{{#select y.id, y.id_chart, y.label FROM acc_years AS y
+	WHERE y.status = 0 AND :jour BETWEEN y.start_date AND y.end_date ORDER BY y.id DESC LIMIT 1;
+	:jour=$aujourdhui}}
+	{{:assign .="ex"}}
+{{/select}}
+{{:assign prj=null}}
+{{#select id, label FROM acc_projects WHERE code = :pc LIMIT 1; :pc=$cc.projet}}{{:assign .="prj"}}{{/select}}
+
+{{* Comptes absents du plan comptable de l'exercice *}}
+{{:assign manquants=""}}
+{{if $ex}}
+	{{#select group_concat(c.value, ', ') AS liste FROM json_each(json_array(:ka, :kb, :kc, :kd, :ke, :kf, :kg)) AS c
+		WHERE NOT EXISTS (SELECT 1 FROM acc_accounts AS a WHERE a.id_chart = :ch AND a.code = c.value);
+		:ka=$cc.especes :kb=$cc.cheque :kc=$cc.gentiane_papier :kd=$cc.gentiane_numerique :ke=$cc.ventes :kf=$cc.adhesions :kg=$cc.achats :ch=$ex.id_chart}}
+		{{:assign manquants=$liste}}
+	{{/select}}
+{{/if}}
+
+{{* Ventes : encaissements pas encore passés, par mode *}}
+{{#select COUNT(*) AS nb, round(TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)), 2) AS tm, round(TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)), 2) AS ta,
+	printf('%d|%.2f|%.2f', COUNT(*), TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)), TOTAL(CAST(json_extract(e.value, '$.a') AS REAL))) AS signature
+	FROM module_data_roue_solidaire AS d, json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(e.value, '$.compta') IS NULL;
+	:pid=$per.id}}
+	{{:assign .="v"}}
+{{/select}}
+
+{{if $cpt.ok}}
+{{#form on="reglages"}}
+	{{#select json_object('especes', upper(:rqa), 'cheque', upper(:rqb), 'gentiane_papier', upper(:rqc), 'gentiane_numerique', upper(:rqd),
+		'ventes', upper(:rqe), 'adhesions', upper(:rqf), 'achats', upper(:rqg), 'projet', upper(:rqh), 'fournisseurs', json(:rf)) AS cfg,
+		(upper(:rqa) GLOB '[0-9A-Z]*' AND upper(:rqb) GLOB '[0-9A-Z]*' AND upper(:rqc) GLOB '[0-9A-Z]*' AND upper(:rqd) GLOB '[0-9A-Z]*'
+			AND upper(:rqe) GLOB '[0-9A-Z]*' AND upper(:rqf) GLOB '[0-9A-Z]*' AND upper(:rqg) GLOB '[0-9A-Z]*' AND upper(:rqh) GLOB '[0-9A-Z]*'
+			AND NOT upper(:rqa || :rqb || :rqc || :rqd || :rqe || :rqf || :rqg || :rqh) GLOB '*[^0-9A-Z]*') AS ok;
+		:rqa=$_POST.especes|trim :rqb=$_POST.cheque|trim :rqc=$_POST.gentiane_papier|trim :rqd=$_POST.gentiane_numerique|trim
+		:rqe=$_POST.ventes|trim :rqf=$_POST.adhesions|trim :rqg=$_POST.achats|trim :rqh=$_POST.projet|trim :rf=$cc.fournisseurs}}
+		{{:assign .="nr"}}
+	{{/select}}
+	{{if !$nr.ok}}{{:error message="Les numéros de comptes et le code du projet ne peuvent contenir que des chiffres et des lettres majuscules."}}{{/if}}
+	{{:save key="config" compta=$nr.cfg|json_decode}}
+	{{:redirect url="./compta.html?periode=%d&ok=reglages"|args:$per.id}}
+{{/form}}
+
+{{#form on="passer_ventes"}}
+	{{if !$ex}}{{:error message="Aucun exercice comptable ouvert à la date d'aujourd'hui."}}{{/if}}
+	{{if $manquants}}{{:error message="Comptes introuvables dans le plan comptable : %s."|args:$manquants}}{{/if}}
+	{{if !$prj}}{{:error message="Projet analytique introuvable (code %s)."|args:$cc.projet}}{{/if}}
+	{{if !$v.nb}}{{:error message="Aucun encaissement à passer."}}{{/if}}
+	{{if $_POST.signature != $v.signature}}{{:error message="Les encaissements ont changé depuis l'affichage de la page : vérifiez les montants puis recommencez."}}{{/if}}
+	{{* Lignes de l'écriture : caisses (net par mode), 707, 756 *}}
+	{{#select json_group_array(json(l.ligne)) AS lignes, COUNT(*) AS n FROM (
+		SELECT json_object('account', CASE x.mode WHEN 'especes' THEN :ce WHEN 'cheque' THEN :cc WHEN 'gentiane_papier' THEN :cgp WHEN 'gentiane_numerique' THEN :cgn END, 'label', 'Encaissements ' || x.lib,
+			'debit', CASE WHEN x.t > 0 THEN printf('%.2f', x.t) ELSE '0' END, 'credit', CASE WHEN x.t < 0 THEN printf('%.2f', -x.t) ELSE '0' END) AS ligne, 1 AS o
+			FROM (SELECT json_extract(e.value, '$.mode') AS mode,
+				CASE json_extract(e.value, '$.mode') WHEN 'especes' THEN 'espèces' WHEN 'cheque' THEN 'chèques' WHEN 'gentiane_papier' THEN 'Gentiane papier' ELSE 'Gentiane numérique' END AS lib,
+				round(TOTAL(CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)), 2) AS t
+				FROM module_data_roue_solidaire AS d, json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(e.value, '$.compta') IS NULL
+				GROUP BY json_extract(e.value, '$.mode')) AS x
+			WHERE abs(x.t) >= 0.005
+		UNION ALL
+		SELECT json_object('account', :cv, 'label', 'Ventes Roue solidaire', 'id_project', :prj,
+			'credit', CASE WHEN :tm > 0 THEN printf('%.2f', :tm) ELSE '0' END, 'debit', CASE WHEN :tm < 0 THEN printf('%.2f', -:tm) ELSE '0' END), 2
+			WHERE abs(:tm) >= 0.005
+		UNION ALL
+		SELECT json_object('account', :ca, 'label', 'Adhésions prises avec les commandes', 'id_project', :prj,
+			'credit', CASE WHEN :ta > 0 THEN printf('%.2f', :ta) ELSE '0' END, 'debit', CASE WHEN :ta < 0 THEN printf('%.2f', -:ta) ELSE '0' END), 3
+			WHERE abs(:ta) >= 0.005
+		ORDER BY 2) AS l;
+		:pid=$per.id :ce=$cc.especes :cc=$cc.cheque :cgp=$cc.gentiane_papier :cgn=$cc.gentiane_numerique :cv=$cc.ventes :ca=$cc.adhesions
+		:prj=$prj.id|intval :tm=$v.tm :ta=$v.ta}}
+		{{:assign .="ecr"}}
+	{{/select}}
+	{{if $ecr.n < 2}}{{:error message="Rien à passer : les encaissements et les sommes rendues s'équilibrent."}}{{/if}}
+	{{:assign libelle="Roue solidaire — %s — encaissements (%d)"|args:$per.titre:$v.nb}}
+	{{:assign refv="RS-%d-V"|args:$per.id}}
+	{{:api method="POST" path="accounting/transaction" id_year=$ex.id date=$aujourdhui type="ADVANCED" label=$libelle reference=$refv
+		notes="Écriture créée par le module Roue solidaire (passer en compta)." lines=$ecr.lignes|json_decode assign="tr"}}
+	{{if !$tr.id}}{{:error message="La comptabilité n'a pas accepté l'écriture. Rien n'a été marqué comme passé."}}{{/if}}
+	{{* Marquer les encaissements passés (n° d'écriture) *}}
+	{{#select d.id AS cid,
+		(SELECT json_group_array(CASE WHEN json_extract(e.value, '$.compta') IS NULL THEN json(json_set(e.value, '$.compta', :tid, '$.compta_le', :le)) ELSE json(e.value) END)
+			FROM json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e) AS enc
+		FROM module_data_roue_solidaire AS d
+		WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND EXISTS (SELECT 1 FROM json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e WHERE json_extract(e.value, '$.compta') IS NULL);
+		:pid=$per.id :tid=$tr.id|intval :le=$quand}}
+		{{:save id=$cid encaissements=$enc|json_decode}}
+	{{/select}}
+	{{:redirect url="./compta.html?periode=%d&ok=ventes&ecr=%d"|args:$per.id:$tr.id}}
+{{/form}}
+
+{{#form on="passer_achats"}}
+	{{if !$ex}}{{:error message="Aucun exercice comptable ouvert à la date d'aujourd'hui."}}{{/if}}
+	{{if $manquants}}{{:error message="Comptes introuvables dans le plan comptable : %s."|args:$manquants}}{{/if}}
+	{{if !$prj}}{{:error message="Projet analytique introuvable (code %s)."|args:$cc.projet}}{{/if}}
+	{{* Producteurs cochés, pas encore passés : montant > 0, date valide dans un exercice ouvert, compte 401… existant *}}
+	{{#select json_group_array(json_object('gid', x.gid, 'nom', x.nom, 'montant', printf('%.2f', x.montant), 'date', x.date, 'compte', x.compte, 'id_year', x.id_year)) AS liste,
+		COUNT(*) AS nb,
+		group_concat(CASE WHEN x.montant IS NULL OR x.montant <= 0 THEN x.nom END, ', ') AS sans_montant,
+		group_concat(CASE WHEN x.id_year IS NULL THEN x.nom END, ', ') AS sans_exercice,
+		group_concat(CASE WHEN x.compte_ok = 0 THEN x.nom END, ', ') AS sans_compte,
+		json_group_object(lower(trim(x.nom)), x.compte) AS correspondances
+		FROM (SELECT json_extract(g.value, '$.id') AS gid, json_extract(g.value, '$.nom') AS nom,
+			CASE WHEN trim(COALESCE(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.montant'), '')) GLOB '*[0-9]*'
+				AND NOT replace(replace(trim(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.montant')), ',', '.'), ' ', '') GLOB '*[^0-9.]*'
+				THEN round(CAST(replace(replace(trim(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.montant')), ',', '.'), ' ', '') AS REAL), 2) END AS montant,
+			json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.date') AS date,
+			upper(trim(COALESCE(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.compte'), ''))) AS compte,
+			(SELECT y.id FROM acc_years AS y WHERE y.status = 0 AND y.id_chart = :ch
+				AND date(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.date')) = json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.date')
+				AND json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.date') BETWEEN y.start_date AND y.end_date LIMIT 1) AS id_year,
+			EXISTS (SELECT 1 FROM acc_accounts AS a WHERE a.id_chart = :ch AND a.code LIKE '401%'
+				AND a.code = upper(trim(COALESCE(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.compte'), '')))) AS compte_ok
+			FROM json_each(:gr) AS g
+			WHERE COALESCE(json_extract(:ach, '$.' || json_extract(g.value, '$.id') || '.passer'), '') = '1'
+			AND NOT EXISTS (SELECT 1 FROM module_data_roue_solidaire AS pp, json_each(pp.document, '$.compta_achats') AS ca
+				WHERE pp.id = :perid AND ca.key = json_extract(g.value, '$.id'))) AS x;
+		:ach=$_POST.ach|json_encode :gr=$per.groupes|json_encode :ch=$ex.id_chart :perid=$per.id|intval}}
+		{{:assign .="sel"}}
+	{{/select}}
+	{{if !$sel.nb}}{{:error message="Cochez au moins un producteur à passer en compta."}}{{/if}}
+	{{if $sel.sans_montant}}{{:error message="Montant de la facture manquant ou invalide pour : %s."|args:$sel.sans_montant}}{{/if}}
+	{{if $sel.sans_exercice}}{{:error message="Date de facture invalide, ou hors d'un exercice ouvert, pour : %s."|args:$sel.sans_exercice}}{{/if}}
+	{{if $sel.sans_compte}}{{:error message="Compte fournisseur (401…) introuvable pour : %s."|args:$sel.sans_compte}}{{/if}}
+	{{* Retenir les comptes fournisseurs choisis *}}
+	{{#select json_patch(json_object('especes', :cfe, 'cheque', :cfc, 'gentiane_papier', :cfg, 'gentiane_numerique', :cfn, 'ventes', :cfv, 'adhesions', :cfa,
+		'achats', :cfh, 'projet', :cfp, 'fournisseurs', json(:cff)), json_object('fournisseurs', json(:corr))) AS cfg;
+		:cfe=$cc.especes :cfc=$cc.cheque :cfg=$cc.gentiane_papier :cfn=$cc.gentiane_numerique :cfv=$cc.ventes :cfa=$cc.adhesions :cfh=$cc.achats :cfp=$cc.projet
+		:cff=$cc.fournisseurs :corr=$sel.correspondances}}
+		{{:save key="config" compta=$cfg|json_decode}}
+	{{/select}}
+	{{:assign achats=$sel.liste|json_decode}}
+	{{#foreach from=$achats item="a"}}
+		{{:assign libelle="Roue solidaire — %s — %s"|args:$per.titre:$a.nom}}
+		{{:assign refa="RS-%d-%s"|args:$per.id:$a.gid}}
+		{{:api method="POST" path="accounting/transaction" id_year=$a.id_year date=$a.date type="DEBT" amount=$a.montant debit=$cc.achats credit=$a.compte
+			id_project=$prj.id label=$libelle reference=$refa notes="Facture du producteur — écriture créée par le module Roue solidaire." assign="tra"}}
+		{{if $tra.id}}
+			{{* relu dans la base à chaque producteur : :save ne fusionne qu'au premier niveau *}}
+			{{#select json_patch(COALESCE(json_extract(pp.document, '$.compta_achats'), json_object()),
+				json_object(:gk, json_object('ecriture', :tid, 'montant', :mt, 'date', :dt, 'compte', :cpte, 'le', :le, 'par', :par))) AS maj
+				FROM module_data_roue_solidaire AS pp WHERE pp.id = :peridb;
+				:gk=$a.gid :tid=$tra.id|intval :mt=$a.montant :dt=$a.date :cpte=$a.compte :le=$quand :par=$moi._name :peridb=$per.id|intval}}
+				{{:save id=$per.id compta_achats=$maj|json_decode}}
+			{{/select}}
+		{{/if}}
+	{{/foreach}}
+	{{:redirect url="./compta.html?periode=%d&ok=achats"|args:$per.id}}
+{{/form}}
+{{/if}}
+
+{{:admin_header title="Passer en compta — %s"|args:$per.titre}}
+{{:include file="_style.html"}}
+<div class="rs">
+{{:include file="_menu_periode.html" per=$per actif="commandes"}}
+
+{{if !$cpt.ok}}
+	<p class="block alert" style="clear: both;">Cette page est réservée aux <strong>administrateurs</strong> de Paheko qui ont aussi le droit
+	d'<strong>écrire en comptabilité</strong> (le trésorier, par exemple).</p>
+{{else}}
+
+{{if $_GET.ok == "ventes"}}<p class="block confirm" style="clear: both;">Écriture des encaissements créée dans la comptabilité
+	(<a href="{{$admin_url}}acc/transactions/details.php?id={{$_GET.ecr|intval}}" target="_blank">voir l'écriture n° {{$_GET.ecr|intval}}</a>).</p>{{/if}}
+{{if $_GET.ok == "achats"}}<p class="block confirm" style="clear: both;">Achats enregistrés en dettes fournisseurs (voir la liste ci-dessous).</p>{{/if}}
+{{if $_GET.ok == "reglages"}}<p class="block confirm" style="clear: both;">Réglages enregistrés.</p>{{/if}}
+{{:form_errors}}
+
+<p class="help" style="clear: both;">Cette page crée des écritures dans la <strong>comptabilité de Paheko</strong>, après votre vérification.
+	Rien n'est jamais passé deux fois : chaque encaissement et chaque producteur passé est marqué.
+	Exercice utilisé : <strong>{{if $ex}}{{$ex.label}}{{else}}aucun exercice ouvert aujourd'hui !{{/if}}</strong>
+	— projet : <strong>{{if $prj}}{{$prj.label}} ({{$cc.projet}}){{else}}introuvable (code {{$cc.projet}}){{/if}}</strong>.</p>
+{{if $manquants}}<p class="block alert">Comptes introuvables dans le plan comptable de l'exercice : <strong>{{$manquants}}</strong>.
+	Corrigez-les dans « Réglages » en bas de la page.</p>{{/if}}
+
+<h3 class="rs-groupe">1. Encaissements à passer</h3>
+{{if !$v.nb}}
+	<p class="block help">Aucun encaissement en attente : tout ce qui a été encaissé pour cette période est déjà en comptabilité.</p>
+{{else}}
+	<p class="help">{{$v.nb}} mouvement(s) d'argent pas encore passé(s) (encaissements, compléments, sommes rendues).
+	L'écriture sera datée d'aujourd'hui.</p>
+	<table class="list" style="max-width: 46em;">
+		<thead><tr><th>Compte</th><th>Libellé</th><th class="rs-num">Débit</th><th class="rs-num">Crédit</th></tr></thead>
+		<tbody>
+		{{#select x.mode, CASE x.mode WHEN 'especes' THEN :ce WHEN 'cheque' THEN :cc WHEN 'gentiane_papier' THEN :cgp WHEN 'gentiane_numerique' THEN :cgn END AS code,
+			CASE WHEN x.t > 0 THEN replace(printf('%.2f', x.t), '.', ',') END AS debit,
+			CASE WHEN x.t < 0 THEN replace(printf('%.2f', -x.t), '.', ',') END AS credit
+			FROM (SELECT json_extract(e.value, '$.mode') AS mode,
+				round(TOTAL(CAST(json_extract(e.value, '$.m') AS REAL) + CAST(json_extract(e.value, '$.a') AS REAL)), 2) AS t
+				FROM module_data_roue_solidaire AS d, json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(e.value, '$.compta') IS NULL
+				GROUP BY json_extract(e.value, '$.mode')) AS x
+			WHERE abs(x.t) >= 0.005 ORDER BY 1;
+			:pid=$per.id :ce=$cc.especes :cc=$cc.cheque :cgp=$cc.gentiane_papier :cgn=$cc.gentiane_numerique}}
+			<tr><td><strong>{{$code}}</strong></td><td>Encaissements {{:include file="_paiement.html" mode=$mode}}</td>
+				<td class="rs-num">{{if $debit}}{{$debit}} €{{/if}}</td><td class="rs-num">{{if $credit}}{{$credit}} €{{/if}}</td></tr>
+		{{/select}}
+		{{#select CASE WHEN :tm > 0 THEN replace(printf('%.2f', :tm), '.', ',') END AS c1, CASE WHEN :tm < 0 THEN replace(printf('%.2f', -:tm), '.', ',') END AS d1,
+			CASE WHEN :ta > 0 THEN replace(printf('%.2f', :ta), '.', ',') END AS c2, CASE WHEN :ta < 0 THEN replace(printf('%.2f', -:ta), '.', ',') END AS d2,
+			abs(:ta) >= 0.005 AS avec_adh;
+			:tm=$v.tm :ta=$v.ta}}
+			<tr><td><strong>{{$cc.ventes}}</strong></td><td>Ventes Roue solidaire <span class="rs-aide">(projet {{$cc.projet}})</span></td>
+				<td class="rs-num">{{if $d1}}{{$d1}} €{{/if}}</td><td class="rs-num">{{if $c1}}{{$c1}} €{{/if}}</td></tr>
+			{{if $avec_adh}}<tr><td><strong>{{$cc.adhesions}}</strong></td><td>Adhésions prises avec les commandes <span class="rs-aide">(projet {{$cc.projet}})</span></td>
+				<td class="rs-num">{{if $d2}}{{$d2}} €{{/if}}</td><td class="rs-num">{{if $c2}}{{$c2}} €{{/if}}</td></tr>{{/if}}
+		{{/select}}
+		</tbody>
+	</table>
+	<form method="post" action="">
+		<input type="hidden" name="signature" value="{{$v.signature}}" />
+		<p class="submit">{{:button type="submit" name="passer_ventes" label="Créer cette écriture dans la comptabilité" shape="right" class="main"}}</p>
+	</form>
+{{/if}}
+
+<h3 class="rs-groupe">2. Achats aux producteurs (factures)</h3>
+<p class="help">Une « dette » par producteur : débit {{$cc.achats}}, crédit son compte fournisseur (401…). Indiquez le <strong>montant
+	et la date de la facture</strong> (le montant du bon de commande est proposé). Le règlement du producteur se fait ensuite
+	dans Paheko, comme d'habitude (« Régler cette dette »).</p>
+<form method="post" action="">
+<table class="list">
+	<thead><tr><th></th><th>Producteur</th><th class="rs-num">Bon de commande</th><th>Montant de la facture</th><th>Date de la facture</th><th>Compte fournisseur</th></tr></thead>
+	<tbody>
+	{{#foreach from=$per.groupes item="g"}}
+		{{#select replace(printf('%.2f', TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL) * CAST(json_extract(l.value, '$.prix_prod') AS REAL))), '.', ',') AS bon,
+			TOTAL(CAST(json_extract(l.value, '$.qte') AS REAL)) > 0 AS commande,
+			(SELECT json_extract(ca.value, '$.ecriture') FROM json_each(:perdoc, '$.compta_achats') AS ca WHERE ca.key = :gid) AS deja,
+			(SELECT replace(printf('%.2f', CAST(json_extract(ca.value, '$.montant') AS REAL)), '.', ',') FROM json_each(:perdoc, '$.compta_achats') AS ca WHERE ca.key = :gid) AS deja_mt,
+			(SELECT strftime('%d/%m/%Y', json_extract(ca.value, '$.date')) FROM json_each(:perdoc, '$.compta_achats') AS ca WHERE ca.key = :gid) AS deja_dt,
+			COALESCE(json_extract(:four, '$.' || json_quote(lower(trim(:gnom)))),
+				(SELECT a.code FROM acc_accounts AS a WHERE a.id_chart = :ch AND a.code LIKE '401%' AND lower(trim(a.label)) = lower(trim(:gnom)) LIMIT 1),
+				(SELECT a.code FROM acc_accounts AS a WHERE a.id_chart = :ch AND a.code LIKE '401%' AND instr(lower(a.label), lower(trim(:gnom))) > 0 LIMIT 1), '') AS compte
+			FROM module_data_roue_solidaire AS d, json_each(d.document, '$.lignes') AS l
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(l.value, '$.groupe') = :gid;
+			:pid=$per.id :gid=$g.id :gnom=$g.nom :perdoc=$per|json_encode :four=$cc.fournisseurs :ch=$ex.id_chart|intval}}
+			{{if $commande}}
+			<tr>
+				{{if $deja}}
+					<td></td><th>{{$g.nom}}</th><td class="rs-num">{{$bon}} €</td>
+					<td colspan="3"><span class="rs-badge rs-bio">passé</span> {{$deja_mt}} € — facture du {{$deja_dt}} —
+						<a href="{{$admin_url}}acc/transactions/details.php?id={{$deja|intval}}" target="_blank">écriture n° {{$deja|intval}}</a></td>
+				{{else}}
+					<td><input type="checkbox" name="ach[{{$g.id}}][passer]" id="f_ach_{{$g.id}}" value="1" /> <label for="f_ach_{{$g.id}}">passer</label></td>
+					<th>{{$g.nom}}</th><td class="rs-num">{{$bon}} €</td>
+					<td><input type="text" name="ach[{{$g.id}}][montant]" value="{{$bon}}" size="8" inputmode="decimal" /> €</td>
+					<td><input type="date" name="ach[{{$g.id}}][date]" value="{{$aujourdhui}}" /></td>
+					<td><input type="text" name="ach[{{$g.id}}][compte]" value="{{$compte}}" size="9" list="rs-401" placeholder="401…" /></td>
+				{{/if}}
+			</tr>
+			{{/if}}
+		{{/select}}
+	{{/foreach}}
+	</tbody>
+</table>
+<datalist id="rs-401">
+	{{#select a.code, a.label FROM acc_accounts AS a WHERE a.id_chart = :ch AND a.code LIKE '401%' ORDER BY a.code; :ch=$ex.id_chart|intval}}
+		<option value="{{$code}}">{{$code}} — {{$label}}</option>
+	{{/select}}
+</datalist>
+<p class="submit">{{:button type="submit" name="passer_achats" label="Créer les dettes des producteurs cochés" shape="right" class="main"}}</p>
+</form>
+
+<details style="margin-top: 2em;">
+	<summary><strong>Réglages</strong> : comptes et projet utilisés</summary>
+	<form method="post" action="">
+	<fieldset>
+		<dl>
+			<dt><label for="f_c1">Caisse espèces</label></dt><dd><input type="text" name="especes" id="f_c1" value="{{$cc.especes}}" size="10" /></dd>
+			<dt><label for="f_c2">Chèques à encaisser</label></dt><dd><input type="text" name="cheque" id="f_c2" value="{{$cc.cheque}}" size="10" /></dd>
+			<dt><label for="f_c3">Caisse Gentiane papier</label></dt><dd><input type="text" name="gentiane_papier" id="f_c3" value="{{$cc.gentiane_papier}}" size="10" /></dd>
+			<dt><label for="f_c4">Compte Gentiane numérique</label></dt><dd><input type="text" name="gentiane_numerique" id="f_c4" value="{{$cc.gentiane_numerique}}" size="10" /></dd>
+			<dt><label for="f_c5">Ventes de marchandises</label></dt><dd><input type="text" name="ventes" id="f_c5" value="{{$cc.ventes}}" size="10" /></dd>
+			<dt><label for="f_c6">Adhésions (cotisations)</label></dt><dd><input type="text" name="adhesions" id="f_c6" value="{{$cc.adhesions}}" size="10" /></dd>
+			<dt><label for="f_c7">Achats de marchandises</label></dt><dd><input type="text" name="achats" id="f_c7" value="{{$cc.achats}}" size="10" /></dd>
+			<dt><label for="f_c8">Code du projet analytique</label></dt><dd><input type="text" name="projet" id="f_c8" value="{{$cc.projet}}" size="10" /></dd>
+		</dl>
+		<p class="help">Les comptes fournisseurs (401…) se choisissent producteur par producteur, ci-dessus ; le module retient le choix.</p>
+		<p class="submit">{{:button type="submit" name="reglages" label="Enregistrer les réglages" shape="right"}}</p>
+	</fieldset>
+	</form>
+</details>
+{{/if}}
+</div>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.43</p>
+{{:admin_footer}}

@@ -68,7 +68,20 @@
 ## Prochaine version
 - [x] Installé 0.35 → 0.39 sur le Paheko du Cri de l'œuf (01/12, OK) (paquet `roue_solidaire_maj_cri_v0.35_vers_v0.39.zip`).
 - [x] 0.40 : bouton « Modifier » sous « Voir » dans la liste des commandes (validée et installée sur les deux Paheko le 01/12).
-- [ ] **0.41 « Passer en compta »** (façon 2, réponses du trésorier dans `docs/etudes/compta_paheko.md`) : ventes 707 + adhésions 756 par caisse
+- [x] **0.41 → 0.43 « Passer en compta »** validée sur Andernach le 01/12 (0 h 45) (façon 2, réponses du trésorier dans `docs/etudes/compta_paheko.md`) : ventes 707 + adhésions 756 par caisse
   (530, 5112, 530GEN, 512GEN) à partir des mouvements non passés ; achats 607 / 401xx par producteur (montant et date de facture saisis) ;
   projet RS ; administrateurs seulement ; correspondance producteur → 401 dans Configurer.
 - [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches.
+
+## ▶ REPRENDRE ICI (arrêt le 01/12/2026 à 0 h 45, Norbert consulte le trésorier)
+- [ ] **Réponses du trésorier** :
+  1. Impayés : ajouter un bouton « Impayé — abandonner » sur la page d'une commande (retire du reste à encaisser, marque
+     « impayé » + date + qui, total des impayés de la période, aucune écriture) ?
+  2. Fin d'exercice : commandes de décembre payées en janvier → a) on reste « à l'encaissement » (simple, actuel) ou
+     b) créances clients (411) au 31/12, soldées au paiement ?
+  3. Qu'il essaie la page « Passer en compta » (sur Andernach ou avec Norbert) avant l'installation sur le Cri.
+- [ ] Installer 0.41 → 0.43 sur le Paheko du Cri de l'œuf (paquet cumulatif 0.40 → 0.43 à préparer : `compta.html` nouveau,
+  `commandes.html` et `commande.html` à remplacer) — après l'avis du trésorier.
+- [ ] Sur Andernach : supprimer les écritures d'essai créées par les tests de la page compta.
+- [ ] Vérifier sur le Cri que les comptes 401… sont bien proposés pour chaque producteur (libellé du compte = nom du producteur).
+- [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches, page compta (trésorier).

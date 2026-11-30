@@ -4,9 +4,10 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.40 validée par Norbert le 01/12/2026** (55 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.43 validée par Norbert le 01/12/2026** (56 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont en 0.40** (installée par Norbert sur les deux le 01/12 vers 0 h 20).
+  **Andernach est en 0.43 ; le Paheko du Cri de l'œuf en 0.40** (0.41 → 0.43 = « Passer en compta » : à installer sur le Cri
+  seulement après l'avis du trésorier ; paquet cumulatif 0.40 → 0.43 à préparer à la reprise).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -163,7 +164,24 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
 - Vue « Règlements et adhésions » : « Encaissé, par caisse », « Reste à encaisser, par mode annoncé », **« Journal des encaissements »**
   (0.39) ; fiches de retrait (vue par lieu, PDF) : « Déjà réglé : 40,00 € espèces le 08/12 ; … — reste 2,00 € » (0.39).
-- La compta (0.41) partira des mouvements pas encore passés (marquer chaque mouvement passé).
+- La compta (0.41) part des mouvements pas encore passés (chaque mouvement passé est marqué).
+
+## Passer en compta (0.41 → 0.43, validée le 01/12/2026 sur Andernach)
+- Page `compta.html?periode=` (bouton « Passer en compta (trésorier) » dans la vue « Règlements et adhésions »). Réservée aux
+  **administrateurs ET droit d'écriture en comptabilité** (`perm_accounting >= 2`), vérifié dans la page (refus poli sinon).
+- **Ventes** : une écriture `ADVANCED` datée du jour (= date de saisie) avec les mouvements **non passés** : débit/crédit net par caisse
+  (530 espèces, 5112 chèques, 530GEN Gentiane papier, 512GEN Gentiane numérique), crédit 707 (part commandes) et 756 (part adhésions),
+  `id_project` (projet RS) sur les lignes 7. Le formulaire porte une **signature** (nb|Σm|Σa) : si les encaissements ont changé, refus.
+  Après succès : chaque mouvement reçoit `compta` (n° d'écriture) et `compta_le`. Vérifiés AVANT l'appel : exercice ouvert à la date,
+  comptes présents dans le plan de l'exercice, projet.
+- **Achats** : une **dette** (`type="DEBT"`, débit 607 / crédit 401…) par producteur coché, **montant et date de la facture** saisis
+  (bon de commande proposé), compte 401 proposé d'après le libellé du compte (= nom du producteur), datalist des 401…, choix retenu dans
+  `config.compta.fournisseurs` ; noté dans la période : `compta_achats` = objet `{groupe: {ecriture, montant, date, compte, le, par}}`.
+- **Réglages** repliés en bas (codes des comptes + projet) → `config.compta` ; défauts = comptes du trésorier du Cri.
+- Garde-fous : mouvement passé = plus annulable (« Annuler le dernier encaissement »), case « payé » grisée dans la liste, commande
+  impossible à supprimer ; journal : colonne « Compta » (n° d'écriture ou « à passer »).
+- Écritures vérifiées dans le code source de Paheko 1.3.19 (`API.php`, `Transaction::importForm`) : lignes `{account (code), debit, credit,
+  label, id_project}`, montants « 12.50 » acceptés, `{{:api}}` renvoie l'écriture (`id`).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
@@ -300,6 +318,16 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
   (`'{prenom}'` → `':p0'` → « 14 arguments supplied, but 7 required »). Écrire `char(123) || 'prenom' || char(125)`.
 - Ces deux contrôles sont dans `verif.py` (outil de Claude) depuis la 0.34.
 - `{{:http type="pdf" inline=…}}` accepte des filtres (`|args:`, `|regexp_replace:`) : c'est ainsi qu'on nomme les PDF.
+
+### Pièges découverts le 01/12/2026 (0.38 → 0.43)
+- **Pas de filtre `upper`** en Brindille (« Unknown modifier name: upper ») → `upper()` dans le SQL. Avant d'utiliser un filtre nouveau,
+  vérifier qu'il est déjà employé dans une page validée ou dans `Modifiers.php`.
+- **Table `acc_years`** : dans Paheko récent, colonne **`status`** (0 = ouvert, 1 = clos, 2 = verrouillé), plus de `closed`
+  (lire `migrations/1.3/schema.sql`, pas `1.3.0_schema.sql`).
+- **`{{:save}}` fusionne au premier niveau seulement** (`array_merge`) ; `from=` sert à enregistrer plusieurs lignes, pas un objet →
+  pour un objet imbriqué, relire le document en SQL, `json_patch`, puis `:save champ=…|json_decode`.
+- **Paramètres SQL sans chiffre** (`:ka`, pas `:a1`) : non prouvé que Brindille les accepte, et les outils de contrôle ne les voient pas.
+- `$_first` / `$_last` évités : compter avant la boucle.
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 

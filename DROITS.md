@@ -9,6 +9,7 @@ Principe : **refuser par défaut**. Chaque page vérifie elle-même les droits c
 | **Client ayant commandé** | lien `recu.html?c=<jeton de la commande>` (dans l'e-mail et à l'écran) | revoir / imprimer **sa** commande. Pas de modification ni d'annulation en ligne |
 | **Membre Paheko sans droit** | connecté, catégorie non cochée | rien : message « réservé aux bénévoles de la Roue solidaire » |
 | **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé) ; **lien vers la fiche membre** (la page de Paheko applique ses propres droits) ; **envoyer l'e-mail de rappel d'adhésion** (`rappel.html`) à un client dont l'adhésion est expirée ou absente ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; **modifier une commande** (`modifier.html`, 0.37) ; cocher « payé » ; supprimer une commande |
+| **Trésorier** (admin Paheko **et** écriture en comptabilité) | `perm_config` ou `perm_users` = 9 **et** `perm_accounting` ≥ 2 | **Passer en compta** (`compta.html`) : écriture des encaissements non passés, dettes producteurs, réglages des comptes |
 | **Administrateur Paheko** | `perm_users` ou `perm_config` = 9 | comme gestionnaire + page « Configurer » (catégories, activité d'adhésion, e-mails, **modèle du rappel d'adhésion**, lien vers l'import JSON) |
 
 Points de vigilance :
@@ -24,6 +25,11 @@ Points de vigilance :
   comme `commande.js` (rien de personnel) ; `gabarit.html` (CSV vierge) réservé aux gestionnaires.
 
 ## Historique
+
+- 01/12/2026 (v0.43 validée) : **nouvel accès** `compta.html` (passer en compta), réservé aux administrateurs ayant le droit d'écrire
+  en comptabilité (vérifié dans la page). `{{:api}}` écrit en compta avec les droits administrateur : montants recalculés côté serveur,
+  signature des totaux, comptes / exercice / projet vérifiés avant l'appel, rien passé deux fois. Côté gestionnaires : un encaissement
+  passé en compta n'est plus annulable, une commande qui en a n'est plus supprimable.
 
 - 01/12/2026 (v0.38 et v0.39 validées) : aucun nouvel accès. Encaisser / noter un rendu / annuler un encaissement : page d'une commande
   (gestionnaires, `_gestion.html`) ; montants calculés côté serveur (jamais repris du navigateur), mode vérifié dans la liste des 4 modes.
