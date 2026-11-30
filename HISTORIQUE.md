@@ -96,3 +96,7 @@
   existante suffit ; points à surveiller (règlement obligatoire, e-mail envoyé si saisi, prix ≥ coup de pouce, doublons,
   produits renommés, stock). **Décision : les bénévoles saisiront eux-mêmes les commandes avec « Saisir une commande papier »**
   (peu de commandes, « un exercice intéressant »). Pas de nouveau code.
+- Intégration au site WordPress : 3 options (bouton, lien fixe, iframe) → note PDF pour le webmaster, qui choisira.
+- Idée d'une borne de commande transportable pour le terrain : analysée (internet obligatoire, confidentialité entre personnes,
+  e-mail) ; pas de développement pour l'instant.
+- Photos des produits : 3 maquettes sur un canevas Design ; « séduisant, on garde l'idée pour plus tard ».

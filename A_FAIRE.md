@@ -39,5 +39,13 @@
 - [ ] Page « Icônes » pour les administrateurs : ajouter une icône en collant un tracé SVG (bibliothèque libre type Tabler, MIT) — proposée, non demandée
 - [ ] Nouvelles icônes à dessiner à la demande (ajouter dans `outils/icones.py`, puis `outils/gen_icones.py`)
 - [ ] Exporter les produits d'une période au format du gabarit (aller-retour tableur) — idée, non demandée
-- [ ] Photos des produits (vérifier ce que permet un module Paheko)
+- [ ] Photos des produits — **idée retenue pour plus tard** (30/11/2026). Maquettes sur le canevas Design
+  « Roue solidaire — photos des produits (propositions) » : https://claude.ai/artifact/R2pNj4DzdarBmphweYyQ31
+  (A vignette, B grande photo, C photo à la demande + photo du producteur ; préférence de Claude : C, ou A en chargement progressif).
+  Avant de coder : vérifier dans la doc Paheko l'envoi / l'affichage public d'images par un module ; photos réduites (~800 px,
+  < 100 Ko) ; facultatives (l'icône reste) ; accord des producteurs pour les photos de personnes.
+- [ ] Borne de commande transportable (idée du 30/11) : niveau 1 conseillé d'abord (QR code + tablette avec un·e bénévole) ;
+  page « borne » (retour au formulaire vide, e-mail facultatif) seulement si besoin réel.
+- [ ] Site WordPress : note pour le webmaster envoyée (bouton / lien fixe `commander.html` / iframe) — attendre son choix ;
+  si option 2 : v0.32 avec `commander.html` (redirige vers la période ouverte)
 - [ ] Lien éventuel avec la compta Paheko (recettes de la période)
