@@ -58,6 +58,6 @@
 - [ ] Borne de commande transportable (idée du 30/11) : niveau 1 conseillé d'abord (QR code + tablette avec un·e bénévole) ;
   page « borne » (retour au formulaire vide, e-mail facultatif) seulement si besoin réel.
 - [x] Site WordPress : **lien permanent retenu** (option 2) → `commander.html` en v0.35, validée sur Andernach le 30/11.
-- [x] 0.35 installée sur le Paheko du Cri de l'œuf (30/11). - [ ] Donner au webmaster le lien
+- [x] 0.35 installée sur le Paheko du Cri de l'œuf (30/11). - [x] Lien permanent envoyé au webmaster par Norbert (30/11, 22 h 20) : reste à le voir en place sur le site. Lien
   `https://le-cri-de-l-oeuf.garradin.eu/m/roue_solidaire/commander.html` (bouton « Copier le lien permanent » ;
   ⚠ la note PDF au webmaster contenait une faute dans l'adresse, « le-cri-de-loeuf »).
