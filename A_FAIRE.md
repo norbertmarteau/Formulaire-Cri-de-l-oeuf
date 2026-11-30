@@ -66,8 +66,9 @@
   ⚠ la note PDF au webmaster contenait une faute dans l'adresse, « le-cri-de-loeuf »).
 
 ## Prochaine version
-- [ ] Installer 0.35 → 0.39 sur le Paheko du Cri de l'œuf (paquet `roue_solidaire_maj_cri_v0.35_vers_v0.39.zip`).
-- [ ] **0.40 « Passer en compta »** (façon 2, réponses du trésorier dans `docs/etudes/compta_paheko.md`) : ventes 707 + adhésions 756 par caisse
+- [x] Installé 0.35 → 0.39 sur le Paheko du Cri de l'œuf (01/12, OK) (paquet `roue_solidaire_maj_cri_v0.35_vers_v0.39.zip`).
+- [ ] 0.40 : bouton « Modifier » sous « Voir » dans la liste des commandes (livrée le 01/12, à valider).
+- [ ] **0.41 « Passer en compta »** (façon 2, réponses du trésorier dans `docs/etudes/compta_paheko.md`) : ventes 707 + adhésions 756 par caisse
   (530, 5112, 530GEN, 512GEN) à partir des mouvements non passés ; achats 607 / 401xx par producteur (montant et date de facture saisis) ;
   projet RS ; administrateurs seulement ; correspondance producteur → 401 dans Configurer.
 - [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches.

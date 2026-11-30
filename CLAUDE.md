@@ -6,7 +6,7 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 Le dépôt contient :
 - `modules/roue_solidaire/` — le module, **version 0.39 validée par Norbert le 01/12/2026** (55 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach est en 0.39 ; le Paheko du Cri de l'œuf en 0.35** (paquet cumulatif 0.35 → 0.39 livré le 01/12 à 0 h 15, à installer).
+  **Andernach et le Paheko du Cri de l'œuf sont en 0.39** (Cri mis à jour par Norbert le 01/12 vers 0 h 15, « tout semble marcher »).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,

@@ -54,3 +54,4 @@
 ## Séance du 01/12/2026 (après minuit)
 - **0.38** (encaissements réels par commande : complément / rendu après modification, caisses exactes) et **0.39** (journal des encaissements, « Déjà réglé » sur les fiches) testées et **validées** par Norbert → `main`.
 - Paquet cumulatif 0.35 → 0.39 pour le Paheko du Cri de l'œuf.
+- 0 h 15 : Paheko du Cri de l'œuf passé de 0.35 à 0.39 par Norbert (« tout semble marcher »). 0.40 livrée : bouton « Modifier » dans la liste (demande de Norbert, qui change d'avis : liste un peu plus chargée accepté).
