@@ -112,3 +112,5 @@
 - Question des couleurs : la différence Andernach / Cri de l'œuf vient de la personnalisation de chaque Paheko, pas du module.
 - 30/11, 22 h : **couleurs inchangées** (le menu, les titres et les tableaux suivent la personnalisation de chaque Paheko) ; compta : on attend toujours le trésorier.
 - 30/11, 22 h 30 : modes d'emploi refaits en v0.35 à partir de 7 captures de Norbert (dont 2 d'Andernach pour le rappel) ; lien permanent envoyé au webmaster.
+- 30/11, 23 h : modifier une commande (bénévoles seulement, bouton sur la page d'une commande, liste inchangée), client prévenu par e-mail (case cochée d'office), possible après la date limite. Réponses du trésorier (compta façon 2, chèques 5112, adhésions encaissées avec la commande → 756, droits = administrateurs).
+- 30/11, 23 h 50 : Norbert, « à la place du trésorier » : une commande payée puis modifiée fausse le suivi de caisse → **encaissements réels** par commande (0.38) avant la compta (0.39).

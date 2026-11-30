@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.35 validée par Norbert le 30/11/2026** (54 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.37 validée par Norbert le 30/11/2026** (55 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont tous les deux en 0.35** (30/11 au soir).
+  **Andernach est en 0.37 ; le Paheko du Cri de l'œuf en 0.35** (la 0.37 n'y sera installée qu'avec la 0.38 « encaissements », décision du 30/11 à 23 h 50).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -169,7 +169,8 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - `type="commande"` : periode_id, jeton (récap public), numero, nom, prenom, email, tel, adhesion, creneau, paiement,
   lignes `[{produit_id, groupe, nom, conditionnement, precision, qte, prix, montant, prix_prod, qte_txt, prix_txt, montant_txt}]`,
   total, total_txt, commentaire, date, paye (0/1), paye_par, paye_le, rgpd, creneau_txt,
-  source (`papier` pour une saisie console, absent = en ligne), saisi_par, rappel_le, rappel_par (0.32) ; si « souhaite adhérer » : adh_adresse, adh_cp,
+  source (`papier` pour une saisie console, absent = en ligne), saisi_par, rappel_le, rappel_par (0.32), modifie_le, modifie_par,
+  modifs `[{le, par, avant, apres}]` (0.37) ; si « souhaite adhérer » : adh_adresse, adh_cp,
   adh_ville, adh_montant, adh_montant_txt.
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
@@ -183,10 +184,10 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 `index.html`, `config.html` (admin : catégories, activité d'adhésion, lien vers l'import JSON), `periode.html` (+ ?copie=),
 `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=), `reprendre.html` (reprendre un producteur),
 `import_tableur.html` (+ `import_tableur.js`, `gabarit.html` CSV, `gabarit_produits_roue_solidaire.ods`),
-`commandes.html` (tableaux de bord), `commande.html`, `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
+`commandes.html` (tableaux de bord), `commande.html` (+ bouton « Modifier la commande »), `modifier.html` (0.37 : modifier une commande, préremplie, historique `modifs`, e-mail « modifiée »), `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
 `completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu), `rappel.html` (rappel d'adhésion, 0.32).
 Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v4.tpl` + `_mail_nettoyage.html` (e-mail), `_paiement`, `_icone` / `_icones*`,
-`_polices`, `_logo_oeuf`, `_logos_partenaires`, `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
+`_polices`, `_logo_oeuf`, `_couverture_logos` (0.36, remplace `_logos_partenaires` : Halpades / Cri / SA Mont-Blanc puis 2 lignes), `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
 `_pastille_adhesion`, `_lien_fiche` (nom → fiche + bouton rappel), `_rappel_defaut` (modèle par défaut). (L'exemple de décembre `_exemple_decembre_*` a été retiré en 0.31.)
 
 ## Règle de livraison (demandée par Norbert le 30/11/2026) — À APPLIQUER À CHAQUE MODIFICATION

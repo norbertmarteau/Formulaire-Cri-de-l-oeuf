@@ -1,6 +1,6 @@
 {{*
 	Corps de l'e-mail récapitulatif (texte brut, que Paheko met aussi en page). Variables : per, numero, prenom, nom, lignes (JSON),
-	total, creneau, paiement, lien, adh_montant ; copie à l'équipe : copie=1, email, tel, source. Contact : « Configurer ».
+	total, creneau, paiement, lien, adh_montant, modifiee (0.37 : commande modifiée par un·e bénévole) ; copie à l'équipe : copie=1, email, tel, source. Contact : « Configurer ».
 	ATTENTION (piège Brindille/PHP) : un retour à la ligne placé JUSTE APRÈS une balise {{…}} est supprimé à l'envoi
 	(lignes recollées). Chaque ligne de ce fichier se termine donc par une ESPACE ; _mail_nettoyage.html retire ensuite ces espaces
 	et les lignes vides en trop. Les balises de contrôle ({{if}}, {{/if}}…) sont placées en début de ligne, jamais seules.
@@ -8,8 +8,9 @@
 Client·e : {{$prenom|raw}} {{$nom|raw}}{{if $email}} · {{$email|raw}}{{/if}}{{if $tel}} · {{$tel|raw}}{{/if}} 
 {{else}}Bonjour {{$prenom|raw}}, 
  
-Merci pour votre commande à la Roue solidaire ! 
-Voici votre récapitulatif.{{/if}} 
+{{if $modifiee}}Votre commande à la Roue solidaire a été modifiée. 
+Voici le récapitulatif à jour.{{else}}Merci pour votre commande à la Roue solidaire ! 
+Voici votre récapitulatif.{{/if}}{{/if}} 
  
 COMMANDE N° {{$numero}} — {{$per.titre|raw}} 
 {{$prenom|raw}} {{$nom|raw}} 

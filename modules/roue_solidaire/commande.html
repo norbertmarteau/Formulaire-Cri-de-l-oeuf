@@ -26,8 +26,14 @@
 <div class="rs">
 <p class="actions">
 	{{:linkbutton shape="left" label="Retour aux commandes" href="commandes.html?periode=%d"|args:$cmd.periode_id}}
+	{{:linkbutton shape="edit" label="Modifier la commande" href="modifier.html?id=%d"|args:$cmd.id}}
 </p>
 {{if $_GET.ok}}<p class="block confirm" style="clear: both;">Enregistré.</p>{{/if}}
+{{if $_GET.modif}}
+	<p class="block confirm" style="clear: both;">La commande a été modifiée{{if $cmd.email}} (le client est prévenu par e-mail si la case était cochée){{/if}}.
+	{{if $cmd.paye}}<br /><strong>Elle était déjà marquée payée</strong> : vérifiez s'il faut encaisser ou rendre une différence
+	(voir « Modifications » plus bas).{{/if}}</p>
+{{/if}}
 {{:form_errors}}
 </div>
 
@@ -67,5 +73,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.32</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.37</p>
 {{:admin_footer}}

@@ -8,7 +8,7 @@ Principe : **refuser par défaut**. Chaque page vérifie elle-même les droits c
 | **Public — lien permanent** | `commander.html` (sans paramètre) | rien d'autre qu'une **redirection** vers `public.html?p=` de la période ouverte (avant la date limite), ou la page « Pas de commande en cours » (téléphone / e-mail de contact de l'asso) ; aucune donnée personnelle |
 | **Client ayant commandé** | lien `recu.html?c=<jeton de la commande>` (dans l'e-mail et à l'écran) | revoir / imprimer **sa** commande. Pas de modification ni d'annulation en ligne |
 | **Membre Paheko sans droit** | connecté, catégorie non cochée | rien : message « réservé aux bénévoles de la Roue solidaire » |
-| **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé) ; **lien vers la fiche membre** (la page de Paheko applique ses propres droits) ; **envoyer l'e-mail de rappel d'adhésion** (`rappel.html`) à un client dont l'adhésion est expirée ou absente ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; cocher « payé » ; supprimer une commande |
+| **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé) ; **lien vers la fiche membre** (la page de Paheko applique ses propres droits) ; **envoyer l'e-mail de rappel d'adhésion** (`rappel.html`) à un client dont l'adhésion est expirée ou absente ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; **modifier une commande** (`modifier.html`, 0.37) ; cocher « payé » ; supprimer une commande |
 | **Administrateur Paheko** | `perm_users` ou `perm_config` = 9 | comme gestionnaire + page « Configurer » (catégories, activité d'adhésion, e-mails, **modèle du rappel d'adhésion**, lien vers l'import JSON) |
 
 Points de vigilance :
@@ -24,6 +24,11 @@ Points de vigilance :
   comme `commande.js` (rien de personnel) ; `gabarit.html` (CSV vierge) réservé aux gestionnaires.
 
 ## Historique
+
+- 30/11/2026 (v0.37 validée) : **nouvel accès gestionnaires** `modifier.html?id=` (modifier une commande). Droit « gérer » vérifié par
+  `_gestion.html` ; id filtré (`intval`), commande et période rechargées côté serveur ; prix, quantités, créneau, règlement revérifiés et total
+  recalculé (plancher = coup de pouce, ou prix d'origine s'il était plus bas) ; jeton, numéro, date, source et « payé » inchangés ;
+  e-mail seulement à l'adresse de la commande. Côté client : aucun nouvel accès (récapitulatif toujours en lecture seule).
 
 - 30/11/2026 (v0.35 validée) : **nouvelle page publique** `commander.html` (lien permanent pour le site WordPress). Elle ne lit
   aucun paramètre et ne révèle que le jeton d'une période déjà ouverte (= son lien de commande, public par nature). Les périodes

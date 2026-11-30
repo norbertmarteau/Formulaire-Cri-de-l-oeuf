@@ -49,3 +49,4 @@
 - 22 h 30 : modes d'emploi refaits en **v0.35** (7 nouvelles captures de Norbert, noms floutés) : `docs/mode_emploi_benevoles_v0.35.pdf` (23 p.), `docs/comment_commander_clients_v0.35.pdf` (9 p.). Le Cri de l'œuf est passé en 0.35.
 - 22 h 20 : lien permanent `commander.html` envoyé au webmaster du Cri de l'œuf.
 - Fin de séance (« note dans GitHub ») : 0.35 sur les deux Paheko, modes d'emploi v0.35, couleurs inchangées ; en attente : trésorier (compta), lien sur le site WordPress, crochets du modèle de rappel sur le Cri.
+- 23 h 50 : **0.36** (logos de la couverture) et **0.37** (modifier une commande) **validées** sur Andernach → `main` (55 fichiers). Pas encore sur le Cri : attendre la 0.38 (encaissements réels, demandés par Norbert en se mettant à la place du trésorier).

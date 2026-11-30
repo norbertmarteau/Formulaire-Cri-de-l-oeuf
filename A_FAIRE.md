@@ -45,7 +45,10 @@
 - [ ] **Compta** (demande du trésorier) : étude faite (`docs/etudes/compta_paheko.md`) ; attendre les réponses du trésorier
   (7 questions + version de Paheko) ; puis récapitulatif comptable par période, puis bouton « Passer en compta »
   (PDF de l'étude envoyé au trésorier le 30/11 ; il penche pour la façon 2)
-- [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
+- [x] Modifier une commande côté gestion : v0.37 (validée le 30/11). Mode d'emploi à compléter (bouton « Modifier », FAQ « Je me suis trompé·e »).
+- [ ] **v0.38 encaissements** (validé par Norbert le 30/11, 23 h 50) : liste des encaissements par commande (montant, mode, date, qui),
+  complément / à rendre après modification d'une commande payée ; règlements et compteurs = encaissements réels ; puis compta en 0.39.
+  Installer 0.37 + 0.38 ensemble sur le Cri de l'œuf.
 - [ ] Effacement RGPD des coordonnées des clients après une période (bouton dans la console)
 - [ ] Page « Icônes » pour les administrateurs : ajouter une icône en collant un tracé SVG (bibliothèque libre type Tabler, MIT) — proposée, non demandée
 - [ ] Nouvelles icônes à dessiner à la demande (ajouter dans `outils/icones.py`, puis `outils/gen_icones.py`)

@@ -1,6 +1,6 @@
 {{*
 	Affichage d'une commande (utilisé par recu.html côté public et commande.html côté gestion).
-	Variables : cmd, per, public (vrai côté client).
+	Variables : cmd, per, public (vrai côté client). 0.37 : date de modification, contacts (Configurer), historique côté gestion.
 *}}
 <style>
 .rs-recap { max-width: 50em; }
@@ -26,6 +26,7 @@
 
 	<div class="infos">
 		<span class="lib">Passée le</span><span>{{$cmd.date|strftime:"%d/%m/%Y à %Hh%M"}}{{if $cmd.source == "papier"}} — bon papier{{if !$public && $cmd.saisi_par}}, saisi par {{$cmd.saisi_par}}{{/if}}{{/if}}</span>
+		{{if $cmd.modifie_le}}<span class="lib">Modifiée le</span><span>{{$cmd.modifie_le}}{{if !$public && $cmd.modifie_par}} par {{$cmd.modifie_par}}{{/if}}</span>{{/if}}
 		<span class="lib">Retrait</span><span>{{$cmd.creneau_txt}}</span>
 		<span class="lib">Règlement</span><span>{{:include file="_paiement.html" mode=$cmd.paiement}}, au moment du retrait
 			{{if !$public}} — {{if $cmd.paye}}<strong>payé</strong>{{if $cmd.paye_par}} (noté par {{$cmd.paye_par}} le {{$cmd.paye_le}}){{/if}}{{else}}<strong>pas encore payé</strong>{{/if}}{{/if}}</span>
@@ -55,6 +56,14 @@
 	</table>
 
 	{{if $cmd.commentaire}}<p><strong>Remarques :</strong> {{$cmd.commentaire}}</p>{{/if}}
-	{{if $public}}<p class="help">Pour toute modification ou annulation, contactez l'association.</p>{{/if}}
+	{{if $public}}
+		<p class="help"><strong>Une question, une modification, une annulation ?</strong> Contactez la Roue solidaire
+		{{if $module.config.contact_tel}} — téléphone : {{$module.config.contact_tel}}{{/if}}{{if $module.config.contact_email}} — e-mail : {{$module.config.contact_email}}{{/if}}.
+		Les bénévoles peuvent modifier votre commande.</p>
+	{{/if}}
+	{{if !$public && $cmd.modifs}}
+		<p class="help"><strong>Modifications</strong> :
+		{{#foreach from=$cmd.modifs item="m"}}<br />le {{$m.le}} par {{$m.par}} (total {{$m.avant}} € → {{$m.apres}} €){{/foreach}}</p>
+	{{/if}}
 	<p class="noprint"><button type="button" class="icn-btn" onclick="window.print();">Imprimer</button></p>
 </div>
