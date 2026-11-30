@@ -9,7 +9,7 @@
 
 ## v0.34 — validée le 30/11/2026
 - [x] Code envoyé sur `main` (53 fichiers) ; installée sur Andernach
-- [ ] Installer sur le Paheko du Cri de l'œuf (paquet 0.31 → 0.34) ; y rédiger le modèle de rappel avec **le lien d'adhésion du Cri de l'œuf**
+- [x] Installée sur le Paheko du Cri de l'œuf (paquet 0.31 → 0.34), tests OK (30/11/2026)
 - [ ] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf
 - [ ] Modes d'emploi à mettre à jour : lien vers la fiche, bouton « Envoyer un rappel » + réglage du modèle, noms des PDF,
   texte d'accueil (plus de points), cases à droite sur ordinateur, logo Biocoop
