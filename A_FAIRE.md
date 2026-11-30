@@ -27,8 +27,7 @@
 ## Installation ailleurs
 - [x] Installation sur le Paheko du Cri de l'œuf : faite par Norbert le 30/11/2026 (v0.15), le module fonctionne
 - [x] Export cumulatif 0.15 → 0.31 installé sur le Paheko du Cri de l'œuf (30/11/2026)
-- [ ] Vérifier sur le Cri de l'œuf que les 4 anciens fichiers sont supprimés (`panier.js`, `_lien.html`, `_exemple_decembre_2026_v2.html`, `_mail.tpl`)
-  et que la liste compte 50 fichiers
+- [x] Cri de l'œuf : 4 anciens fichiers supprimés, liste = 50 fichiers (vérifié par Norbert le 30/11/2026)
 
 ## Plus tard (idées / demandes)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
