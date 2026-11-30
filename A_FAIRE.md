@@ -11,8 +11,9 @@
 - [x] Code envoyé sur `main` (53 fichiers) ; installée sur Andernach
 - [x] Installée sur le Paheko du Cri de l'œuf (paquet 0.31 → 0.34), tests OK (30/11/2026)
 - [ ] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf
-- [ ] Modes d'emploi à mettre à jour : lien vers la fiche, bouton « Envoyer un rappel » + réglage du modèle, noms des PDF,
-  texte d'accueil (plus de points), cases à droite sur ordinateur, logo Biocoop
+- [x] Modes d'emploi mis à jour en v0.35 (30/11 au soir) : fiche membre, rappel d'adhésion + modèle, noms des PDF, texte d'accueil,
+  page de commande sur ordinateur, Biocoop, lien permanent. (Captures c03 erreur / c04 bas de page : encore l'ancienne mise en page ordinateur.)
+- [ ] Cri de l'œuf, Configurer › rappel d'adhésion : enlever les crochets autour de l'adresse du lien d'adhésion.
 - [x] Couleurs : **on ne bouge pas** (décision du 30/11 à 22 h) — chaque Paheko garde sa personnalisation.
 
 ## v0.31 — validée le 30/11/2026
@@ -57,7 +58,6 @@
 - [ ] Borne de commande transportable (idée du 30/11) : niveau 1 conseillé d'abord (QR code + tablette avec un·e bénévole) ;
   page « borne » (retour au formulaire vide, e-mail facultatif) seulement si besoin réel.
 - [x] Site WordPress : **lien permanent retenu** (option 2) → `commander.html` en v0.35, validée sur Andernach le 30/11.
-- [ ] Installer la 0.35 sur le Paheko du Cri de l'œuf, puis donner au webmaster le lien
+- [x] 0.35 installée sur le Paheko du Cri de l'œuf (30/11). - [ ] Donner au webmaster le lien
   `https://le-cri-de-l-oeuf.garradin.eu/m/roue_solidaire/commander.html` (bouton « Copier le lien permanent » ;
   ⚠ la note PDF au webmaster contenait une faute dans l'adresse, « le-cri-de-loeuf »).
-- [ ] Modes d'emploi : ajouter l'encadré « Lien permanent » de l'accueil (0.35).

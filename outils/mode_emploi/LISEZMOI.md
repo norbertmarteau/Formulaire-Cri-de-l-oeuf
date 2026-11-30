@@ -4,6 +4,7 @@
   Les captures d'origine de Norbert ne sont **pas** dans le dépôt (données personnelles).
 - `prepare.py` : recadrage + floutage + repères à partir des captures d'origine (chemins `/mnt/user-data/uploads/…` de la séance ;
   coordonnées en pixels « affichés », largeur 1974 / 2072 / 2318 selon la taille de la capture). À adapter pour de nouvelles captures.
+- `prepare_v035.py` : même chose pour les captures de la 0.35 (largeur 3378 px pour 1960 affichés) ; floute aussi les noms de test.
 - `gen.py` : texte des deux documents → `guide_benevoles.html` et `fiche_clients.html`.
 - `commun.css` : mise en page A4 (polices Londrina Solid / Open Sans, couleurs du catalogue).
 

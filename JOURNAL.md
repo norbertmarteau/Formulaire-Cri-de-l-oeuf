@@ -46,3 +46,4 @@
 - Soir : étude compta en PDF pour le trésorier (il penche pour la façon 2) ; 0.32 → 0.34 validée ; paquet 0.31 → 0.34 pour le Cri de l'œuf.
 - 21 h 15 : mise à jour du Paheko du Cri de l'œuf en 0.34 faite par Norbert, tests OK.
 - 21 h 50 : **0.35 validée** sur Andernach (« tout marche ») : lien permanent `commander.html` pour le site WordPress → `main` (54 fichiers).
+- 22 h 30 : modes d'emploi refaits en **v0.35** (7 nouvelles captures de Norbert, noms floutés) : `docs/mode_emploi_benevoles_v0.35.pdf` (23 p.), `docs/comment_commander_clients_v0.35.pdf` (9 p.). Le Cri de l'œuf est passé en 0.35.

@@ -10,7 +10,7 @@ B=lambda t:'<span class="btn">%s</span>'%t
 
 # ===================== GUIDE DES BÉNÉVOLES =====================
 g=couv("Mode d'emploi des bénévoles","La Roue solidaire — commandes en ligne à prix libre",
- "Le Cri de l'œuf · module « Roue solidaire » de Paheko · version 0.31 · décembre 2026")
+ "Le Cri de l'œuf · module « Roue solidaire » de Paheko · version 0.35 · décembre 2026")
 g+='''
 <h2>En bref</h2>
 <p>La Roue solidaire fonctionne par <b>périodes de vente</b> (en général une par mois). Pour chaque période, les bénévoles préparent
@@ -37,7 +37,7 @@ Il faut un <b>compte Paheko</b> dans une catégorie de membres autorisée (voir 
 <table class="cycle">
 <tr><td class="n">1</td><td class="q">Préparer</td><td>Créer la période (ou dupliquer la précédente), vérifier producteurs, produits, prix, lieux et créneaux, et la date limite.</td></tr>
 <tr><td class="n">2</td><td class="q">Ouvrir</td><td>Cocher « Commandes ouvertes ». Le lien public fonctionne jusqu'à la date limite.</td></tr>
-<tr><td class="n">3</td><td class="q">Diffuser</td><td>« Copier le lien de commande » et l'envoyer (mail, site, réseaux) avec le catalogue PDF. Imprimer quelques bons papier.</td></tr>
+<tr><td class="n">3</td><td class="q">Diffuser</td><td>« Copier le lien de commande » et l'envoyer (mail, réseaux) avec le catalogue PDF. Sur le site internet, le <b>lien permanent</b> mène tout seul à la période ouverte. Imprimer quelques bons papier.</td></tr>
 <tr><td class="n">4</td><td class="q">Suivre</td><td>Regarder les commandes arriver ; saisir les bons papier reçus.</td></tr>
 <tr><td class="n">5</td><td class="q">Commander aux producteurs</td><td>Après la date limite, imprimer ou envoyer les bons de commande producteurs (une page par producteur).</td></tr>
 <tr><td class="n">6</td><td class="q">Préparer les commandes</td><td>Imprimer le PDF de préparation de chaque lieu : quantités à apporter, puis une fiche par commande.</td></tr>
@@ -49,10 +49,12 @@ Il faut un <b>compte Paheko</b> dans une catégorie de membres autorisée (voir 
 <p>Connectez-vous à Paheko, puis cliquez sur la tuile <b>Roue solidaire</b> (ou sur « Roue solidaire » dans le menu de gauche).</p>
 '''+fig('b01_accueil_paheko',"L'accueil de Paheko : la tuile « Roue solidaire » (repère 1).",'moyen')+'''
 <p>La page d'accueil du module liste les <b>périodes de vente</b>, avec leur date limite, leur état et le nombre de commandes.</p>
-'''+fig('b02_accueil_module',"La liste des périodes.")+rep(
+'''+fig('b02_accueil_module',"L'accueil du module : le lien permanent et la liste des périodes.")+rep(
  B('Nouvelle période')+" : créer une période vide.",
  B('Configurer')+" : réglages (administrateurs seulement).",
- B('Copier le lien de commande')+" : le lien public à diffuser est copié ; il suffit de le coller dans un mail ou un message.",
+ B('Copier le lien permanent')+" : le lien à mettre <b>une fois pour toutes</b> sur le site internet (voir partie 5).",
+ "La période vers laquelle mène le lien permanent <b>en ce moment</b>, ou « aucune période ouverte ».",
+ B('Copier le lien de commande')+" : le lien de cette période est copié ; il suffit de le coller dans un mail ou un message.",
  B('Commandes')+" : la liste des commandes et les tableaux de bord.",
  B('Produits')+" : la liste des produits de la période.",
  B('Période')+" : titre, date limite, ouverture, lieux, producteurs.",
@@ -64,7 +66,7 @@ Il faut un <b>compte Paheko</b> dans une catégorie de membres autorisée (voir 
 et donne les liens utiles : <b>Commandes</b> (ouvertes ou closes), <b>Lien à diffuser</b>, <b>Documents</b> et <b>Outils</b>.</p>
 '''+fig('b03_periode_haut',"Le haut de la page Période.")+rep(
  "<b>Commandes ouvertes</b> : tant que la case n'est pas cochée, le lien public ne permet pas de commander. Après la <b>date limite</b>, les commandes se ferment toutes seules.",
- "<b>Texte d'accueil</b> : affiché en haut de la page de commande et dans le catalogue PDF. Chaque retour à la ligne est gardé ; **mot** s'écrit en gras.",
+ "<b>Texte d'accueil</b> : affiché en haut de la page de commande et dans le catalogue PDF. Un retour à la ligne passe à la ligne ; une <b>ligne vide</b> sépare deux paragraphes (plus besoin de mettre des points) ; une ligne qui commence par « - » fait une liste ; **mot** s'écrit en gras.",
  "<b>Lieux et créneaux</b> : une ligne par créneau (lieu, adresse, jour et heure). Les créneaux d'un même lieu sont regroupés pour la préparation. Pour retirer un créneau, videz le lieu ; « + Ajouter une ligne » pour en ajouter.")+fig('b04_periode_producteurs',"Le bas de la page Période : les producteurs.")+rep(
  "<b>Icône</b> : un petit dessin affiché devant le nom (page de commande, console, PDF).",
  "<b>Retirer</b> : le producteur disparaît de la période avec ses produits. Impossible si l'un de ses produits a déjà été commandé.",
@@ -108,8 +110,11 @@ Les cases <b>LOCAL</b>, <b>BIO</b> et <b>EN CONVERSION BIO</b> affichent une ét
 <h2 class="saut">5. Diffuser le lien et les documents</h2>
 <p>Dans le bloc en haut des pages de la période :</p>
 <ul>
-<li><b>Copier le lien de commande</b> : à coller dans un mail, sur le site ou les réseaux. Le lien reste le même pendant toute la période.</li>
-<li><b>Catalogue (PDF)</b> : le catalogue mis en page aux couleurs de l'association, avec les logos des partenaires. Il se met à jour tout seul quand on modifie un produit.</li>
+<li><b>Copier le lien de commande</b> : à coller dans un mail ou sur les réseaux. Le lien reste le même pendant toute la période.</li>
+<li><b>Copier le lien permanent</b> (accueil du module) : pour le <b>site internet</b> de l'association. Ce lien ne change jamais : il mène
+toujours à la période dont les commandes sont ouvertes (si deux périodes sont ouvertes, à celle dont la date limite arrive le plus tôt).
+Quand aucune période n'est ouverte, il affiche « Pas de commande en cours », avec le téléphone et l'e-mail de contact.</li>
+<li><b>Catalogue (PDF)</b> : le catalogue mis en page aux couleurs de l'association, avec les logos des partenaires (Fonds de dotation Biocoop compris). Il se met à jour tout seul quand on modifie un produit.</li>
 <li><b>Bon de commande papier (PDF)</b> : à imprimer pour les personnes qui ne commandent pas en ligne.</li>
 </ul>
 '''+fig('c08_bon_papier',"Le bon de commande papier (début de la première page).",'moyen')+'''
@@ -120,7 +125,9 @@ Les cases <b>LOCAL</b>, <b>BIO</b> et <b>EN CONVERSION BIO</b> affichent une ét
  "<b>Les chiffres clés</b> : nombre de commandes, total commandé, déjà encaissé, reste à encaisser, coût producteurs et bilan solidarité (total payé moins coût producteurs).",
  "<b>Les vues</b> : Commandes et paiements, Par produit, Par producteur, Par lieu (préparation), Règlements et adhésions, Imprimer.",
  "<b>Payé</b> : cocher la case quand la commande est réglée…",
- "… puis cliquer sur <b>Enregistrer les paiements cochés</b>.")+'''
+ "… puis cliquer sur <b>Enregistrer les paiements cochés</b>.",
+ "Un <b>nom en bleu</b> est un lien vers la <b>fiche membre</b> Paheko de la personne (quand son e-mail correspond à un membre).",
+ "« ✉ rappel envoyé le … » : un rappel d'adhésion a déjà été envoyé (voir plus bas).")+'''
 <p>La colonne <b>Adhésion</b> montre ce que la personne a déclaré et, en dessous, ce qu'en dit Paheko aujourd'hui (pastille « Paheko : à jour »).
 Une commande saisie à partir d'un bon papier porte l'étiquette <b>papier</b>. Le bouton <b>Voir</b> ouvre la commande.</p>
 <h3>Une commande</h3>
@@ -137,6 +144,17 @@ En bas : les adhésions déclarées et l'état dans Paheko (recherche par l'adre
 « E-mail non trouvé » ne veut pas dire « pas adhérent·e » : la personne a peut-être une autre adresse dans Paheko.<br/>
 Ces informations restent dans la console : la personne qui commande ne les voit jamais.</div>
 
+<h3 style="page-break-before: always">Envoyer un rappel d'adhésion</h3>
+<p>Quand Paheko indique que l'adhésion d'une personne est <b>expirée</b> ou absente, un bouton <b>✉ Envoyer un rappel</b> apparaît sous son nom.</p>
+'''+fig('b10b_bouton_rappel',"Le bouton « Envoyer un rappel » (1) ; une fois le rappel envoyé, la date s'affiche à sa place.",'petit')+'''
+<p>Le bouton ouvre un <b>aperçu</b> du message, déjà rempli avec le prénom, la période et les coordonnées de contact.
+Rien ne part tant qu'on n'a pas cliqué sur « Envoyer ce rappel ».</p>
+'''+fig('b20_rappel',"L'aperçu du rappel (capture faite sur le Paheko d'essai : le lien d'adhésion y est différent).")+rep(
+ "L'état de l'adhésion dans Paheko aujourd'hui.",
+ "Le message tel qu'il sera reçu. Il part à l'adresse de la <b>fiche membre</b> Paheko, pas à une adresse tapée à la main.",
+ "<b>Envoyer ce rappel</b> : la date et le nom de la personne qui l'a envoyé sont notés.")+'''
+<p>Le texte du message se règle dans <b>Configurer</b> (partie 11).</p>
+
 <h2 class="saut">7. Saisir une commande papier</h2>
 <p>Bloc du haut › Outils › <b>+ Saisir une commande papier</b>. On recopie le bon papier : coordonnées, adhésion, lieu de retrait, puis quantité
 et prix pour chaque produit. Les prix sont contrôlés comme en ligne (pas en dessous du coup de pouce). La saisie reste possible
@@ -152,6 +170,8 @@ et prix pour chaque produit. Les prix sont contrôlés comme en ligne (pas en de
  "<b>PDF de ce lieu</b> : seulement le lieu choisi.")+'''
 <p>Le PDF d'un lieu commence par les <b>quantités totales à apporter</b> sur ce lieu, puis donne <b>une fiche par commande</b>
 (nom, montant, mode de règlement, « payé » ou « à encaisser », lieu et créneau de retrait).</p>
+<p>Les PDF téléchargés portent un <b>nom clair</b>, avec la période, le document, le lieu ou le producteur, la date et l'heure,
+par exemple <code>RS_Decembre-2026_preparation_Teppes_2026-12-05_09-30.pdf</code> : plus de risque de mélanger deux versions.</p>
 '''+fig('b13_pdf_preparation',"Les fiches de préparation (PDF).",'moyen')+rep(
  "<b>Préparé</b> : cocher au moment de préparer le colis.",
  "<b>Remis</b> : cocher quand le produit est remis à la personne.")+'''
@@ -178,7 +198,8 @@ déjà remplie avec les lieux, les créneaux et les producteurs. <b>Rien n'est c
 <p>Enregistrez, puis vérifiez les prix et le stock dans l'onglet <b>Produits</b>. Quand tout est prêt : revenez dans « Période »,
 cochez « Commandes ouvertes », enregistrez, puis diffusez le <b>nouveau</b> lien.</p>
 <div class="encadre"><b class="titre">Attention</b>
-Chaque période a son propre lien. Le lien du mois précédent ne permet plus de commander une fois sa date limite passée.</div>
+Chaque période a son propre lien de commande : le lien du mois précédent ne permet plus de commander une fois sa date limite passée.
+Le <b>lien permanent</b> du site internet, lui, suit tout seul : il mènera à la nouvelle période dès que ses commandes seront ouvertes.</div>
 
 <h2>11. Réglages (administrateurs)</h2>
 <p>Accueil du module › <b>Configurer</b>. Cette page est réservée aux administrateurs de Paheko.</p>
@@ -186,6 +207,12 @@ Chaque période a son propre lien. Le lien du mois précédent ne permet plus de
  "<b>Qui peut gérer</b> : cocher les catégories de membres autorisées à utiliser la console. Les administrateurs de Paheko ont toujours tous les droits.",
  "<b>Activité d'adhésion</b> : l'activité Paheko qui compte comme adhésion (ex. « Adhésion annuelle ») ; elle sert aux pastilles d'adhésion.",
  "<b>E-mail de confirmation</b> : téléphone et e-mail de contact écrits en bas du message, et l'adresse qui reçoit une copie de chaque commande. Cette adresse doit être celle d'une <b>fiche membre</b> de Paheko, sinon la copie n'est pas envoyée (le cadre vert le confirme).")+'''
+<p>Plus bas sur la même page, le modèle de l'<b>e-mail de rappel d'adhésion</b> :</p>
+'''+fig('b19_config_rappel',"Le modèle du rappel d'adhésion, dans Configurer.")+rep(
+ "<b>Objet du message</b>.",
+ "<b>Texte du message</b>. Les mots entre accolades sont remplacés automatiquement : {prenom}, {nom}, {periode}, {telephone}, {email_contact}. Pour un lien, écrire l'adresse complète (https://…), sans crochets.",
+ "Un cadre jaune prévient s'il reste des <b>crochets [ ]</b> : ils signalent un texte à compléter. Ici, il faut enlever les crochets autour de l'adresse du lien d'adhésion.",
+ "<b>Enregistrer</b>.")+'''
 
 <h2 class="saut">12. Questions fréquentes</h2>
 <div class="encadre"><b class="titre">« Je n'ai pas reçu l'e-mail de confirmation »</b>
@@ -198,6 +225,12 @@ C'est voulu : on ne peut pas payer moins que le prix coup de pouce. Le message i
 <div class="encadre"><b class="titre">Un produit n'est plus disponible</b>
 Indiquez un stock (le produit apparaîtra « épuisé » une fois le stock atteint) ou décochez « Proposé à la commande ».
 Un produit déjà commandé ne peut pas être supprimé.</div>
+<div class="encadre"><b class="titre">Une personne n'est pas à jour de son adhésion</b>
+Cliquez sur « ✉ Envoyer un rappel » sous son nom (onglet Commandes). Si Paheko ne trouve pas son e-mail, il n'y a pas de bouton :
+la personne a peut-être une autre adresse dans Paheko, ou pas de fiche ; voyez avec elle au moment du retrait.</div>
+<div class="encadre"><b class="titre">Le site affiche « Pas de commande en cours »</b>
+Le lien permanent ne trouve aucune période ouverte : vérifiez dans « Période » que « Commandes ouvertes » est cochée et que la date limite n'est pas passée.
+L'accueil du module indique vers quelle période mène le lien en ce moment.</div>
 <div class="encadre"><b class="titre">Les commandes sont closes alors qu'il reste du temps</b>
 Vérifiez dans « Période » que la case « Commandes ouvertes » est cochée et que la date limite est la bonne.</div>
 <div class="encadre"><b class="titre">Une icône manque</b>
@@ -214,8 +247,8 @@ c=couv("Comment commander ?","La Roue solidaire — commande en ligne à prix li
 c+='''
 <h2>Le principe</h2>
 <p>La Roue solidaire, ce sont des <b>achats groupés</b> de produits locaux, organisés par l'association Le Cri de l'œuf.
-Pour participer, il faut <b>adhérer</b> à l'association. Il n'y a pas besoin de compte : on commande avec le <b>lien</b> diffusé par l'association
-(ou avec un bon papier).</p>
+Pour participer, il faut <b>adhérer</b> à l'association. Il n'y a pas besoin de compte : on commande avec le <b>lien</b> diffusé par l'association, ou
+depuis le <b>site internet</b> du Cri de l'œuf (ou avec un bon papier).</p>
 <p>Pour chaque produit, <b>vous choisissez votre prix</b>, entre trois repères :</p>
 <div class="prix">
 <div class="cdp"><b>Prix coup de pouce</b>Le minimum, qui permet l'accès à toutes et tous.</div>
@@ -231,12 +264,13 @@ et aux producteurs d'être justement rémunérés.</p>
  "Vos <b>coordonnées</b> : nom, prénom et e-mail sont obligatoires (le récapitulatif vous est envoyé par e-mail).",
  "Votre <b>adhésion</b> : à jour, pas sûr·e, ou pas encore adhérent·e. Si vous souhaitez adhérer, on vous demande votre adresse et le montant de votre adhésion (à prix libre, réglé à part).")+'''
 <p>Choisissez ensuite le <b>lieu et le créneau</b> où vous récupérerez votre commande.</p>
+<p>Si la page indique « <b>Pas de commande en cours</b> », c'est qu'aucune vente n'est ouverte : revenez quand la prochaine sera annoncée.</p>
 
 <h2 class="saut">2. Choisir vos produits</h2>
-'''+fig('c02_produits',"Les produits, rangés par producteur.",'moyen')+rep(
+'''+fig('c02_produits',"Les produits, rangés par producteur (sur un ordinateur).",'moyen')+rep(
  "<b>Quantité</b> : le nombre de bouteilles, de kilos, de boîtes… selon le conditionnement indiqué en dessous (ex. « × 1 kg »).",
  "<b>Votre prix</b> par unité : à partir du prix coup de pouce. Rien n'est proposé d'avance : c'est vous qui choisissez.",
- "Le montant de la ligne se calcule tout seul.",
+ "Le montant de la ligne se calcule tout seul, sous votre prix.",
  "<b>Votre panier</b>, en bas de l'écran : le total se met à jour au fur et à mesure. « détail » montre la liste.")+'''
 <p>Si un produit pose une question (par exemple une variété), répondez dans la case prévue. Un produit marqué « épuisé » ne peut plus être commandé.</p>
 '''+fig('c03_erreur',"Un prix sous le coup de pouce : la case devient rose (1) et un message indique le minimum (2).",'moyen')+'''
