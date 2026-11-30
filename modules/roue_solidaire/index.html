@@ -31,6 +31,45 @@
 		{{:assign nb_periodes=$cpt.n}}
 	{{/if}}
 
+	{{* 0.35 : lien permanent (commander.html) — même règle de choix que dans commander.html *}}
+	{{:assign perm=null}}
+	{{:assign nb_ouvertes=0}}
+	{{if $nb_periodes}}
+		{{#select COUNT(*) AS n,
+			(SELECT json_extract(q.document, '$.titre') FROM module_data_roue_solidaire AS q
+				WHERE json_extract(q.document, '$.type') = 'periode'
+				AND CAST(COALESCE(json_extract(q.document, '$.ouverte'), 0) AS INTEGER) = 1
+				AND COALESCE(json_extract(q.document, '$.jeton'), '') != ''
+				AND datetime('now', 'localtime') < datetime(replace(json_extract(q.document, '$.date_limite'), 'T', ' '))
+				ORDER BY datetime(replace(json_extract(q.document, '$.date_limite'), 'T', ' ')) ASC, q.id DESC LIMIT 1) AS titre
+			FROM module_data_roue_solidaire AS p
+			WHERE json_extract(p.document, '$.type') = 'periode'
+			AND CAST(COALESCE(json_extract(p.document, '$.ouverte'), 0) AS INTEGER) = 1
+			AND COALESCE(json_extract(p.document, '$.jeton'), '') != ''
+			AND datetime('now', 'localtime') < datetime(replace(json_extract(p.document, '$.date_limite'), 'T', ' '));}}
+			{{:assign .="perm"}}
+		{{/select}}
+	{{/if}}
+	<div class="rs-diffusion rs-permanent" style="border-radius: .4em; margin-top: 1em;">
+		<div class="rang">
+			<span class="lib">Lien permanent</span>
+			<span class="contenu">
+				<button type="button" class="rs-action rs-copier" data-lien="{{$root_url}}m/roue_solidaire/commander.html">Copier le lien permanent</button>
+				<a class="rs-action" href="commander.html" target="_blank">Ouvrir</a>
+				<span class="rs-aide">
+				{{if $perm.titre}}
+					mène en ce moment à : <strong>{{$perm.titre}}</strong>
+					{{if $perm.n > 1}}<br />⚠ {{$perm.n}} périodes sont ouvertes : le lien mène à celle dont la date limite arrive le plus tôt.{{/if}}
+				{{else}}
+					aucune période ouverte en ce moment : il affiche « Pas de commande en cours ».
+				{{/if}}
+				</span>
+			</span>
+		</div>
+		<p class="rs-aide" style="margin: .4em 0 0;">À mettre une fois pour toutes sur le site internet (bouton, menu…) : il mène toujours à la période
+		dont les commandes sont ouvertes, sans rien changer chaque mois.</p>
+	</div>
+
 	{{if !$nb_periodes}}
 		<div class="block help">
 			<p><strong>Aucune période pour l'instant.</strong></p>
@@ -97,5 +136,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.31</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.35</p>
 {{:admin_footer}}

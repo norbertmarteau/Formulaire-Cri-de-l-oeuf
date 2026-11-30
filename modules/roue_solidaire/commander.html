@@ -1,0 +1,58 @@
+{{*
+	LIEN PERMANENT (0.35), à mettre une fois pour toutes sur le site WordPress :
+	https://…/m/roue_solidaire/commander.html
+	Accessible SANS compte. Envoie vers la page de commande (public.html?p=JETON) de la période
+	OUVERTE dont la date limite n'est PAS passée ; s'il y en a plusieurs, celle dont la date limite arrive le plus tôt.
+	Sinon : message aimable « pas de commande en cours ».
+	Sécurité : aucun paramètre lu ; aucune donnée personnelle ; seul le jeton d'une période ouverte
+	(déjà public, c'est le lien de commande) peut apparaître dans la redirection.
+	La même règle de choix est reprise dans index.html (console) : les garder identiques.
+*}}
+{{:assign cible=null}}
+{{if $module.table}}
+	{{#select json_extract(document, '$.jeton') AS jeton
+		FROM module_data_roue_solidaire
+		WHERE json_extract(document, '$.type') = 'periode'
+		AND CAST(COALESCE(json_extract(document, '$.ouverte'), 0) AS INTEGER) = 1
+		AND COALESCE(json_extract(document, '$.jeton'), '') != ''
+		AND datetime('now', 'localtime') < datetime(replace(json_extract(document, '$.date_limite'), 'T', ' '))
+		ORDER BY datetime(replace(json_extract(document, '$.date_limite'), 'T', ' ')) ASC, id DESC
+		LIMIT 1;}}
+		{{:assign .="cible"}}
+	{{/select}}
+{{/if}}
+{{if $cible.jeton}}
+	{{:redirect url="./public.html?p=%s"|args:$cible.jeton}}
+{{/if}}
+
+{{:admin_header title="La Roue solidaire" layout="public"}}
+{{:include file="_style.html"}}
+<link rel="stylesheet" href="polices.css?v=0.21" />
+<style>
+.rs-attente { max-width: 40em; margin: 2em auto; font-family: "Open Sans", "DejaVu Sans", Arial, sans-serif;
+	background: #fff; border: 2px solid #ee7a2f; border-radius: .8em; overflow: hidden; }
+.rs-attente h2 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400; font-size: 1.6em;
+	background: #ee7a2f; color: #fff; margin: 0; padding: .5em 1em; letter-spacing: .01em; }
+.rs-attente .corps { padding: 1em 1.2em; }
+.rs-attente .corps p { margin: 0 0 .8em; }
+.rs-attente .contact { background: #fdf3d9; border-top: 1px solid #efd38a; padding: .7em 1.2em; }
+</style>
+
+<section class="rs-attente">
+	<h2>Pas de commande en cours</h2>
+	<div class="corps">
+		<p>Il n'y a pas de période de commande ouverte à la Roue solidaire en ce moment.</p>
+		<p>La prochaine vente sera annoncée par l'association. Revenez sur cette page à ce moment-là : elle vous mènera directement au formulaire de commande.</p>
+		<p>Merci et à bientôt !</p>
+	</div>
+	{{if $module.config.contact_tel || $module.config.contact_email}}
+	<div class="contact">
+		<strong>Une question ?</strong>
+		{{if $module.config.contact_tel}}<br />Téléphone : {{$module.config.contact_tel}}{{/if}}
+		{{if $module.config.contact_email}}<br />E-mail : {{$module.config.contact_email}}{{/if}}
+	</div>
+	{{/if}}
+</section>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.35</p>
+{{:admin_footer}}

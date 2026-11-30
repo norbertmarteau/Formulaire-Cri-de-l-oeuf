@@ -5,6 +5,7 @@ Principe : **refuser par défaut**. Chaque page vérifie elle-même les droits c
 | Qui | Comment il est reconnu | Ce qu'il peut faire |
 |---|---|---|
 | **Public** (client, sans compte) | lien `public.html?p=<jeton de la période>` | voir le catalogue de la période **ouverte** et avant la date limite, passer une commande, télécharger le catalogue PDF (`catalogue.html?p=`) et le **bon de commande papier vierge** (`bon_papier.html?p=`, sans aucune donnée personnelle) |
+| **Public — lien permanent** | `commander.html` (sans paramètre) | rien d'autre qu'une **redirection** vers `public.html?p=` de la période ouverte (avant la date limite), ou la page « Pas de commande en cours » (téléphone / e-mail de contact de l'asso) ; aucune donnée personnelle |
 | **Client ayant commandé** | lien `recu.html?c=<jeton de la commande>` (dans l'e-mail et à l'écran) | revoir / imprimer **sa** commande. Pas de modification ni d'annulation en ligne |
 | **Membre Paheko sans droit** | connecté, catégorie non cochée | rien : message « réservé aux bénévoles de la Roue solidaire » |
 | **Gestionnaire** | connecté + administrateur Paheko (membres ou configuration) **ou** catégorie cochée « Gérer » | périodes, producteurs (reprendre d'une période passée, retirer), produits (dupliquer, réordonner, icônes, import tableur), prix, créneaux, import JSON ; **voir l'état d'adhésion Paheko des clients** (à jour / expirée / sans adhésion / e-mail non trouvé) ; **lien vers la fiche membre** (la page de Paheko applique ses propres droits) ; **envoyer l'e-mail de rappel d'adhésion** (`rappel.html`) à un client dont l'adhésion est expirée ou absente ; voir toutes les commandes, tableaux de bord, export CSV, PDF bons de commande producteurs et préparation des commandes par lieu ; **saisir une commande papier** (`saisie.html`, même hors délai) ; cocher « payé » ; supprimer une commande |
@@ -23,6 +24,10 @@ Points de vigilance :
   comme `commande.js` (rien de personnel) ; `gabarit.html` (CSV vierge) réservé aux gestionnaires.
 
 ## Historique
+
+- 30/11/2026 (v0.35 validée) : **nouvelle page publique** `commander.html` (lien permanent pour le site WordPress). Elle ne lit
+  aucun paramètre et ne révèle que le jeton d'une période déjà ouverte (= son lien de commande, public par nature). Les périodes
+  fermées ou dont la date limite est passée restent invisibles.
 
 - 30/11/2026 (v0.34 validée) : **nouveaux accès** pour les gestionnaires :
   - lien du nom du client vers sa **fiche membre Paheko** (si son e-mail correspond à un membre) — c'est la page de Paheko,

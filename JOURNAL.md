@@ -45,3 +45,4 @@
 - Après-midi : intégration WordPress (note PDF au webmaster), borne de terrain, photos des produits (maquettes, pour plus tard), étude compta (`docs/etudes/`).
 - Soir : étude compta en PDF pour le trésorier (il penche pour la façon 2) ; 0.32 → 0.34 validée ; paquet 0.31 → 0.34 pour le Cri de l'œuf.
 - 21 h 15 : mise à jour du Paheko du Cri de l'œuf en 0.34 faite par Norbert, tests OK.
+- 21 h 50 : **0.35 validée** sur Andernach (« tout marche ») : lien permanent `commander.html` pour le site WordPress → `main` (54 fichiers).

@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.34 validée par Norbert le 30/11/2026** (53 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.35 validée par Norbert le 30/11/2026** (54 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont tous les deux en 0.34** (mise à jour du Cri de l'œuf faite et testée par Norbert le 30/11 au soir).
+  **Andernach est en 0.35 ; le Paheko du Cri de l'œuf en 0.34** (0.34 faite et testée par Norbert le 30/11 au soir ; 0.35 à installer : 2 fichiers).
 - `docs/mode_emploi_benevoles_v0.31.pdf` et `docs/comment_commander_clients_v0.31.pdf` — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -174,9 +174,10 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Quantité = nombre d'unités du conditionnement (bouteilles, kg, boîtes…) ; décimales acceptées (kg).
   Prix choisi = **prix unitaire** ; montant de la ligne = quantité × prix.
 
-## Pages (v0.34)
+## Pages (v0.35)
 
-Publiques (par jeton, jamais par id) : `public.html?p=` (commande + panier, script `commande.js`, polices `polices.css`),
+Publiques (par jeton, jamais par id) : `commander.html` (**lien permanent** du site WordPress, 0.35 : redirige vers la période ouverte avant
+sa date limite — la plus proche s'il y en a plusieurs — sinon « Pas de commande en cours » ; même règle dans l'encadré de `index.html`), `public.html?p=` (commande + panier, script `commande.js`, polices `polices.css`),
 `recu.html?c=` (récap imprimable), `catalogue.html?p=` (PDF) / `catalogue_web.html?p=`, `bon_papier.html?p=` (bon vierge PDF).
 Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, via `_gestion.html` ou `_droits.html` pour les PDF/CSV) :
 `index.html`, `config.html` (admin : catégories, activité d'adhésion, lien vers l'import JSON), `periode.html` (+ ?copie=),

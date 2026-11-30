@@ -97,6 +97,8 @@
   produits renommés, stock). **Décision : les bénévoles saisiront eux-mêmes les commandes avec « Saisir une commande papier »**
   (peu de commandes, « un exercice intéressant »). Pas de nouveau code.
 - Intégration au site WordPress : 3 options (bouton, lien fixe, iframe) → note PDF pour le webmaster, qui choisira.
+- 30/11 soir : Norbert retient le **lien permanent** (option 2) → `commander.html` (v0.35) : mène à la période ouverte
+  (avant la date limite ; si plusieurs : date limite la plus proche), sinon « Pas de commande en cours ». Encadré sur l'accueil de la console.
 - Idée d'une borne de commande transportable pour le terrain : analysée (internet obligatoire, confidentialité entre personnes,
   e-mail) ; pas de développement pour l'instant.
 - Photos des produits : 3 maquettes sur un canevas Design ; « séduisant, on garde l'idée pour plus tard ».
