@@ -11,7 +11,7 @@ et les liens publics en dépendent.
   sur l'ordinateur, puis dans le code du module « Ajouter » les fichiers **par lots de 15 maximum** (au-delà, les fichiers en trop
   sont ignorés sans message), et vérifier la liste après chaque lot :
   - lot 1 : `_catalogue.html`, `_connexion.html`, `_droits.html`, `_gestion.html`, `_icone.html`, `_icones.html`, `_icones_options.html`, `_icones_palette.html`, `_icones_select.html`, `_logo_oeuf.html`, `_logos_partenaires.html`, `_mail_nettoyage.html`, `_mail_v4.tpl`, `_menu_periode.html`, `_paiement.html`
-  - lot 2 :, `_pastille_adhesion.html`, `_pdf_style.html`, `_polices.html`, `_recap.html`, `_style.html`, `_texte_prix.html`, `_verif_adhesion.html`, `_verif_brut.html`, `bon_papier.html`, `bons_producteurs.html`, `catalogue.html`, `catalogue_web.html`, `commande.html`, `commande.js`
+  - lot 2 : `_pastille_adhesion.html`, `_pdf_style.html`, `_polices.html`, `_recap.html`, `_style.html`, `_texte_prix.html`, `_verif_adhesion.html`, `_verif_brut.html`, `bon_papier.html`, `bons_producteurs.html`, `catalogue.html`, `catalogue_web.html`, `commande.html`, `commande.js`
   - lot 3 : `commandes.html`, `completer_icones.html`, `config.html`, `export.html`, `gabarit.html`, `icon.svg`, `import.html`, `import_tableur.html`, `import_tableur.js`, `index.html`, `module.ini`, `periode.html`, `polices.css`, `preparation.html`, `produit.html`
   - lot 4 : `produits.html`, `public.html`, `recu.html`, `reprendre.html`, `saisie.html`
   - lot 5 (seul, en dernier) : `gabarit_produits_roue_solidaire.ods` — si Paheko le refuse, ce n'est pas grave (le .csv reste disponible)
