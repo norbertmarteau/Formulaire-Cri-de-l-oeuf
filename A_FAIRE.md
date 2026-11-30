@@ -2,7 +2,7 @@
 
 ## v0.15 — validée le 29/11/2026
 - [x] Code envoyé sur `main`
-- [ ] Texte d'accueil de décembre : vérifier « prix solidaire » → « prix soutien » (les points : voir v0.34)
+- [x] Texte d'accueil de décembre : vérifier « prix solidaire » → « prix soutien » (les points : voir v0.34)
 - [ ] Commandes de décembre (formulaire Framasoft) : saisie par les bénévoles avec « Saisir une commande papier »
   (laisser l'e-mail vide pour ne pas envoyer de confirmation ; règlement obligatoire ; prix ≥ coup de pouce ; repérer les doublons)
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
@@ -10,7 +10,7 @@
 ## v0.34 — validée le 30/11/2026
 - [x] Code envoyé sur `main` (53 fichiers) ; installée sur Andernach
 - [x] Installée sur le Paheko du Cri de l'œuf (paquet 0.31 → 0.34), tests OK (30/11/2026)
-- [ ] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf
+- [x] Retirer les lignes « . » du texte d'accueil de décembre (et de sa copie) sur le Cri de l'œuf — fait (capture du 30/11, 22 h)
 - [x] Modes d'emploi mis à jour en v0.35 (30/11 au soir) : fiche membre, rappel d'adhésion + modèle, noms des PDF, texte d'accueil,
   page de commande sur ordinateur, Biocoop, lien permanent. (Captures c03 erreur / c04 bas de page : encore l'ancienne mise en page ordinateur.)
 - [ ] Cri de l'œuf, Configurer › rappel d'adhésion : enlever les crochets autour de l'adresse du lien d'adhésion.
