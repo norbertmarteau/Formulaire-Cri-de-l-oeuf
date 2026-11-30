@@ -4,6 +4,8 @@
 - [x] Code envoyé sur `main`
 - [ ] Corriger le texte d'accueil de la période de décembre (et de sa copie) : retirer les lignes « . » devenues inutiles ;
   vérifier « prix solidaire » → « prix soutien »
+- [ ] Commandes de décembre (formulaire Framasoft) : saisie par les bénévoles avec « Saisir une commande papier »
+  (laisser l'e-mail vide pour ne pas envoyer de confirmation ; règlement obligatoire ; prix ≥ coup de pouce ; repérer les doublons)
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
 ## v0.31 — validée le 30/11/2026

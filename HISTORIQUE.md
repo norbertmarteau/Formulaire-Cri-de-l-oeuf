@@ -92,3 +92,7 @@
 - Captures iPhone (Andernach) ajoutées à la fiche clients ; capture de la page « Dupliquer » ajoutée au guide des bénévoles.
 - Remarque faite à Norbert : le texte d'accueil de décembre contient encore des lignes « . » (aération) devenues inutiles.
 - « note dans GitHub » : sources des modes d'emploi versées dans `outils/mode_emploi/` (captures floutées seulement).
+- 30/11 après-midi : Norbert rouvre la question des commandes de décembre (peur des bugs) → analyse sans code : la saisie papier
+  existante suffit ; points à surveiller (règlement obligatoire, e-mail envoyé si saisi, prix ≥ coup de pouce, doublons,
+  produits renommés, stock). **Décision : les bénévoles saisiront eux-mêmes les commandes avec « Saisir une commande papier »**
+  (peu de commandes, « un exercice intéressant »). Pas de nouveau code.
