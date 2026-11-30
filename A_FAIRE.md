@@ -23,7 +23,7 @@
 - [ ] Confirmer que Paheko accepte le fichier `gabarit_produits_roue_solidaire.ods` dans le code du module (sinon retirer son lien
   de `import_tableur.html` et garder le .csv)
 - [x] `sacs.html` n'est plus sur Andernach (vérifié par Norbert le 30/11/2026)
-- [ ] Mettre « version X.Y » à jour sur **toutes** les pages au prochain export complet (pieds disparates : 0.15 à 0.24)
+- [ ] Mettre « version X.Y » à jour sur **toutes** les pages au prochain export complet (pieds disparates : 0.15 à 0.31)
 - [ ] Petit bouton ▾ à côté du champ « Nouveau producteur » (ajouté par Paheko ?) : à vérifier s'il gêne
 - [ ] Page « Saisir une commande papier » : même présentation que la page client (bandeaux, cartes) si demandé
 - [ ] Vérification d'adhésion : pas dans l'export tableur (non demandé)
@@ -51,4 +51,3 @@
   page « borne » (retour au formulaire vide, e-mail facultatif) seulement si besoin réel.
 - [ ] Site WordPress : note pour le webmaster envoyée (bouton / lien fixe `commander.html` / iframe) — attendre son choix ;
   si option 2 : v0.32 avec `commander.html` (redirige vers la période ouverte)
-- [ ] Lien éventuel avec la compta Paheko (recettes de la période)
