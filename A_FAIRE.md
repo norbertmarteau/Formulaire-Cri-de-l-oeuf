@@ -14,8 +14,7 @@
 
 ## v0.29 — validée le 30/11/2026
 - [x] Code envoyé sur `main`
-- [ ] Sur chaque Paheko : fiche membre « Roue solidaire » (rouesolidaire@lecrideloeuf.net) + Configurer (téléphone, e-mail, copie)
-- [ ] Vérifier que la copie à l'équipe arrive bien (et que l'e-mail client reste lisible sur ordinateur et téléphone)
+- [x] Cri de l'œuf : fiche membre « Roue solidaire » + Configurer (téléphone, e-mail, copie) — copie reçue, e-mail lisible sur iPhone (30/11/2026)
 
 ## v0.24 — validée le 30/11/2026
 - [x] Code envoyé sur `main`
