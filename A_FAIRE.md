@@ -5,6 +5,11 @@
 - [ ] Corriger le texte d'accueil de la période de décembre (contient encore « prix solidaire », redit la page « Quels prix ? »)
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
+## v0.29 — validée le 30/11/2026
+- [x] Code envoyé sur `main`
+- [ ] Sur chaque Paheko : fiche membre « Roue solidaire » (rouesolidaire@lecrideloeuf.net) + Configurer (téléphone, e-mail, copie)
+- [ ] Vérifier que la copie à l'équipe arrive bien (et que l'e-mail client reste lisible sur ordinateur et téléphone)
+
 ## v0.24 — validée le 30/11/2026
 - [x] Code envoyé sur `main`
 - [ ] Confirmer que Paheko accepte le fichier `gabarit_produits_roue_solidaire.ods` dans le code du module (sinon retirer son lien
@@ -17,7 +22,8 @@
 ## Installation ailleurs
 - [x] Installation sur le Paheko du Cri de l'œuf : faite par Norbert le 30/11/2026 (v0.15), le module fonctionne
 - [ ] Quand les nouvelles demandes seront finalisées et validées sur Andernach : export pour le Cri de l'œuf = zip cumulatif depuis la v0.15 + `LISEZMOI.txt`
-  (penser : choisir l'activité « Adhésion annuelle » dans Configurer ; supprimer `panier.js`, `_lien.html`, `_exemple_decembre_2026_v2.html`)
+  (penser : choisir l'activité « Adhésion annuelle » et remplir l'e-mail de confirmation dans Configurer ; créer la fiche membre
+  « Roue solidaire » ; supprimer `panier.js`, `_lien.html`, `_exemple_decembre_2026_v2.html`, `_mail.tpl`, `sacs.html` s'il existe)
 
 ## Plus tard (idées / demandes)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)

@@ -1,0 +1,5 @@
+{{*
+	Nettoie le corps d'un e-mail (texte brut) avant l'envoi : retire les espaces en fin de ligne (voir _mail_v4.tpl) et ne garde
+	qu'UNE ligne vide entre deux blocs. Variable reçue : corps. Écrit le texte final.
+	S'utilise avec capture : {{:include file="_mail_nettoyage.html" corps=$corps capture="corps_mis"}}
+*}}{{#select trim(replace(replace(replace(replace(replace(replace(replace(replace(:cps, char(13), ''), char(9), ' '), '  ' || char(10), ' ' || char(10)), ' ' || char(10), char(10)), char(10) || char(10) || char(10), char(10) || char(10)), char(10) || char(10) || char(10), char(10) || char(10)), char(10) || char(10) || char(10), char(10) || char(10)), char(10) || char(10) || char(10), char(10) || char(10)), ' ' || char(10)) AS t; :cps=$corps}}{{$t|raw}}{{/select}}

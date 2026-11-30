@@ -230,6 +230,7 @@
 {{* ======================= PAR LIEU (préparation des commandes) ======================= *}}
 {{elseif $vue == "creneaux"}}
 	<p class="help">Les créneaux sont regroupés par lieu de distribution. Le PDF de chaque lieu contient les quantités à y apporter, puis une fiche par commande (avec cases à cocher) pour préparer les commandes.</p>
+	<p>{{:linkbutton shape="export" label="PDF : préparation de tous les lieux (tout imprimer d'un coup)" href="preparation.html?periode=%d&tout=1"|args:$per.id target="_blank"}}</p>
 	{{#select json_extract(value, '$.id') AS premier, json_extract(value, '$.lieu') AS lieu, json_extract(value, '$.adresse') AS adresse,
 		lower(trim(json_extract(value, '$.lieu'))) AS cle
 		FROM json_each(:cr) GROUP BY lower(trim(json_extract(value, '$.lieu'))) ORDER BY MIN(key);
@@ -336,5 +337,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.22</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.26</p>
 {{:admin_footer}}

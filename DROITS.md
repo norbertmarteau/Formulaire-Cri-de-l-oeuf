@@ -24,6 +24,10 @@ Points de vigilance :
 
 ## Historique
 
+- 30/11/2026 (v0.29 validée) : l'adresse `copie_email` (fiche membre, ex. rouesolidaire@lecrideloeuf.net) reçoit une copie de
+  chaque commande en ligne, **avec l'e-mail et le téléphone de la personne** (données déjà visibles des gestionnaires).
+  Réglage réservé aux administrateurs (Configurer). PDF de préparation global : réservé aux gestionnaires, comme le PDF par lieu.
+
 - 30/11/2026 (v0.24 validée) : **nouvel accès** — les gestionnaires voient l'état d'adhésion Paheko des clients (par e-mail),
   même sans droit de lecture des membres dans Paheko (état seulement). Choix de l'activité réservé aux administrateurs.
   Ajouts réservés aux gestionnaires : reprendre / retirer un producteur, import tableur. Import JSON déplacé dans Configurer (lien).

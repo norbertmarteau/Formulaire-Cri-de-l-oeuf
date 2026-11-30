@@ -1,31 +1,53 @@
 {{:http type="pdf" inline="preparation_commandes.pdf"}}{{*
 	PRÉPARATION DES COMMANDES (PDF) pour UN lieu de distribution : tous les créneaux de ce lieu.
-	preparation.html?periode=ID&cr=ID_D_UN_CRENEAU_DU_LIEU. Réservé aux gestionnaires (contient noms et téléphones).
+	preparation.html?periode=ID&cr=ID_D_UN_CRENEAU_DU_LIEU (un lieu) ou ?periode=ID&tout=1 (tous les lieux qui ont des commandes,
+	l'un après l'autre). Réservé aux gestionnaires (contient noms et téléphones).
 	1re page : quantités à apporter au lieu ; puis une fiche par commande, rangées par créneau puis par nom.
-*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}{{#select
-	(SELECT json_extract(value, '$.lieu') FROM json_each(:cr) WHERE json_extract(value, '$.id') = :c) AS lieu,
-	(SELECT json_extract(value, '$.adresse') FROM json_each(:cr) WHERE json_extract(value, '$.id') = :c) AS adresse,
-	(SELECT json_group_array(json_extract(value, '$.id')) FROM json_each(:cr)
-		WHERE lower(trim(json_extract(value, '$.lieu'))) = (SELECT lower(trim(json_extract(value, '$.lieu'))) FROM json_each(:cr) WHERE json_extract(value, '$.id') = :c)) AS ids;
-	:cr=$per.creneaux|json_encode :c=$_GET.cr}}{{:assign .="lieu"}}{{/select}}{{if !$lieu.lieu}}{{:error message="Lieu de distribution introuvable."}}{{/if}}<!DOCTYPE html>
+*}}{{:include file="_droits.html" keep="droits" capture="rien"}}{{if !$droits.gerer}}{{:error message="Accès réservé aux bénévoles de la Roue solidaire." code=403}}{{/if}}{{:assign per=null}}{{#load type="periode" id=$_GET.periode|intval}}{{:assign .="per"}}{{/load}}{{if !$per}}{{:error message="Période introuvable."}}{{/if}}{{:assign un_cr=$_GET.cr|trim}}{{if !$un_cr && !$_GET.tout}}{{:error message="Choisissez un lieu de distribution."}}{{/if}}{{#select json_group_array(json(x.o)) AS liste, COUNT(*) AS nb FROM (
+	SELECT json_object('lieu', json_extract(c.value, '$.lieu'), 'adresse', COALESCE(json_extract(c.value, '$.adresse'), ''),
+		'ids', (SELECT json_group_array(json_extract(c2.value, '$.id')) FROM json_each(:cr) AS c2
+			WHERE lower(trim(json_extract(c2.value, '$.lieu'))) = lower(trim(json_extract(c.value, '$.lieu'))))) AS o,
+		(SELECT COUNT(*) FROM module_data_roue_solidaire AS d
+			WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+			AND json_extract(d.document, '$.creneau') IN (SELECT json_extract(c3.value, '$.id') FROM json_each(:cr) AS c3
+				WHERE lower(trim(json_extract(c3.value, '$.lieu'))) = lower(trim(json_extract(c.value, '$.lieu'))))) AS n_cmd
+	FROM json_each(:cr) AS c
+	WHERE :uc = '' OR lower(trim(json_extract(c.value, '$.lieu'))) = (SELECT lower(trim(json_extract(value, '$.lieu'))) FROM json_each(:cr) WHERE json_extract(value, '$.id') = :uc)
+	GROUP BY lower(trim(json_extract(c.value, '$.lieu')))
+	HAVING :uc != '' OR n_cmd > 0
+	ORDER BY MIN(c.key)) AS x;
+	:cr=$per.creneaux|json_encode :uc=$un_cr :pid=$per.id}}{{:assign .="choix"}}{{/select}}{{if !$choix.nb}}{{if $un_cr}}{{:error message="Lieu de distribution introuvable."}}{{else}}{{:error message="Aucune commande à préparer pour cette période."}}{{/if}}{{/if}}{{:assign lieux=$choix.liste|json_decode}}<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<title>Préparation des commandes — {{$lieu.lieu}} — {{$per.titre}}</title>
+<title>Préparation des commandes — {{$per.titre}}</title>
 {{:include file="_pdf_style.html"}}
+<style>
+/* Fiche de commande (« papillon » à découper) : case « préparé » à gauche, case « remis » à droite, lignes numérotées et alternées */
+.commande { border: .45mm dashed #9bb57f; }
+.commande .retrait { font-size: 9pt; color: #b4501a; font-weight: 700; margin: .6mm 0 0; }
+table.fiche { width: 100%; border-collapse: collapse; margin-top: 1.8mm; }
+table.fiche th { font-size: 7pt; font-weight: 700; color: #666; text-transform: uppercase; padding: 0 1mm .8mm; border-bottom: .3mm solid #9bb57f; }
+table.fiche th.c, table.fiche td.c { width: 13mm; text-align: center; }
+table.fiche th.n, table.fiche td.n { width: 7mm; text-align: right; color: #888; font-size: 8.5pt; padding-right: 2mm; }
+table.fiche td { padding: 1.3mm 1mm; border-bottom: .25mm dotted #9bb57f; vertical-align: middle; }
+table.fiche tr:nth-child(even) td { background: #f2f6ec; }
+table.fiche .boite { display: inline-block; width: 4.2mm; height: 4.2mm; border: .4mm solid #444; border-radius: .7mm; background: #fff; }
+</style>
 </head>
 <body>
+{{#foreach from=$lieux item="L"}}
 <section class="page">
 	<div class="entete">
 		<div class="logo">{{:include file="_logo_oeuf.html"}}</div>
 		<div><div class="titre t1">PRÉPARATION DES COMMANDES</div><div class="titre t2">La Roue solidaire — {{$per.titre}}</div></div>
-		<div class="droite">édité le {{$now|date:"d/m/Y"}}</div>
+		<div class="droite">édité le {{$now|date:"d/m/Y"}}<br />version 0.26</div>
 	</div>
-	<h1 class="qui">{{$lieu.lieu}}</h1>
-	<p class="sous">{{$lieu.adresse}}
+	<h1 class="qui">{{$L.lieu}}</h1>
+	<p class="sous">{{$L.adresse}}
 	{{#select json_group_array(json_extract(value, '$.quand')) AS q FROM json_each(:cr)
 		WHERE json_extract(value, '$.id') IN (SELECT value FROM json_each(:ids));
-		:cr=$per.creneaux|json_encode :ids=$lieu.ids}}{{:assign .="quand"}}{{/select}}
+		:cr=$per.creneaux|json_encode :ids=$L.ids|json_encode}}{{:assign .="quand"}}{{/select}}
 	{{:assign liste_quand=$quand.q|json_decode}}
 	{{#foreach from=$liste_quand item="q"}}<br />{{$q}}{{/foreach}}</p>
 
@@ -45,7 +67,7 @@
 			GROUP BY json_extract(l.value, '$.produit_id'), lower(trim(COALESCE(json_extract(l.value, '$.precision'), '')))
 			ORDER BY (SELECT CAST(g.key AS INTEGER) FROM json_each(:gr) AS g WHERE json_extract(g.value, '$.id') = json_extract(l.value, '$.groupe')),
 				MIN(CAST(json_extract(l.value, '$.produit_id') AS INTEGER)), precision;
-			:pid=$per.id :ids=$lieu.ids :gr=$per.groupes|json_encode}}
+			:pid=$per.id :ids=$L.ids|json_encode :gr=$per.groupes|json_encode}}
 			<tr><td>{{$producteur}}</td><td><strong>{{$nom}}</strong> ({{$cond}})</td><td>{{$precision}}</td><td class="n"><strong>{{$qte}}</strong></td></tr>
 		{{/select}}
 		</tbody>
@@ -55,8 +77,8 @@
 <section class="page">
 {{#select json_extract(value, '$.id') AS cid, json_extract(value, '$.quand') AS quand FROM json_each(:cr)
 	WHERE json_extract(value, '$.id') IN (SELECT value FROM json_each(:ids)) ORDER BY key;
-	:cr=$per.creneaux|json_encode :ids=$lieu.ids}}
-	<h2 class="creneau">{{$lieu.lieu}} — {{$quand}}</h2>
+	:cr=$per.creneaux|json_encode :ids=$L.ids|json_encode}}
+	<h2 class="creneau">{{$L.lieu}} — {{$quand}}</h2>
 	{{#select d.id,
 		json_extract(d.document, '$.numero') AS numero,
 		json_extract(d.document, '$.nom') AS nom,
@@ -77,15 +99,25 @@
 			<span class="qui">N° {{$numero}} — {{$nom}} {{$prenom}}</span>{{if $tel}} · {{$tel}}{{/if}}
 			· {{$total}} € — {{:include file="_paiement.html" mode=$paiement}}
 			{{if $paye}}<span class="badge paye">payé</span>{{else}}<span class="badge encaisser">à encaisser</span>{{/if}}
-			<ul>
-			{{#foreach from=$ll item="l"}}
-				<li><span class="case"></span>{{$l.qte_txt}} × {{$l.nom}} ({{$l.conditionnement}}){{if $l.precision}} — <em>{{$l.precision}}</em>{{/if}}</li>
-			{{/foreach}}
-			</ul>
+			<div class="retrait">Retrait : {{$L.lieu}} — {{$quand}}</div>
+			<table class="fiche">
+				<thead><tr><th class="c">Préparé</th><th class="n"></th><th style="text-align: left;">Produit</th><th class="c">Remis</th></tr></thead>
+				<tbody>
+				{{#foreach from=$ll key="k" item="l"}}
+					<tr>
+						<td class="c"><span class="boite"></span></td>
+						<td class="n">{{"%d+1"|math:$k}}.</td>
+						<td><strong>{{$l.qte_txt}} ×</strong> {{$l.nom}} ({{$l.conditionnement}}){{if $l.precision}} — <em>{{$l.precision}}</em>{{/if}}</td>
+						<td class="c"><span class="boite"></span></td>
+					</tr>
+				{{/foreach}}
+				</tbody>
+			</table>
 			{{if $commentaire}}<p class="note">Remarque : {{$commentaire}}</p>{{/if}}
 		</div>
 	{{/select}}
 {{/select}}
 </section>
+{{/foreach}}
 </body>
 </html>

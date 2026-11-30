@@ -20,7 +20,10 @@
 | 30/11/2026 | 0.18 | testée | Correctif : « Configurer » ne s'ouvrait pas (`$droits` non transmis par `_gestion.html`) |
 | 30/11/2026 | 0.19–0.20 | testées | Page de commande : bandeau crème collant par producteur, cartes produits, prix producteur en gras, panier corrigé |
 | 30/11/2026 | 0.21–0.23 | testées | Reprendre un producteur / suggestions ; import tableur (.ods/.csv) + gabarit ; page client et bon papier aux couleurs du catalogue ; texte des prix ; sauts de ligne de l'accueil ; BIO/LOCAL/conversion sur le bon papier ; couverture : nouveau logo + 10 logos partenaires ; bloc sous les onglets en 4 lignes |
-| 30/11/2026 | 0.24 | **validée** par Norbert — code dans `modules/` | Case « Retirer » pour les producteurs (produits supprimés, refusé si commandés ; pas recopiés en duplication) ; suggestions visibles dans Safari |
+| 30/11/2026 | 0.24 | validée | Case « Retirer » pour les producteurs (produits supprimés, refusé si commandés ; pas recopiés en duplication) ; suggestions visibles dans Safari |
+| 30/11/2026 | 0.25–0.26 | testées | PDF de préparation : cases Préparé / Remis, lignes numérotées et alternées, « Retrait : … » sous le nom ; PDF global de tous les lieux |
+| 30/11/2026 | 0.27–0.28 | testées | E-mail de confirmation : contact en bas, copie à l'équipe (fiche membre), réglages dans Configurer ; 0.28 = fausse piste « Outlook » |
+| 30/11/2026 | 0.29 | **validée** par Norbert — code dans `modules/` | E-mail : vraie cause des lignes recollées (retour à la ligne après une balise), titres en majuscules, plus de traits |
 ## Séance du 29/11/2026 (soir)
 - v0.15 validée par Norbert et envoyée sur `main`.
 - Planche PDF des icônes (`docs/icones_roue_solidaire_v0.15.pdf`) et source des icônes (`outils/icones.py`) ajoutées.
@@ -30,3 +33,4 @@
 - Versions 0.16 à 0.24 livrées et testées sur Andernach ; **0.24 validée** → code sur `main` (50 fichiers).
 - Difficultés d'installation (pied « 0.4 » de l'accueil jamais mis à jour, lot de nouveaux fichiers absent) : voir les pièges dans `CLAUDE.md`.
 - Catalogue d'octobre 2026 (extrait de 3 pages, 2 producteurs) converti au format d'import : `donnees/catalogue_octobre_2026_extrait.json`.
+- Suite : 0.25 à 0.29 (préparation, e-mail) ; **0.29 validée** (« on garde cette version ») → `main` (51 fichiers).

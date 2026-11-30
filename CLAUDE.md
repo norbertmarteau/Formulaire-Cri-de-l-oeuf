@@ -4,7 +4,7 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.24 validée par Norbert le 30/11/2026** (50 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.29 validée par Norbert le 30/11/2026** (51 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
   (Le Paheko du Cri de l'œuf est encore en **0.15** : l'export cumulatif 0.15 → version finale reste à faire.)
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (4 lots de fichiers)
@@ -103,10 +103,20 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   Halpades, SA Mont-Blanc, DREETS, Mieux Manger Pour Tous, CCAS d'Annecy, CAF 74, Fondation Macif, Fondation Agir sa vie,
   Fonds Germes de la NEF, Agir pour se nourrir.
 
+### Suite du 30/11 (v0.25 → v0.29)
+- **PDF de préparation** : fiches (« papillons ») avec case **Préparé** (début de ligne) et **Remis** (fin de ligne), lignes
+  numérotées et alternées, « Retrait : lieu — créneau » sous le nom ; **PDF global** de tous les lieux (`preparation.html?tout=1`).
+- **E-mail de confirmation** (`_mail_v4.tpl` + `_mail_nettoyage.html`) : titres en majuscules, une ligne vide entre les blocs,
+  un produit par ligne, pas de traits ; en bas « UNE QUESTION… Téléphone / E-mail » (réglés dans Configurer :
+  `contact_tel`, `contact_email`) ; **copie** de chaque commande en ligne à `copie_email` (ex. rouesolidaire@lecrideloeuf.net),
+  **seulement si cette adresse est celle d'une fiche membre** (Paheko : une seule adresse externe par page).
+  Adresse de réponse : impossible à choisir (l'expéditeur est l'adresse de l'association dans Paheko) → écrite en clair.
+
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
 - `key="config"` (= `$module.config`) : `cats_gerer` (ids des catégories autorisées à gérer), `adh_service`
-  (id de l'activité Paheko qui compte comme adhésion ; 0 = pas de vérification).
+  (id de l'activité Paheko qui compte comme adhésion ; 0 = pas de vérification), `contact_tel`, `contact_email`,
+  `copie_email` (e-mail de confirmation).
 - `type="periode"` : titre, livraison (texte), date_limite (`AAAA-MM-JJTHH:MM`), ouverte (0/1), jeton (public),
   intro (Markdown), creneaux `[{id, lieu, adresse, quand}]` (un « lieu » = créneaux de même nom de lieu),
   groupes `[{id, nom, lieu, icone}]` (producteurs / catégories, dans l'ordre).
@@ -130,9 +140,9 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 `index.html`, `config.html` (admin : catégories, activité d'adhésion, lien vers l'import JSON), `periode.html` (+ ?copie=),
 `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=), `reprendre.html` (reprendre un producteur),
 `import_tableur.html` (+ `import_tableur.js`, `gabarit.html` CSV, `gabarit_produits_roue_solidaire.ods`),
-`commandes.html` (tableaux de bord), `commande.html`, `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
+`commandes.html` (tableaux de bord), `commande.html`, `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
 `completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu).
-Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail.tpl`, `_paiement`, `_icone` / `_icones*`,
+Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v4.tpl` + `_mail_nettoyage.html` (e-mail), `_paiement`, `_icone` / `_icones*`,
 `_polices`, `_logo_oeuf`, `_logos_partenaires`, `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /
 `_pastille_adhesion`, `_exemple_decembre_2026_v3.html` (catalogue de décembre en JSON).
 
@@ -218,6 +228,13 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail.t
 - Fichiers statiques du module (`.js`, `.css`) servis directement (`commande.js` fonctionne) ; mettre `?v=X.Y` dans l'adresse.
 - **Lire un tableur sans IA** : le navigateur lit le .ods (zip → `content.xml`, `DecompressionStream('deflate-raw')`) ou le .csv,
   puis envoie une liste JSON que le serveur revérifie entièrement. Excel : enregistrer en .ods ou .csv.
+
+- **E-mails (`{{:mail}}`)** : texte brut seulement (Paheko l'habille d'un en-tête avec les coordonnées de l'association) ;
+  **une seule adresse externe par page** (jusqu'à 10 adresses de membres) ; pas de `from` ni d'adresse de réponse ;
+  pas d'adresse web autre que celle de l'association dans un message externe (doc « modules-brindille-fonctions »).
+- **Un retour à la ligne placé JUSTE APRÈS une balise `{{…}}` est supprimé** (comme le `?>` de PHP) : dans un texte brut
+  (e-mail, CSV), terminer ces lignes par une **espace** puis nettoyer (`_mail_nettoyage.html`). Ce n'était PAS Outlook
+  (fausse piste de la 0.28).
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 

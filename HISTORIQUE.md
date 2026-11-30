@@ -75,3 +75,9 @@
 - Frustration à l'installation (versions qui « ne changent pas ») ; Norbert a proposé de me laisser la main : impossible
   (navigateur intégré refusé par Paheko.cloud, pas de Chrome connecté).
 - **« je valide cette version » (0.24)** → code sur `main`.
+- PDF de préparation par lieu : une case de vérification en bout de ligne pour la personne qui distribue (en plus de celle
+  du préparateur), lignes bien distinctes, lieu de livraison sous le nom (« papillons » découpés) ; puis un **PDF global**
+  de tous les lieux, comme pour les producteurs.
+- E-mail automatique après une commande : copie à rouesolidaire@lecrideloeuf.net, « nous contacter 07 68 185 125 » en fin
+  de mail, adresse de réponse rouesolidaire@… « si possible » (pas possible dans Paheko → écrite en clair), présentation
+  plus aérée. Plusieurs essais (traits jugés « pas terribles ») → titres en majuscules sans traits. « On garde cette version » (0.29).

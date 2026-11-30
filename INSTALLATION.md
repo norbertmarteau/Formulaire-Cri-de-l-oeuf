@@ -1,6 +1,6 @@
 # Installer le module « Roue solidaire » sur un nouveau Paheko
 
-Fichier à utiliser : `roue_solidaire_vX.Y_installation_complete.zip` (contient `modules/roue_solidaire/…`, 50 fichiers).
+Fichier à utiliser : `roue_solidaire_vX.Y_installation_complete.zip` (contient `modules/roue_solidaire/…`, 51 fichiers).
 
 ## 1. Installer le code
 **Le module doit s'appeler exactement `roue_solidaire`** (minuscules, tiret bas, sans « la ») : le nom des données
@@ -10,13 +10,13 @@ et les liens publics en dépendent.
 - **Méthode B — à la main** (si l'import n'est pas possible) : créer un module nommé `roue_solidaire`, décompresser le zip
   sur l'ordinateur, puis dans le code du module « Ajouter » les fichiers **par lots de 15 maximum** (au-delà, les fichiers en trop
   sont ignorés sans message), et vérifier la liste après chaque lot :
-  - lot 1 : `_catalogue.html`, `_connexion.html`, `_droits.html`, `_exemple_decembre_2026_v3.html`, `_gestion.html`, `_icone.html`, `_icones.html`, `_icones_options.html`, `_icones_palette.html`, `_icones_select.html`, `_logo_oeuf.html`, `_logos_partenaires.html`, `_mail.tpl`, `_menu_periode.html`, `_paiement.html`
-  - lot 2 : `_pastille_adhesion.html`, `_pdf_style.html`, `_polices.html`, `_recap.html`, `_style.html`, `_texte_prix.html`, `_verif_adhesion.html`, `_verif_brut.html`, `bon_papier.html`, `bons_producteurs.html`, `catalogue.html`, `catalogue_web.html`, `commande.html`, `commande.js`, `commandes.html`
-  - lot 3 : `completer_icones.html`, `config.html`, `export.html`, `gabarit.html`, `icon.svg`, `import.html`, `import_tableur.html`, `import_tableur.js`, `index.html`, `module.ini`, `periode.html`, `polices.css`, `preparation.html`, `produit.html`, `produits.html`
-  - lot 4 : `public.html`, `recu.html`, `reprendre.html`, `saisie.html`
+  - lot 1 : `_catalogue.html`, `_connexion.html`, `_droits.html`, `_exemple_decembre_2026_v3.html`, `_gestion.html`, `_icone.html`, `_icones.html`, `_icones_options.html`, `_icones_palette.html`, `_icones_select.html`, `_logo_oeuf.html`, `_logos_partenaires.html`, `_mail_nettoyage.html`, `_mail_v4.tpl`, `_menu_periode.html`
+  - lot 2 : `_paiement.html`, `_pastille_adhesion.html`, `_pdf_style.html`, `_polices.html`, `_recap.html`, `_style.html`, `_texte_prix.html`, `_verif_adhesion.html`, `_verif_brut.html`, `bon_papier.html`, `bons_producteurs.html`, `catalogue.html`, `catalogue_web.html`, `commande.html`, `commande.js`
+  - lot 3 : `commandes.html`, `completer_icones.html`, `config.html`, `export.html`, `gabarit.html`, `icon.svg`, `import.html`, `import_tableur.html`, `import_tableur.js`, `index.html`, `module.ini`, `periode.html`, `polices.css`, `preparation.html`, `produit.html`
+  - lot 4 : `produits.html`, `public.html`, `recu.html`, `reprendre.html`, `saisie.html`
   - lot 5 (seul, en dernier) : `gabarit_produits_roue_solidaire.ods` — si Paheko le refuse, ce n'est pas grave (le .csv reste disponible)
 
-Contrôle : la liste du code compte 50 fichiers ; chaque page affiche « version X.Y » en pied.
+Contrôle : la liste du code compte 51 fichiers ; chaque page affiche « version X.Y » en pied.
 Sur un Paheko neuf, tous les fichiers sont nouveaux : pas besoin de l'astuce de la « ligne vide ».
 
 ## 2. Activer et donner les droits
@@ -25,6 +25,8 @@ Sur un Paheko neuf, tous les fichiers sont nouveaux : pas besoin de l'astuce de 
    Les administrateurs ont toujours tous les droits. Les clients n'ont pas besoin de compte.
 3. Toujours dans « Configurer » : choisir l'**activité d'adhésion** (ex. « Adhésion annuelle ») pour que la console
    vérifie l'adhésion des clients dans Paheko (facultatif).
+4. E-mail de confirmation : créer une **fiche membre « Roue solidaire »** avec rouesolidaire@lecrideloeuf.net, puis dans
+   « Configurer » remplir le téléphone, l'e-mail de contact et l'adresse qui reçoit la copie des commandes.
 
 ## 3. Préparer la première période
 - Soit **Importer l'exemple de décembre 2026** (accueil vide, ou Configurer › Outil avancé ; créé *fermé*), puis l'adapter ;

@@ -157,8 +157,9 @@
 
 	{{if $c_email && $_POST.envoyer_mail}}
 		{{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$jeton}}
-		{{:include file="_mail.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
-		{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps}}
+		{{:include file="_mail_v4.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
+		{{:include file="_mail_nettoyage.html" corps=$corps capture="corps_mis"}}
+		{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps_mis}}
 	{{/if}}
 	{{:redirect url="./saisie.html?periode=%d&ok=%d"|args:$per.id:$nouvelle_commande}}
 {{/form}}
@@ -397,5 +398,5 @@
 
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.17</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.29</p>
 {{:admin_footer}}

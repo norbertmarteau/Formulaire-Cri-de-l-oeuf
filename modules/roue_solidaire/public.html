@@ -154,8 +154,19 @@
 
 	{{* E-mail récapitulatif (certains e-mails peuvent ne pas arriver : le récapitulatif s'affiche aussi à l'écran) *}}
 	{{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$jeton}}
-	{{:include file="_mail.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
-	{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps}}
+	{{:include file="_mail_v4.tpl" capture="corps" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
+		{{:include file="_mail_nettoyage.html" corps=$corps capture="corps_mis"}}
+	{{:mail to=$c_email subject="Roue solidaire %s — votre commande n° %d"|args:$per.titre:$num.n body=$corps_mis}}
+	{{* Copie à l'équipe (« Configurer ») : seulement si c'est l'adresse d'une fiche membre — Paheko refuse une 2e adresse extérieure *}}
+	{{if $module.config.copie_email}}
+		{{:assign mc=null}}
+		{{#select COUNT(*) AS n FROM users WHERE email = :ce COLLATE NOCASE; :ce=$module.config.copie_email}}{{:assign .="mc"}}{{/select}}
+		{{if $mc.n}}
+			{{:include file="_mail_v4.tpl" capture="corps_copie" copie=1 email=$c_email tel=$c_tel source="" per=$per numero=$num.n prenom=$c_prenom nom=$c_nom lignes=$calc.lignes total=$calc.total_txt adh_montant=$adh_montant_txt creneau=$ctl.creneau_txt paiement=$_POST.paiement lien=$lien_recu}}
+		{{:include file="_mail_nettoyage.html" corps=$corps_copie capture="corps_copie_mis"}}
+			{{:mail to=$module.config.copie_email subject="[Copie] Roue solidaire %s — commande n° %d — %s %s"|args:$per.titre:$num.n:$c_prenom:$c_nom body=$corps_copie_mis}}
+		{{/if}}
+	{{/if}}
 
 	{{:redirect url="./recu.html?c=%s&ok=1"|args:$jeton}}
 {{/form}}
@@ -437,10 +448,10 @@ h1 { font-family: "Londrina Solid", "DejaVu Sans", sans-serif; font-weight: 400;
 	</div>
 </form>
 
-<script type="text/javascript" src="commande.js?v=0.21"></script>
+<script type="text/javascript" src="commande.js?v=0.29"></script>
 
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.21</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.29</p>
 {{:admin_footer}}

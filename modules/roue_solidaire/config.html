@@ -16,7 +16,17 @@
 	{{* Activité d'adhésion : seulement un identifiant d'activité qui existe (0 = vérification désactivée) *}}
 	{{:assign svc=null}}
 	{{#select s.id FROM services AS s WHERE s.id = :s; :s=$_POST.adh_service|intval}}{{:assign .="svc"}}{{/select}}
-	{{:save key="config" cats_gerer=$cats.liste|json_decode adh_service=$svc.id|intval}}
+	{{* E-mail de confirmation : coordonnées affichées en fin de message, adresse qui reçoit une copie *}}
+	{{:assign ctel=$_POST.contact_tel|trim}}
+	{{:assign cmail=$_POST.contact_email|trim}}
+	{{:assign copie=$_POST.copie_email|trim}}
+	{{:assign cmail_ok=$cmail|check_email}}
+	{{:assign copie_ok=$copie|check_email}}
+	{{if $cmail && !$cmail_ok}}{{:error message="L'adresse e-mail de contact ne semble pas valide."}}{{/if}}
+	{{if $copie && !$copie_ok}}{{:error message="L'adresse qui reçoit la copie des commandes ne semble pas valide."}}{{/if}}
+	{{#select substr(:t, 1, 40) AS tel; :t=$ctel}}{{:assign .="tel_court"}}{{/select}}
+	{{:save key="config" cats_gerer=$cats.liste|json_decode adh_service=$svc.id|intval
+		contact_tel=$tel_court.tel contact_email=$cmail copie_email=$copie}}
 	{{:redirect url="./config.html?ok=1"}}
 {{/form}}
 
@@ -68,6 +78,32 @@
 			</select></dd>
 		</dl>
 	</fieldset>
+	<fieldset>
+		<legend>E-mail de confirmation de commande</legend>
+		<p class="help">Après chaque commande en ligne, la personne reçoit un récapitulatif par e-mail. Les coordonnées ci-dessous
+		sont écrites à la fin du message (« Une question, une modification, une annulation ? »).</p>
+		<dl>
+			<dt><label for="f_ctel">Téléphone de contact</label></dt>
+			<dd><input type="text" name="contact_tel" id="f_ctel" value="{{$_POST.contact_tel|or:$module.config.contact_tel}}" size="20" maxlength="40" /></dd>
+			<dt><label for="f_cmail">Adresse e-mail de contact</label></dt>
+			<dd><input type="email" name="contact_email" id="f_cmail" value="{{$_POST.contact_email|or:$module.config.contact_email}}" size="35" /></dd>
+			<dt><label for="f_copie">Recevoir une copie de chaque commande à l'adresse</label></dt>
+			<dd><input type="email" name="copie_email" id="f_copie" value="{{$_POST.copie_email|or:$module.config.copie_email}}" size="35" /></dd>
+		</dl>
+		{{if $module.config.copie_email}}
+			{{:assign membre_copie=null}}
+			{{#select COUNT(*) AS n FROM users WHERE email = :e COLLATE NOCASE; :e=$module.config.copie_email}}{{:assign .="membre_copie"}}{{/select}}
+			{{if $membre_copie.n}}
+				<p class="block confirm">La copie partira : « {{$module.config.copie_email}} » est l'adresse d'une fiche membre de Paheko.</p>
+			{{else}}
+				<p class="block alert">La copie <strong>ne partira pas</strong> : Paheko n'accepte qu'<strong>une</strong> adresse extérieure par envoi
+				(celle de la personne qui commande). Pour recevoir la copie, créez une fiche membre (par exemple « Roue solidaire »)
+				avec l'adresse « {{$module.config.copie_email}} » : elle devient alors une adresse « interne ».</p>
+			{{/if}}
+		{{/if}}
+		<p class="help">L'expéditeur du message est toujours l'adresse de l'association réglée dans Paheko (Configuration) :
+		le module ne peut pas choisir l'adresse de réponse. Si quelqu'un répond au message, la réponse arrive à cette adresse.</p>
+	</fieldset>
 	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
 	<fieldset>
 		<legend>Outil avancé</legend>
@@ -78,5 +114,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.21</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.27</p>
 {{:admin_footer}}
