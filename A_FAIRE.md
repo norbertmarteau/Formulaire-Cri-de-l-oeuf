@@ -7,7 +7,8 @@
 
 ## v0.31 — validée le 30/11/2026
 - [x] Code envoyé sur `main` ; modes d'emploi PDF dans `docs/`
-- [ ] Mode d'emploi : ajouter des captures iPhone de la page de commande (fiche clients) et une capture de « Dupliquer » si Norbert les envoie
+- [x] Fiche clients : captures iPhone ajoutées (30/11/2026)
+- [ ] Mode d'emploi des bénévoles : ajouter une capture de « Dupliquer » (page de la nouvelle période) si Norbert l'envoie
 - [ ] Mettre à jour les modes d'emploi à chaque changement visible de la console
 
 ## v0.29 — validée le 30/11/2026
