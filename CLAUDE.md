@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.39 validée par Norbert le 01/12/2026** (55 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.40 validée par Norbert le 01/12/2026** (55 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont en 0.39** (Cri mis à jour par Norbert le 01/12 vers 0 h 15, « tout semble marcher »).
+  **Andernach et le Paheko du Cri de l'œuf sont en 0.40** (installée par Norbert sur les deux le 01/12 vers 0 h 20).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -163,7 +163,7 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
 - Vue « Règlements et adhésions » : « Encaissé, par caisse », « Reste à encaisser, par mode annoncé », **« Journal des encaissements »**
   (0.39) ; fiches de retrait (vue par lieu, PDF) : « Déjà réglé : 40,00 € espèces le 08/12 ; … — reste 2,00 € » (0.39).
-- La compta (0.40) partira des mouvements pas encore passés (marquer chaque mouvement passé).
+- La compta (0.41) partira des mouvements pas encore passés (marquer chaque mouvement passé).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
@@ -196,7 +196,7 @@ Gestion (membre connecté + droit « gérer » vérifié dans **chaque** page, v
 `index.html`, `config.html` (admin : catégories, activité d'adhésion, lien vers l'import JSON), `periode.html` (+ ?copie=),
 `produits.html` (▲▼, Dupliquer), `produit.html` (+ ?copie=), `reprendre.html` (reprendre un producteur),
 `import_tableur.html` (+ `import_tableur.js`, `gabarit.html` CSV, `gabarit_produits_roue_solidaire.ods`),
-`commandes.html` (tableaux de bord), `commande.html` (+ bouton « Modifier la commande »), `modifier.html` (0.37 : modifier une commande, préremplie, historique `modifs`, e-mail « modifiée »), `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
+`commandes.html` (tableaux de bord ; 0.40 : « Modifier » sous « Voir » dans la liste), `commande.html` (+ bouton « Modifier la commande »), `modifier.html` (0.37 : modifier une commande, préremplie, historique `modifs`, e-mail « modifiée »), `preparation.html` (?cr= un lieu, ?tout=1 tous les lieux), `saisie.html` (commande papier), `export.html` (CSV), `import.html` (JSON),
 `completer_icones.html`, `bons_producteurs.html` (PDF), `preparation.html` (PDF par lieu), `rappel.html` (rappel d'adhésion, 0.32).
 Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v4.tpl` + `_mail_nettoyage.html` (e-mail), `_paiement`, `_icone` / `_icones*`,
 `_polices`, `_logo_oeuf`, `_couverture_logos` (0.36, remplace `_logos_partenaires` : Halpades / Cri / SA Mont-Blanc puis 2 lignes), `_texte_prix`, `_pdf_style`, `_catalogue`, `_verif_adhesion` / `_verif_brut` /

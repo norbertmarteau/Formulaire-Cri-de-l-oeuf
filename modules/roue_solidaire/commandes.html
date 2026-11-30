@@ -140,7 +140,8 @@
 				<td>{{if $etat == "complement"}}<a href="commande.html?id={{$id}}" class="rs-badge rs-local" title="Commande modifiée après paiement">complément {{$ecart_txt}} €</a>
 					{{elseif $etat == "rendre"}}<a href="commande.html?id={{$id}}" class="rs-badge rs-local" title="Commande modifiée après paiement">à rendre {{$ecart_txt}} €</a>
 					{{else}}<input type="checkbox" name="paye[]" id="f_p{{$id}}" value="{{$id}}" {{if $etat == "paye"}}checked="checked"{{/if}} /> <label for="f_p{{$id}}">payé</label>{{/if}}</td>
-				<td class="actions">{{:linkbutton shape="eye" label="Voir" href="commande.html?id=%d"|args:$id}}</td>
+				<td class="actions">{{:linkbutton shape="eye" label="Voir" href="commande.html?id=%d"|args:$id}}
+					<br />{{:linkbutton shape="edit" label="Modifier" href="modifier.html?id=%d"|args:$id}}</td>
 			</tr>
 		{{/select}}
 		</tbody>
@@ -427,5 +428,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.39</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.40</p>
 {{:admin_footer}}
