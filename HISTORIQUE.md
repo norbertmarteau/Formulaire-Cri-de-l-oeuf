@@ -100,3 +100,5 @@
 - Idée d'une borne de commande transportable pour le terrain : analysée (internet obligatoire, confidentialité entre personnes,
   e-mail) ; pas de développement pour l'instant.
 - Photos des produits : 3 maquettes sur un canevas Design ; « séduisant, on garde l'idée pour plus tard ».
+- Le trésorier demande que le module saisisse des écritures dans la compta de Paheko → étude (API, 3 façons de faire,
+  questions) dans `docs/etudes/compta_paheko.md` ; « met ça en mémoire / note dans GitHub ». Rien de codé.

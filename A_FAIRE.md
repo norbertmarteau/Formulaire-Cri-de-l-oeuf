@@ -34,6 +34,9 @@
 - [x] Cri de l'œuf : 4 anciens fichiers supprimés, liste = 50 fichiers (vérifié par Norbert le 30/11/2026)
 
 ## Plus tard (idées / demandes)
+- [ ] **Compta** (demande du trésorier) : étude faite (`docs/etudes/compta_paheko.md`) ; attendre les réponses du trésorier
+  (7 questions + version de Paheko) ; puis récapitulatif comptable par période, puis bouton « Passer en compta »
+  (PDF de l'étude pour le trésorier proposé à Norbert, non encore fait)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)
 - [ ] Effacement RGPD des coordonnées des clients après une période (bouton dans la console)
 - [ ] Page « Icônes » pour les administrateurs : ajouter une icône en collant un tracé SVG (bibliothèque libre type Tabler, MIT) — proposée, non demandée

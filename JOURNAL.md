@@ -39,3 +39,4 @@
 - Fin de journée : copie de l'e-mail confirmée ; exemple de décembre retiré ; import des commandes Framasoft fait puis **abandonné** (0.30) ;
   **0.31 validée** et installée sur le Paheko du Cri de l'œuf → `main` (50 fichiers). Modes d'emploi PDF (bénévoles, clients) dans `docs/`.
 - Modes d'emploi complétés (vue iPhone, page « Dupliquer ») ; sources dans `outils/mode_emploi/`. Fin de séance (« note dans GitHub »).
+- Après-midi : intégration WordPress (note PDF au webmaster), borne de terrain, photos des produits (maquettes, pour plus tard), étude compta (`docs/etudes/`).

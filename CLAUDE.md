@@ -11,6 +11,8 @@ Le dépôt contient :
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
   `prepare.py` pour recadrer / flouter / numéroter de nouvelles captures) : voir son `LISEZMOI.md`
+- `docs/etudes/compta_paheko.md` — **étude** (30/11) des écritures comptables depuis le module, demandée par le trésorier :
+  possibilités de l'API, 3 façons de faire, questions au trésorier (rien de codé)
 - `INSTALLATION.md` — procédure d'installation sur un nouveau Paheko (4 lots de fichiers)
 - `docs/icones_roue_solidaire_v0.24.pdf` — planche des **56 icônes** avec leur nom dans le menu déroulant (et leur code)
 - `outils/icones.py` — source des icônes (code → nom du menu, dessin SVG 24×24) ; `outils/gen_icones.py` régénère
@@ -126,6 +128,13 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   e-mails, liens `recu.html?c=` (jeton = accès à la commande) et retirer la barre du navigateur avant de diffuser une capture.
 - **Modes d'emploi à tenir à jour** à chaque changement visible de la console (sources dans `outils/mode_emploi/`).
 - Faire tourner une copie de Paheko dans l'environnement de Claude a été refusé : les captures viennent de Norbert.
+
+### Piste compta (étude du 30/11, en attente des réponses du trésorier)
+- Voir `docs/etudes/compta_paheko.md`. Recommandation : **1) récapitulatif comptable par période** (sans écriture),
+  puis **2) bouton « Passer en compta » par période** avec prévisualisation et validation par le trésorier (1 écriture de ventes
+  multi-lignes par mode de règlement + 1 écriture d'achat par producteur, numéros gardés contre les doublons).
+  **Pas** d'écriture par commande. `{{:api}}` = droits admin : contrôle d'accès dans le module, `DROITS.md` à mettre à jour.
+- Différence avec Paheko-colo : là-bas la compta n'est pas opérationnelle (mis en attente) ; ici, à confirmer avec le trésorier.
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
