@@ -6,8 +6,8 @@
 - [ ] À surveiller en usage réel : affichage sur iPhone, arrivée des e-mails récapitulatifs
 
 ## Installation ailleurs
-- [x] Installation sur l'autre Paheko : faite par Norbert le 30/11/2026, le module fonctionne
-- [ ] Quand les nouvelles demandes seront finalisées : zip cumulatif depuis la v0.15 + `LISEZMOI.txt` pour l'autre Paheko
+- [x] Installation sur le Paheko du Cri de l'œuf : faite par Norbert le 30/11/2026 (v0.15), le module fonctionne
+- [ ] Quand les nouvelles demandes seront finalisées et validées sur Andernach : export pour le Cri de l'œuf = zip cumulatif depuis la v0.15 + `LISEZMOI.txt`
 
 ## Plus tard (idées / demandes)
 - [ ] Modifier une commande côté gestion (ajout / retrait de lignes)

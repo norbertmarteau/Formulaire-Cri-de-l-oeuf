@@ -112,9 +112,10 @@ Inclus : `_style`, `_lien` (encadré lien à diffuser), `_recap`, `_mail.tpl`, `
   contenant les fichiers à installer **et un `LISEZMOI.txt`** : pas à pas d'installation (fichiers nouveaux à déposer,
   fichiers à remplacer puis ré-enregistrer avec une ligne vide, fichiers à supprimer, lots de 15 max, vérification du
   pied de version, puis ce qu'il faut tester).
-- **Deux Paheko** : on travaille sur **un seul** (Paheko de travail) ; le module v0.15 est aussi installé et fonctionne sur
-  **l'autre Paheko** (installé le 30/11/2026). On n'installe sur l'autre qu'**une fois tout finalisé et validé** :
-  prévoir alors un **zip cumulatif depuis la v0.15** (ou complet) avec son propre `LISEZMOI.txt`.
+- **Deux Paheko** : on teste sur **Andernach** (andernach.paheko.cloud, Paheko de travail) ; le module v0.15 est aussi
+  installé et fonctionne sur le **Paheko du Cri de l'œuf** (installé le 30/11/2026, usage réel). On n'installe sur le Paheko du Cri de l'œuf
+  qu'**une fois tout finalisé et validé** : préparer alors un **export** = zip cumulatif depuis la v0.15 (ou complet)
+  avec son propre `LISEZMOI.txt`.
 
 ## Règles de travail (reprises du projet Paheko-colo, demandées par Norbert)
 
