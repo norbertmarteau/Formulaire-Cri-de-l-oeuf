@@ -111,3 +111,4 @@
 - Tests sur Andernach : 2 plantages corrigés (0.33, 0.34) ; « tout marche » → **0.34 validée** ; mise à jour du Cri de l'œuf préparée.
 - Question des couleurs : la différence Andernach / Cri de l'œuf vient de la personnalisation de chaque Paheko, pas du module.
 - 30/11, 22 h : **couleurs inchangées** (le menu, les titres et les tableaux suivent la personnalisation de chaque Paheko) ; compta : on attend toujours le trésorier.
+- 30/11, 22 h 30 : modes d'emploi refaits en v0.35 à partir de 7 captures de Norbert (dont 2 d'Andernach pour le rappel) ; lien permanent envoyé au webmaster.

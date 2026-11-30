@@ -247,6 +247,7 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
   pas seulement en CSS. Polices et images en data-URI.
 - Les `:assign` dans `#foreach` sont perdus aussi (compter avant la boucle).
 - Paramètres SQL : un même nom `:x` ne doit pas servir à deux choses dans une page (ex. `:o` ouverte / `:ord` ordre).
+- Captures de Norbert (Safari, Mac) : 3378 px de large pour 1960 « affichés » → `outils/mode_emploi/prepare_v035.py` ; les autres tailles dans `prepare.py`.
 - Outils de vérification utilisés dans l'environnement de Claude (pas de Paheko local) : contrôle de structure des gabarits,
   exécution de toutes les requêtes `#select` sur une base SQLite d'essai (catalogue de décembre), aperçus PDF avec WeasyPrint.
 
