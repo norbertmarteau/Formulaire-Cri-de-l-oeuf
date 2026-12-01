@@ -77,8 +77,9 @@
 - [x] Impayé — abandonner (0.44/0.45), étiquette sous le total (0.46), écritures supprimées (0.47), paiement en plusieurs fois (0.48) :
   **validés le 01/12**.
 - [x] Installé 0.40 → 0.48 sur le Paheko du Cri de l'œuf (01/12, 23 h 20, OK) (paquet `roue_solidaire_maj_cri_v0.40_vers_v0.48.zip`).
-- [ ] **Créance client au 31/12** (le trésorier la veut) : attendre ses 3 réponses (méthode a contre-passation / b suivi 411 ;
-  compte 411 ou 4181 ; perte en 654 ?) → bloc « Fin d'exercice » sur la page compta. À faire avant fin décembre.
+- [ ] **Créance client au 31/12** : réponses reçues le 02/12 (contre-passation, 411, pas de 654, déclenchée quand le trésorier le décide)
+  → bloc « Fin d'exercice » sur la page compta ; 3 précisions demandées (date des encaissements de décembre passés en janvier,
+  commandes concernées, exercice 2027 ouvert). À faire avant fin décembre.
 - [ ] (ancien) **Réponses du trésorier** :
   1. Impayés : ajouter un bouton « Impayé — abandonner » sur la page d'une commande (retire du reste à encaisser, marque
      « impayé » + date + qui, total des impayés de la période, aucune écriture) ?

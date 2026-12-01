@@ -126,3 +126,7 @@
   solidarité des périodes, note sur l'usage d'un excédent. Ordonnances vertes : les bénéficiaires paient eux-mêmes (Gentiane numérique),
   pas de mode « pris en charge ». Avant cela : 0.49 / 0.50 (produits proposés / masqués, bon papier sur la page de commande).
 
+
+- 02/12, 0 h 20 : **réponses du trésorier sur la créance au 31/12** : méthode **a) contre-passation** (il pratique déjà les extournes) ;
+  compte **411** ; **pas d'écriture de perte** en 654 (au besoin à la main). Il garde environ un mois avant de clôturer l'exercice et
+  veut **choisir lui-même quand** passer la créance et sa contre-passation (pas d'automatisme au 31/12).
