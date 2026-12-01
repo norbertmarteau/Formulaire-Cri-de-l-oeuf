@@ -67,4 +67,4 @@
 - Demande d'un module de statistiques (profils par commande, ratios de prix, cagnotte annuelle) : questions / réponses, découpage 0.51 (profils + statistiques) et 0.52 (cagnotte).
 - **0.49** : bouton « ☑ proposé / ☐ masqué » par produit, retour sur le produit après « Enregistrer », lien du bon papier sur la page de commande ; **0.50** : la liste des produits garde sa position après un clic → **validées** (02/12, 0 h 10) → `main`.
 - Paquet Cri de l'œuf `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` (3 fichiers à remplacer).
-
+- 0 h 20 : Paheko du Cri de l'œuf passé de 0.48 à 0.50 par Norbert (pendant une saisie de commandes papier par un bénévole, sans gêne).

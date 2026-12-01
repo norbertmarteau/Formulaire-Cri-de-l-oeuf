@@ -93,7 +93,7 @@
 
 ## ▶ REPRENDRE ICI (02/12/2026)
 - [x] 0.49 / 0.50 validées sur Andernach (02/12) → `main`.
-- [ ] Installer le paquet `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` sur le Paheko du Cri de l'œuf.
+- [x] Paquet `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` installé sur le Paheko du Cri de l'œuf (02/12, 0 h 20).
 - [ ] **0.51** : profils (2 listes dans Configurer, 2 menus par commande dans « Commandes et paiements », reproposés d'après la
   commande précédente du même e-mail, jamais côté client ni export) + page **Statistiques** par période (profils en %, ratios de prix,
   camemberts SVG, aucun nom). Mettre `DROITS.md` à jour.
