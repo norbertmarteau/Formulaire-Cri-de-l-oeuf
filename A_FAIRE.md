@@ -76,7 +76,7 @@
 ## ▶ REPRENDRE ICI (arrêt le 01/12/2026 à 0 h 45, Norbert consulte le trésorier)
 - [x] Impayé — abandonner (0.44/0.45), étiquette sous le total (0.46), écritures supprimées (0.47), paiement en plusieurs fois (0.48) :
   **validés le 01/12**.
-- [ ] Installer 0.40 → 0.48 sur le Paheko du Cri de l'œuf (paquet `roue_solidaire_maj_cri_v0.40_vers_v0.48.zip`).
+- [x] Installé 0.40 → 0.48 sur le Paheko du Cri de l'œuf (01/12, 23 h 20, OK) (paquet `roue_solidaire_maj_cri_v0.40_vers_v0.48.zip`).
 - [ ] **Créance client au 31/12** (le trésorier la veut) : attendre ses 3 réponses (méthode a contre-passation / b suivi 411 ;
   compte 411 ou 4181 ; perte en 654 ?) → bloc « Fin d'exercice » sur la page compta. À faire avant fin décembre.
 - [ ] (ancien) **Réponses du trésorier** :

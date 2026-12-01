@@ -61,3 +61,4 @@
 ## Séance du 01/12/2026 (soir)
 - Réponses du trésorier : bouton impayé **oui** (Sandrine en a besoin) ; **créance client au 31/12** (méthode / compte / perte à confirmer).
 - 0.44 impayé (erreur « missing closing tag form ») → 0.45 correctif (requêtes raccourcies) ; 0.46 étiquette sous le total ; 0.47 écritures supprimées détectées (testé par Norbert : cadre jaune) ; 0.48 paiement en plusieurs fois → **validées** → `main`.
+- 23 h 20 : Paheko du Cri de l'œuf passé de 0.40 à 0.48 (« ça semble bien correspondre à la version Andernach »).
