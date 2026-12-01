@@ -79,7 +79,8 @@
 - [x] Installé 0.40 → 0.48 sur le Paheko du Cri de l'œuf (01/12, 23 h 20, OK) (paquet `roue_solidaire_maj_cri_v0.40_vers_v0.48.zip`).
 - [ ] **Créance client au 31/12** : réponses reçues le 02/12 (contre-passation, 411, pas de 654, déclenchée quand le trésorier le décide)
   → bloc « Fin d'exercice » sur la page compta ; 3 précisions demandées (date des encaissements de décembre passés en janvier,
-  commandes concernées, exercice 2027 ouvert). À faire avant fin décembre.
+  commandes concernées, exercice 2027 ouvert) → réponses le 02/12 : coupe par année d'encaissement OK, année = LIVRAISON
+  (ajouter une date de livraison à la période), 2027 sera créé. À faire avant fin décembre.
 - [ ] (ancien) **Réponses du trésorier** :
   1. Impayés : ajouter un bouton « Impayé — abandonner » sur la page d'une commande (retire du reste à encaisser, marque
      « impayé » + date + qui, total des impayés de la période, aucune écriture) ?

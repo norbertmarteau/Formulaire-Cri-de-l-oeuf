@@ -130,3 +130,8 @@
 - 02/12, 0 h 20 : **réponses du trésorier sur la créance au 31/12** : méthode **a) contre-passation** (il pratique déjà les extournes) ;
   compte **411** ; **pas d'écriture de perte** en 654 (au besoin à la main). Il garde environ un mois avant de clôturer l'exercice et
   veut **choisir lui-même quand** passer la créance et sa contre-passation (pas d'automatisme au 31/12).
+- 02/12, 0 h 55 : **précisions du trésorier (créance au 31/12)** : 1) d'accord pour couper les ventes par année d'encaissement
+  (encaissements de 2026 passés en janvier → écriture datée du 31/12/2026) ; 2) une commande compte pour l'année de sa **LIVRAISON**
+  (pas de sa date de commande) : producteurs payés et banque alimentée après livraison ; 3) l'exercice 2027 sera créé avant.
+  Il demande si le module repart à zéro à chaque année : non, il garde tout l'historique et ne dépend pas des exercices (réponse donnée).
+  → à prévoir : une **vraie date de livraison** par période (aujourd'hui texte libre), utilisée par la créance (et l'année des statistiques / cagnotte).
