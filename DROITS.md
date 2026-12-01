@@ -26,6 +26,9 @@ Points de vigilance :
 
 ## Historique
 
+- 01/12/2026 (v0.44 → v0.48 validées) : aucun nouvel accès. Abandon d'impayé, paiement partiel (montant revérifié côté serveur :
+  positif, ≤ reste dû) : page d'une commande (gestionnaires). « Remettre à passer » : page compta (trésorier).
+
 - 01/12/2026 (v0.43 validée) : **nouvel accès** `compta.html` (passer en compta), réservé aux administrateurs ayant le droit d'écrire
   en comptabilité (vérifié dans la page). `{{:api}}` écrit en compta avec les droits administrateur : montants recalculés côté serveur,
   signature des totaux, comptes / exercice / projet vérifiés avant l'appel, rien passé deux fois. Côté gestionnaires : un encaissement

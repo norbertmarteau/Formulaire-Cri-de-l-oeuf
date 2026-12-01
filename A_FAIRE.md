@@ -74,13 +74,18 @@
 - [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches.
 
 ## ▶ REPRENDRE ICI (arrêt le 01/12/2026 à 0 h 45, Norbert consulte le trésorier)
-- [ ] **Réponses du trésorier** :
+- [x] Impayé — abandonner (0.44/0.45), étiquette sous le total (0.46), écritures supprimées (0.47), paiement en plusieurs fois (0.48) :
+  **validés le 01/12**.
+- [ ] Installer 0.40 → 0.48 sur le Paheko du Cri de l'œuf (paquet `roue_solidaire_maj_cri_v0.40_vers_v0.48.zip`).
+- [ ] **Créance client au 31/12** (le trésorier la veut) : attendre ses 3 réponses (méthode a contre-passation / b suivi 411 ;
+  compte 411 ou 4181 ; perte en 654 ?) → bloc « Fin d'exercice » sur la page compta. À faire avant fin décembre.
+- [ ] (ancien) **Réponses du trésorier** :
   1. Impayés : ajouter un bouton « Impayé — abandonner » sur la page d'une commande (retire du reste à encaisser, marque
      « impayé » + date + qui, total des impayés de la période, aucune écriture) ?
   2. Fin d'exercice : commandes de décembre payées en janvier → a) on reste « à l'encaissement » (simple, actuel) ou
      b) créances clients (411) au 31/12, soldées au paiement ?
   3. Qu'il essaie la page « Passer en compta » (sur Andernach ou avec Norbert) avant l'installation sur le Cri.
-- [ ] Installer 0.41 → 0.43 sur le Paheko du Cri de l'œuf (paquet cumulatif 0.40 → 0.43 à préparer : `compta.html` nouveau,
+- [x] (remplacé par le paquet 0.40 → 0.48) Installer 0.41 → 0.43 sur le Paheko du Cri de l'œuf (paquet cumulatif 0.40 → 0.43 à préparer : `compta.html` nouveau,
   `commandes.html` et `commande.html` à remplacer) — après l'avis du trésorier.
 - [ ] Sur Andernach : supprimer les écritures d'essai créées par les tests de la page compta.
 - [ ] Vérifier sur le Cri que les comptes 401… sont bien proposés pour chaque producteur (libellé du compte = nom du producteur).

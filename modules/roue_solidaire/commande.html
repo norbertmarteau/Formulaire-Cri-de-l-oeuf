@@ -10,8 +10,8 @@
 	État : non (rien encaissé), paye (soldée), complement (reste à encaisser après modification), rendre (trop perçu).
 	Les montants viennent toujours du serveur ; seul le mode est choisi (vérifié dans la liste). *}}
 {{:assign doc=$cmd|json_encode}}
-{{#select (CASE WHEN abs(round((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 AND round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0.004 THEN 'non' WHEN abs(round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2)) < 0.005 THEN 'paye' WHEN round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) > 0 THEN 'complement' ELSE 'rendre' END) AS etat,
-	replace(printf('%.2f', abs(round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2))), '.', ',') AS ecart_txt,
+{{#select (SELECT CASE WHEN x.ab AND abs(x.r) < 0.005 THEN 'impaye' WHEN abs(x.e) < 0.005 AND x.r > 0.004 THEN 'non' WHEN abs(x.r) < 0.005 THEN 'paye' WHEN x.r > 0 THEN 'complement' ELSE 'rendre' END FROM (SELECT round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2) AS r, round((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) AS e, json_type(:doc, '$.abandon') = 'object' AS ab) AS x) AS etat,
+	replace(printf('%.2f', abs(round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2))), '.', ',') AS ecart_txt,
 	round((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) + (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2) AS encaisse,
 	(CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) AS du_adh,
 	json_array_length((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS nb_enc,
@@ -21,13 +21,42 @@
 {{/select}}
 {{:assign quand=$now|date:"d/m/Y H:i"}}
 {{#form on="encaisser"}}
+	{{* 0.48 : montant choisi (paiement partiel possible) : positif, au plus le reste dû ; réparti d'abord sur la commande, puis
+		sur l'adhésion ; pour une somme à rendre, même chose en négatif. Montant revérifié ici, jamais repris tel quel. *}}
 	{{if $pay.etat == "paye"}}{{:error message="Cette commande est déjà soldée."}}{{/if}}
-	{{#select (json_insert((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#]', json_object('m', round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END), 2), 'a', round((CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END), 2), 'mode', :mode, 'le', :le, 'par', :par))) AS enc, (:mode IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique')) AS mode_ok;
-		:doc=$doc :mode=$_POST.mode_enc :le=$quand :par=$moi._name}}
+	{{#select json_insert((CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN json_extract(:doc, '$.encaissements') WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(:doc, '$.total') AS REAL), 'a', (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(:doc, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(:doc, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(:doc, '$.paye_le'), ''), 'par', COALESCE(json_extract(:doc, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END), '$[#]', json_object('m', y.sg * y.md, 'a', round(y.sg * (y.x - y.md), 2), 'mode', :mode, 'le', :le, 'par', :par)) AS enc,
+		(:mode IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique')) AS mode_ok, y.x_ok AS mt_ok, (abs(y.r - y.sg * y.x) < 0.005) AS solde
+		FROM (SELECT z.*, round(min(z.x, max(z.sg * z.rm, 0)), 2) AS md FROM (SELECT
+			CASE WHEN round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2) < 0 THEN -1 ELSE 1 END AS sg, round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0), 2) AS rm, round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2) AS r,
+			round(CAST(replace(replace(trim(:mt), ',', '.'), ' ', '') AS REAL), 2) AS x,
+			(trim(:mt) GLOB '*[0-9]*' AND NOT replace(replace(trim(:mt), ',', '.'), ' ', '') GLOB '*[^0-9.]*'
+				AND round(CAST(replace(replace(trim(:mt), ',', '.'), ' ', '') AS REAL), 2) > 0
+				AND round(CAST(replace(replace(trim(:mt), ',', '.'), ' ', '') AS REAL), 2) <= abs(round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0) + (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2)) + 0.005) AS x_ok) AS z) AS y;
+		:doc=$doc :mode=$_POST.mode_enc :mt=$_POST.montant_enc :le=$quand :par=$moi._name}}
 		{{:assign .="nouv"}}
 	{{/select}}
 	{{if !$nouv.mode_ok}}{{:error message="Choisissez le mode de règlement."}}{{/if}}
-	{{:save id=$cmd.id encaissements=$nouv.enc|json_decode paye=true paye_par=$moi._name paye_le=$quand}}
+	{{if !$nouv.mt_ok}}{{:error message="Montant invalide : indiquez un montant positif, au plus égal au reste (%s €)."|args:$pay.ecart_txt}}{{/if}}
+	{{if $nouv.solde}}
+		{{:save id=$cmd.id encaissements=$nouv.enc|json_decode paye=true paye_par=$moi._name paye_le=$quand}}
+	{{else}}
+		{{:save id=$cmd.id encaissements=$nouv.enc|json_decode paye=false}}
+	{{/if}}
+	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
+{{/form}}
+{{#form on="abandonner"}}
+	{{* 0.44 : impayé abandonné = renoncer au reste dû (commande + adhésion), sans écriture comptable ; annulable *}}
+	{{if !$_POST.confirme_abandon}}{{:error message="Cochez la case de confirmation pour abandonner cet impayé."}}{{/if}}
+	{{if $pay.etat != "non"}}{{if $pay.etat != "complement"}}{{:error message="Il n'y a rien à abandonner sur cette commande."}}{{/if}}{{/if}}
+	{{#select json_object('m', round(CAST(json_extract(:doc, '$.total') AS REAL) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.m') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN CAST(json_extract(:doc, '$.total') AS REAL) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.m') AS REAL), 0), 2), 'a', round((CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) - (CASE WHEN json_type(:doc, '$.encaissements') = 'array' THEN (SELECT TOTAL(CAST(json_extract(e.value, '$.a') AS REAL)) FROM json_each(:doc, '$.encaissements') AS e) WHEN COALESCE(json_extract(:doc, '$.paye'), 0) = 1 THEN (CASE WHEN json_extract(:doc, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(:doc, '$.adh_montant') AS REAL), 0) ELSE 0 END) ELSE 0 END) - COALESCE(CAST(json_extract(:doc, '$.abandon.a') AS REAL), 0), 2), 'le', :le, 'par', :par, 'motif', substr(trim(:motif), 1, 200)) AS ab;
+		:doc=$doc :le=$quand :par=$moi._name :motif=$_POST.motif}}
+		{{:assign .="nab"}}
+	{{/select}}
+	{{:save id=$cmd.id abandon=$nab.ab|json_decode}}
+	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
+{{/form}}
+{{#form on="annuler_abandon"}}
+	{{:save id=$cmd.id abandon=null}}
 	{{:redirect url="./commande.html?id=%d&ok=1"|args:$cmd.id}}
 {{/form}}
 {{#form on="annuler_enc"}}
@@ -61,7 +90,7 @@
 {{if $_GET.ok}}<p class="block confirm" style="clear: both;">Enregistré.</p>{{/if}}
 {{if $_GET.modif}}
 	<p class="block confirm" style="clear: both;">La commande a été modifiée{{if $cmd.email}} (le client est prévenu par e-mail si la case était cochée){{/if}}.
-	{{if $pay.etat == "complement"}}<br /><strong>Elle avait déjà été payée</strong> : il reste un complément de {{$pay.ecart_txt}} € à encaisser (voir « Règlement »).{{/if}}
+	{{if $pay.etat == "complement"}}<br />Il reste {{$pay.ecart_txt}} € à encaisser (voir « Règlement »).{{/if}}
 	{{if $pay.etat == "rendre"}}<br /><strong>Elle avait déjà été payée</strong> : il faut rendre {{$pay.ecart_txt}} € (voir « Règlement »).{{/if}}</p>
 {{/if}}
 {{:form_errors}}
@@ -99,16 +128,23 @@
 	<form method="post" action="">
 	{{if $pay.etat == "paye"}}
 		<p><span class="rs-badge rs-bio">payé</span> la commande est soldée.</p>
+	{{elseif $pay.etat == "impaye"}}
+		<p><span class="rs-badge">impayé (abandonné)</span> le {{$cmd.abandon.le}} par {{$cmd.abandon.par}}
+			{{if $cmd.abandon.motif}} — « {{$cmd.abandon.motif}} »{{/if}}.
+			<br /><span class="rs-aide">Si la personne paie finalement : annulez l'abandon, puis encaissez.</span></p>
+		<p>{{:button type="submit" name="annuler_abandon" label="Annuler l'abandon" shape="left"}}</p>
 	{{else}}
 		<p>
 			{{if $pay.etat == "non"}}<strong>À encaisser : {{$pay.ecart_txt}} €</strong>
-			{{elseif $pay.etat == "complement"}}<strong>Complément à encaisser : {{$pay.ecart_txt}} €</strong> (la commande a été modifiée après paiement)
+			{{elseif $pay.etat == "complement"}}<strong>Reste à encaisser : {{$pay.ecart_txt}} €</strong> (paiement partiel, ou commande modifiée après paiement)
 			{{else}}<strong>À rendre : {{$pay.ecart_txt}} €</strong> (la commande a été diminuée après paiement)
 			{{/if}}
 			{{if $pay.du_adh}}<br /><span class="rs-aide">adhésion comprise (encaissée avec la commande)</span>{{/if}}
 		</p>
 		<p>
-			<label for="f_mode_enc">{{if $pay.etat == "rendre"}}Rendu en{{else}}Réglé en{{/if}}</label>
+			<label for="f_montant_enc">Montant</label>
+			<input type="text" name="montant_enc" id="f_montant_enc" value="{{$pay.ecart_txt}}" size="8" inputmode="decimal" style="width: 7em !important; min-width: 0 !important;" /> €
+			<label for="f_mode_enc">{{if $pay.etat == "rendre"}}rendu en{{else}}réglé en{{/if}}</label>
 			<select name="mode_enc" id="f_mode_enc">
 				<option value="especes" {{if $cmd.paiement == "especes"}}selected="selected"{{/if}}>espèces</option>
 				<option value="cheque" {{if $cmd.paiement == "cheque"}}selected="selected"{{/if}}>chèque</option>
@@ -116,9 +152,10 @@
 				<option value="gentiane_numerique" {{if $cmd.paiement == "gentiane_numerique"}}selected="selected"{{/if}}>Gentiane numérique</option>
 			</select>
 			{{if $pay.etat == "rendre"}}
-				{{:button type="submit" name="encaisser" label="Noter : %s € rendus"|args:$pay.ecart_txt shape="check" class="main"}}
+				{{:button type="submit" name="encaisser" label="Noter le rendu" shape="check" class="main"}}
 			{{else}}
-				{{:button type="submit" name="encaisser" label="Encaisser %s €"|args:$pay.ecart_txt shape="check" class="main"}}
+				{{:button type="submit" name="encaisser" label="Encaisser" shape="check" class="main"}}
+				<br /><span class="rs-aide">Pour un paiement en plusieurs fois, indiquez le montant reçu : le reste restera à encaisser.</span>
 			{{/if}}
 		</p>
 	{{/if}}
@@ -128,7 +165,18 @@
 		<p>{{:button type="submit" name="annuler_enc" label="Annuler le dernier encaissement" shape="left"}}
 		<span class="rs-aide">en cas d'erreur de saisie</span></p>
 	{{/if}}
-	</form>
+		{{if $pay.etat == "non"}}{{:assign peut_abandonner=true}}{{elseif $pay.etat == "complement"}}{{:assign peut_abandonner=true}}{{else}}{{:assign peut_abandonner=false}}{{/if}}
+	{{if $peut_abandonner}}
+	<details style="margin-top: 1em;">
+		<summary>Impayé — abandonner les {{$pay.ecart_txt}} € restants</summary>
+		<p class="help">À utiliser quand la personne ne paiera pas (ou pas tout). La commande sort du « reste à encaisser » et apparaît dans
+		« Impayés abandonnés ». Rien n'est écrit en comptabilité. On peut annuler l'abandon plus tard.</p>
+		<p><label for="f_motif">Motif (facultatif)</label><br /><input type="text" name="motif" id="f_motif" size="50" maxlength="200" /></p>
+		<p><input type="checkbox" name="confirme_abandon" id="f_conf_ab" value="1" /> <label for="f_conf_ab">Je confirme l'abandon de {{$pay.ecart_txt}} €</label></p>
+		<p>{{:button type="submit" name="abandonner" label="Abandonner l'impayé" shape="delete"}}</p>
+	</details>
+	{{/if}}
+</form>
 </fieldset>
 
 {{:assign lien_recu="%sm/roue_solidaire/recu.html?c=%s"|args:$root_url:$cmd.jeton}}
@@ -146,5 +194,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.41</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.48</p>
 {{:admin_footer}}

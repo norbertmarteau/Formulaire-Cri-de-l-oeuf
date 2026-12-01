@@ -4,10 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.43 validée par Norbert le 01/12/2026** (56 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.48 validée par Norbert le 01/12/2026** (56 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach est en 0.43 ; le Paheko du Cri de l'œuf en 0.40** (0.41 → 0.43 = « Passer en compta » : à installer sur le Cri
-  seulement après l'avis du trésorier ; paquet cumulatif 0.40 → 0.43 à préparer à la reprise).
+  **Andernach est en 0.48 ; le Paheko du Cri de l'œuf en 0.40** (paquet cumulatif 0.40 → 0.48 livré le 01/12 à 23 h 20, à installer).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -160,8 +159,8 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   (état `complement` ou `rendre`), réglé par un nouveau mouvement sur la page de la commande (« Encaisser X € » / « Noter : X € rendus »,
   mode choisi ; « Annuler le dernier encaissement »). États : `non`, `paye`, `complement`, `rendre`.
 - Dû = total + adhésion (si « souhaite adhérer ») : l'adhésion est encaissée avec la commande (réponse du trésorier) → part `a`.
-- Fragments SQL communs générés par `outils/enc_sql.py` : EM, EA, DA, RESTE, ETAT, ENTREES (avec reprise des anciens
-  « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
+- Fragments SQL communs : **`outils/enc_sql_abandon.py`** (à jour, 0.44+ ; s'appuie sur `outils/enc_sql_v043.py`) : EM, EA, DA, ABM, ABA,
+  RM, RA, RESTE, ENC, ETAT (en sous-requête), ENTREES (avec reprise des anciens « payé »), AJOUT, DEJA. Le champ `paye` reste tenu à jour (= soldée) pour l'export CSV et le récapitulatif.
 - Vue « Règlements et adhésions » : « Encaissé, par caisse », « Reste à encaisser, par mode annoncé », **« Journal des encaissements »**
   (0.39) ; fiches de retrait (vue par lieu, PDF) : « Déjà réglé : 40,00 € espèces le 08/12 ; … — reste 2,00 € » (0.39).
 - La compta (0.41) part des mouvements pas encore passés (chaque mouvement passé est marqué).
@@ -182,6 +181,18 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   impossible à supprimer ; journal : colonne « Compta » (n° d'écriture ou « à passer »).
 - Écritures vérifiées dans le code source de Paheko 1.3.19 (`API.php`, `Transaction::importForm`) : lignes `{account (code), debit, credit,
   label, id_project}`, montants « 12.50 » acceptés, `{{:api}}` renvoie l'écriture (`id`).
+
+## Impayés, paiements partiels, contrôle compta (0.44 → 0.48, validés le 01/12/2026)
+- **Impayé — abandonner** (page d'une commande, volet replié sous « Règlement », si reste > 0) : champ `abandon = {m, a, le, par, motif}`
+  qui diminue le reste dû sans être de l'argent (aucune écriture) ; état **`impaye`** ; « Annuler l'abandon » (`abandon=null`) ;
+  tableau « Impayés abandonnés » dans la vue Règlements ; exclu du « reste à encaisser ».
+- **Paiement en plusieurs fois** (0.48) : champ « Montant » (prérempli avec le reste) ; positif, ≤ reste ; réparti d'abord sur la commande
+  (`m`) puis l'adhésion (`a`) ; idem en négatif pour un rendu. Étiquette de la liste « reste X € » (ex-« complément »), sous le total (0.46).
+- **Écritures supprimées dans Paheko** (0.47, page compta) : mouvements / dettes dont l'écriture n'existe plus dans `acc_transactions` →
+  cadre d'alerte + « Remettre à passer » (retire `compta` / `compta_le`, garde seulement les `compta_achats` encore existants).
+  Une écriture **modifiée** à la main n'est pas détectée.
+- **Créances au 31/12** : le trésorier veut une créance client (réponse du 01/12) ; méthode (contre-passation recommandée), compte
+  (411 / 4181) et perte (654) **à confirmer** par lui (message envoyé par Norbert).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 
@@ -328,6 +339,10 @@ Inclus : `_style`, `_menu_periode` (onglets + bloc 4 lignes), `_recap`, `_mail_v
   pour un objet imbriqué, relire le document en SQL, `json_patch`, puis `:save champ=…|json_decode`.
 - **Paramètres SQL sans chiffre** (`:ka`, pas `:a1`) : non prouvé que Brindille les accepte, et les outils de contrôle ne les voient pas.
 - `$_first` / `$_last` évités : compter avant la boucle.
+- **Requêtes trop longues** : la 0.44 (balise `{{#select}}` de 8 777 caractères) a donné « missing closing tag "form" » sur
+  `commandes.html` ; raccourcie (≤ 5 700, l'état calculé une fois en sous-requête `(SELECT CASE … FROM (SELECT reste AS r, …))`)
+  + imbrication `#select` / `if…else` / `#select` défaite → réglé en 0.45 (cause exacte non prouvée : les deux corrigées).
+  Garder chaque balise `{{#select}}` sous ~7 000 caractères.
 
 ## Début de séance (« on reprend Formulaire-Cri-de-l-oeuf »)
 

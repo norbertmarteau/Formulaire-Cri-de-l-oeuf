@@ -57,3 +57,7 @@
 - 0 h 15 : Paheko du Cri de l'œuf passé de 0.35 à 0.39 par Norbert (« tout semble marcher »). 0.40 livrée : bouton « Modifier » dans la liste (demande de Norbert, qui change d'avis : liste un peu plus chargée accepté).
 - 0 h 20 : **0.40 validée**, installée sur Andernach et sur le Paheko du Cri de l'œuf → `main`.
 - 0 h 25 → 0 h 45 : **0.41** (passer en compta), **0.42** (correctif : pas de filtre `upper`), **0.43** (correctif : `acc_years.status`) → **0.43 validée** sur Andernach → `main` (56 fichiers). Arrêt de la séance (Norbert consulte le trésorier).
+
+## Séance du 01/12/2026 (soir)
+- Réponses du trésorier : bouton impayé **oui** (Sandrine en a besoin) ; **créance client au 31/12** (méthode / compte / perte à confirmer).
+- 0.44 impayé (erreur « missing closing tag form ») → 0.45 correctif (requêtes raccourcies) ; 0.46 étiquette sous le total ; 0.47 écritures supprimées détectées (testé par Norbert : cadre jaune) ; 0.48 paiement en plusieurs fois → **validées** → `main`.

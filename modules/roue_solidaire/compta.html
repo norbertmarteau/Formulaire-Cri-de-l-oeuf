@@ -72,7 +72,44 @@
 	{{:assign .="v"}}
 {{/select}}
 
+{{* 0.47 : écritures notées par le module mais supprimées depuis dans la compta de Paheko *}}
+{{#select COUNT(DISTINCT CAST(json_extract(e.value, '$.compta') AS INTEGER)) AS nb_ecr, COUNT(*) AS nb_mvt,
+	group_concat(DISTINCT CAST(json_extract(e.value, '$.compta') AS INTEGER)) AS liste
+	FROM module_data_roue_solidaire AS d, json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e
+	WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+	AND json_extract(e.value, '$.compta') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acc_transactions AS t WHERE t.id = CAST(json_extract(e.value, '$.compta') AS INTEGER));
+	:pid=$per.id}}
+	{{:assign .="disp"}}
+{{/select}}
+{{#select COUNT(*) AS nb, group_concat(json_extract(:pdoc, '$.groupes[' || g.key || '].nom'), ', ') AS noms
+	FROM json_each(:pdoc, '$.compta_achats') AS ca, json_each(:pdoc, '$.groupes') AS g
+	WHERE json_extract(g.value, '$.id') = ca.key
+	AND NOT EXISTS (SELECT 1 FROM acc_transactions AS t WHERE t.id = CAST(json_extract(ca.value, '$.ecriture') AS INTEGER));
+	:pdoc=$per|json_encode}}
+	{{:assign .="dispa"}}
+{{/select}}
+
 {{if $cpt.ok}}
+{{#form on="reprendre"}}
+	{{* Retirer la marque « passé » des mouvements et des dettes dont l'écriture n'existe plus : ils seront reproposés *}}
+	{{#select d.id AS cid,
+		(SELECT json_group_array(CASE WHEN json_extract(e.value, '$.compta') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acc_transactions AS t WHERE t.id = CAST(json_extract(e.value, '$.compta') AS INTEGER)) THEN json(json_remove(e.value, '$.compta', '$.compta_le')) ELSE json(e.value) END)
+			FROM json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e) AS enc
+		FROM module_data_roue_solidaire AS d
+		WHERE json_extract(d.document, '$.type') = 'commande' AND CAST(json_extract(d.document, '$.periode_id') AS INTEGER) = CAST(:pid AS INTEGER)
+		AND EXISTS (SELECT 1 FROM json_each((CASE WHEN json_type(d.document, '$.encaissements') = 'array' THEN json_extract(d.document, '$.encaissements') WHEN COALESCE(json_extract(d.document, '$.paye'), 0) = 1 THEN json_array(json_object('m', CAST(json_extract(d.document, '$.total') AS REAL), 'a', (CASE WHEN json_extract(d.document, '$.adhesion') = 'souhaite' THEN COALESCE(CAST(json_extract(d.document, '$.adh_montant') AS REAL), 0) ELSE 0 END), 'mode', CASE WHEN json_extract(d.document, '$.paiement') IN ('especes', 'cheque', 'gentiane_papier', 'gentiane_numerique') THEN json_extract(d.document, '$.paiement') ELSE 'especes' END, 'le', COALESCE(json_extract(d.document, '$.paye_le'), ''), 'par', COALESCE(json_extract(d.document, '$.paye_par'), ''), 'reprise', 1)) ELSE json_array() END)) AS e WHERE json_extract(e.value, '$.compta') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM acc_transactions AS t WHERE t.id = CAST(json_extract(e.value, '$.compta') AS INTEGER)));
+		:pid=$per.id}}
+		{{:save id=$cid encaissements=$enc|json_decode}}
+	{{/select}}
+	{{#select COALESCE((SELECT json_group_object(ca.key, json(ca.value)) FROM json_each(pp.document, '$.compta_achats') AS ca
+		WHERE EXISTS (SELECT 1 FROM acc_transactions AS t WHERE t.id = CAST(json_extract(ca.value, '$.ecriture') AS INTEGER))), json_object()) AS gardes
+		FROM module_data_roue_solidaire AS pp WHERE pp.id = :pidc;
+		:pidc=$per.id|intval}}
+		{{:save id=$per.id compta_achats=$gardes|json_decode}}
+	{{/select}}
+	{{:redirect url="./compta.html?periode=%d&ok=reprise"|args:$per.id}}
+{{/form}}
+
 {{#form on="reglages"}}
 	{{#select json_object('especes', upper(:rqa), 'cheque', upper(:rqb), 'gentiane_papier', upper(:rqc), 'gentiane_numerique', upper(:rqd),
 		'ventes', upper(:rqe), 'adhesions', upper(:rqf), 'achats', upper(:rqg), 'projet', upper(:rqh), 'fournisseurs', json(:rf)) AS cfg,
@@ -211,6 +248,19 @@
 {{if $_GET.ok == "ventes"}}<p class="block confirm" style="clear: both;">Écriture des encaissements créée dans la comptabilité
 	(<a href="{{$admin_url}}acc/transactions/details.php?id={{$_GET.ecr|intval}}" target="_blank">voir l'écriture n° {{$_GET.ecr|intval}}</a>).</p>{{/if}}
 {{if $_GET.ok == "achats"}}<p class="block confirm" style="clear: both;">Achats enregistrés en dettes fournisseurs (voir la liste ci-dessous).</p>{{/if}}
+{{if $_GET.ok == "reprise"}}<p class="block confirm" style="clear: both;">C'est fait : les mouvements et les dettes concernés sont de nouveau « à passer ».</p>{{/if}}
+{{if $disp.nb_mvt || $dispa.nb}}
+	<div class="block alert" style="clear: both;">
+		<p><strong>Des écritures créées par le module n'existent plus dans la comptabilité</strong> (supprimées dans Paheko) :</p>
+		<ul>
+		{{if $disp.nb_mvt}}<li>encaissements : {{$disp.nb_mvt}} mouvement(s), écriture(s) n° {{$disp.liste}} ;</li>{{/if}}
+		{{if $dispa.nb}}<li>dettes producteurs : {{$dispa.noms}}.</li>{{/if}}
+		</ul>
+		<p>Le module les croit encore « passés » et ne les repropose pas. Si la suppression était voulue (écriture fausse, essai),
+		cliquez ci-dessous : ils redeviendront « à passer » et apparaîtront dans les listes plus bas.</p>
+		<form method="post" action="">{{:button type="submit" name="reprendre" label="Remettre à passer" shape="reset"}}</form>
+	</div>
+{{/if}}
 {{if $_GET.ok == "reglages"}}<p class="block confirm" style="clear: both;">Réglages enregistrés.</p>{{/if}}
 {{:form_errors}}
 
@@ -331,5 +381,5 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.43</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.47</p>
 {{:admin_footer}}
