@@ -102,4 +102,8 @@
 - [ ] **0.53** : cagnotte annuelle (année civile, report N-1 saisi, Σ bilans solidarité, note sur l'excédent).
 - [ ] Modes d'emploi : profils et statistiques.
 - [ ] Modes d'emploi : ajouter le bouton « proposé / masqué » des produits.
+- [ ] **0.53** : dans les e-mails (`_mail_v4.tpl`), phrase en haut : « Pour toute réponse, écrivez à <contact_email> (et non en répondant
+  à ce message) » — remarque de Norbert le 02/12 : « Répondre » va vers contact@ (adresse de l'association dans Paheko, non réglable
+  par un module, revérifié dans la doc). Configurer du Cri : contact = rouesolidaire@ (vérifié, capture du 02/12). Piste : règle de
+  transfert « Roue solidaire » dans la messagerie de contact@.
 
