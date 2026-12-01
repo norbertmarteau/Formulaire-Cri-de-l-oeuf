@@ -71,3 +71,4 @@
 - 0 h 25 → 0 h 40 : **0.51** profils (Configurer, liste des commandes) + page Statistiques ; **0.52** statistiques par année et toutes périodes (demande de Norbert), bouton sur l'accueil → **validées** → `main` (59 fichiers). Paquet Cri `roue_solidaire_maj_cri_v0.50_vers_v0.52.zip`.
 - Réponses du trésorier sur la créance au 31/12 (contre-passation, 411, pas de 654, déclenchement au choix) ; 3 précisions redemandées.
 
+- 0 h 50 : Paheko du Cri de l'œuf passé de 0.50 à 0.52 par Norbert (« sans encombre »).

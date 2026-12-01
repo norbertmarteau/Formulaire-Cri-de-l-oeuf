@@ -96,7 +96,8 @@
 - [x] 0.49 / 0.50 validées sur Andernach (02/12) → `main`.
 - [x] Paquet `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` installé sur le Paheko du Cri de l'œuf (02/12, 0 h 20).
 - [x] **0.51 / 0.52** profils + statistiques (période, année, toutes périodes) : validées le 02/12 → `main`.
-- [ ] Installer `roue_solidaire_maj_cri_v0.50_vers_v0.52.zip` sur le Paheko du Cri de l'œuf, puis régler les listes dans Configurer.
+- [x] `roue_solidaire_maj_cri_v0.50_vers_v0.52.zip` installé sur le Paheko du Cri de l'œuf (02/12, 0 h 50).
+- [ ] Cri de l'œuf : vérifier que les listes de profils ont été enregistrées dans Configurer.
 - [ ] **0.53** : cagnotte annuelle (année civile, report N-1 saisi, Σ bilans solidarité, note sur l'excédent).
 - [ ] Modes d'emploi : profils et statistiques.
 - [ ] Modes d'emploi : ajouter le bouton « proposé / masqué » des produits.
