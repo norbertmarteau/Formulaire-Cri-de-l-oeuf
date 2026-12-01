@@ -90,3 +90,13 @@
 - [ ] Sur Andernach : supprimer les écritures d'essai créées par les tests de la page compta.
 - [ ] Vérifier sur le Cri que les comptes 401… sont bien proposés pour chaque producteur (libellé du compte = nom du producteur).
 - [ ] Modes d'emploi : modifier une commande, encaissements (complément / rendu), journal, fiches, page compta (trésorier).
+
+## ▶ REPRENDRE ICI (02/12/2026)
+- [x] 0.49 / 0.50 validées sur Andernach (02/12) → `main`.
+- [ ] Installer le paquet `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` sur le Paheko du Cri de l'œuf.
+- [ ] **0.51** : profils (2 listes dans Configurer, 2 menus par commande dans « Commandes et paiements », reproposés d'après la
+  commande précédente du même e-mail, jamais côté client ni export) + page **Statistiques** par période (profils en %, ratios de prix,
+  camemberts SVG, aucun nom). Mettre `DROITS.md` à jour.
+- [ ] **0.52** : cagnotte annuelle (année civile, report N-1 saisi, Σ bilans solidarité, note sur l'excédent).
+- [ ] Modes d'emploi : ajouter le bouton « proposé / masqué » des produits.
+

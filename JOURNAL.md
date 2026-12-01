@@ -62,3 +62,9 @@
 - Réponses du trésorier : bouton impayé **oui** (Sandrine en a besoin) ; **créance client au 31/12** (méthode / compte / perte à confirmer).
 - 0.44 impayé (erreur « missing closing tag form ») → 0.45 correctif (requêtes raccourcies) ; 0.46 étiquette sous le total ; 0.47 écritures supprimées détectées (testé par Norbert : cadre jaune) ; 0.48 paiement en plusieurs fois → **validées** → `main`.
 - 23 h 20 : Paheko du Cri de l'œuf passé de 0.40 à 0.48 (« ça semble bien correspondre à la version Andernach »).
+
+## Séance du 02/12/2026 (nuit)
+- Demande d'un module de statistiques (profils par commande, ratios de prix, cagnotte annuelle) : questions / réponses, découpage 0.51 (profils + statistiques) et 0.52 (cagnotte).
+- **0.49** : bouton « ☑ proposé / ☐ masqué » par produit, retour sur le produit après « Enregistrer », lien du bon papier sur la page de commande ; **0.50** : la liste des produits garde sa position après un clic → **validées** (02/12, 0 h 10) → `main`.
+- Paquet Cri de l'œuf `roue_solidaire_maj_cri_v0.48_vers_v0.50.zip` (3 fichiers à remplacer).
+

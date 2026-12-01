@@ -4,6 +4,23 @@
 {{if !$per}}{{:redirect url="./index.html"}}{{/if}}
 
 {{* ---------- Monter / descendre un produit dans son groupe ---------- *}}
+{{#form on="basculer"}}
+	{{* 0.49 : « proposé à la commande » (actif) en un clic ; produit revérifié dans la période *}}
+	{{:assign pb=null}}
+	{{#select id, COALESCE(json_extract(document, '$.actif'), 1) AS actif FROM module_data_roue_solidaire
+		WHERE id = :bid AND json_extract(document, '$.type') = 'produit'
+		AND CAST(json_extract(document, '$.periode_id') AS INTEGER) = CAST(:bpid AS INTEGER);
+		:bid=$_POST.id|intval :bpid=$per.id}}
+		{{:assign .="pb"}}
+	{{/select}}
+	{{if !$pb}}{{:error message="Produit introuvable."}}{{/if}}
+	{{if $pb.actif}}
+		{{:save id=$pb.id actif=false}}
+	{{else}}
+		{{:save id=$pb.id actif=true}}
+	{{/if}}
+	{{:redirect url="./produits.html?periode=%d"|args:$per.id}}
+{{/form}}
 {{#form on="deplacer"}}
 	{{#select json_extract(document, '$.groupe') AS groupe FROM module_data_roue_solidaire
 		WHERE id = :id AND json_extract(document, '$.type') = 'produit'
@@ -32,7 +49,7 @@
 	{{#foreach from=$nouvel_ordre item="n"}}
 		{{:save id=$n.id ordre=$n.o}}
 	{{/foreach}}
-	{{:redirect url="./produits.html?periode=%d#p%d"|args:$per.id:$_POST.id}}
+	{{:redirect url="./produits.html?periode=%d"|args:$per.id}}
 {{/form}}
 
 {{:admin_header title="Produits — %s"|args:$per.titre}}
@@ -64,11 +81,11 @@
 {{/if}}
 
 {{#foreach from=$per.groupes item="g"}}
-	<h3 class="rs-groupe">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>
+	<h3 class="rs-groupe" id="g{{$g.id}}">{{:include file="_icone.html" nom=$g.icone}} {{$g.nom}} {{if $g.lieu}}<small>— {{$g.lieu}}</small>{{/if}}</h3>
 	<table class="list">
 		<thead><tr>
 			<th>Produit</th><th class="rs-num">Coup de pouce</th><th class="rs-num">Prix producteur</th><th class="rs-num">Soutien</th>
-			<th class="rs-num">Stock</th><th class="rs-num">Commandé</th><th></th>
+			<th class="rs-num">Stock</th><th class="rs-num">Commandé</th><th>À la commande</th><th></th>
 		</tr></thead>
 		<tbody>
 		{{#select p.id,
@@ -109,6 +126,9 @@
 				<td class="rs-num">{{$sol}} € et +</td>
 				<td class="rs-num">{{$stock_txt}}</td>
 				<td class="rs-num">{{$commande}}</td>
+				<td><form method="post" action="" class="rs-fleche"><input type="hidden" name="id" value="{{$id}}" />
+					{{if $actif}}{{:button type="submit" name="basculer" label="☑ proposé" title="Cliquer pour retirer ce produit de la page de commande"}}
+					{{else}}{{:button type="submit" name="basculer" label="☐ masqué" title="Cliquer pour proposer ce produit à la commande"}}{{/if}}</form></td>
 				<td class="actions rs-actions-produit">
 					<form method="post" action="" class="rs-fleche"><input type="hidden" name="id" value="{{$id}}" /><input type="hidden" name="sens" value="haut" />{{:button type="submit" name="deplacer" label="▲" title="Monter"}}</form>
 					<form method="post" action="" class="rs-fleche"><input type="hidden" name="id" value="{{$id}}" /><input type="hidden" name="sens" value="bas" />{{:button type="submit" name="deplacer" label="▼" title="Descendre"}}</form>
@@ -146,5 +166,24 @@
 {{/if}}
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.22</p>
+<script>
+/* 0.50 : garder la position dans la page après ▲ ▼ ou « proposé / masqué » (pas de saut) */
+(function () {
+	var cle = 'rs_position_produits';
+	document.querySelectorAll('form.rs-fleche').forEach(function (f) {
+		f.addEventListener('submit', function () {
+			try { sessionStorage.setItem(cle, String(window.scrollY || window.pageYOffset || 0)); } catch (e) {}
+		});
+	});
+	var y = null;
+	try { y = sessionStorage.getItem(cle); sessionStorage.removeItem(cle); } catch (e) {}
+	if (y !== null) {
+		var aller = function () { window.scrollTo(0, parseInt(y, 10) || 0); };
+		aller();
+		window.addEventListener('load', aller);
+	}
+})();
+</script>
+
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.50</p>
 {{:admin_footer}}

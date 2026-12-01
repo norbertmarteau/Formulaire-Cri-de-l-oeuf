@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.48 validée par Norbert le 01/12/2026** (56 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.50 validée par Norbert le 02/12/2026** (56 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont tous les deux en 0.48** (Cri mis à jour par Norbert le 01/12 à 23 h 20, conforme à Andernach).
+  **Andernach en 0.50 ; Paheko du Cri de l'œuf en 0.48** (paquet 0.48 → 0.50 livré le 02/12, à installer).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -193,6 +193,13 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
   Une écriture **modifiée** à la main n'est pas détectée.
 - **Créances au 31/12** : le trésorier veut une créance client (réponse du 01/12) ; méthode (contre-passation recommandée), compte
   (411 / 4181) et perte (654) **à confirmer** par lui (message envoyé par Norbert).
+
+## Produits proposés / masqués, bon papier (0.49 → 0.50, validés le 02/12/2026)
+- Liste des produits : colonne « À la commande », bouton « ☑ proposé / ☐ masqué » (`form on="basculer"`, bascule `actif`).
+- Après un clic (▲▼ ou bascule), la page revient à la même position (sessionStorage + `scrollTo`, plus d'ancre `#p` qui faisait sauter) ;
+  après « Enregistrer » un produit : ancre `#p<id>` (ou `#g<groupe>` pour un nouveau produit, id nettoyé avant la redirection).
+- Page de commande publique : lien « Télécharger le bon de commande à imprimer (PDF) » sous le catalogue.
+- Prochaines : **0.51** profils + statistiques, **0.52** cagnotte annuelle (voir `HISTORIQUE.md`, 02/12).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 

@@ -26,6 +26,9 @@ Points de vigilance :
 
 ## Historique
 
+- 02/12/2026 (v0.49 et v0.50 validées) : aucun nouvel accès. Bouton « proposé / masqué » dans la liste des produits
+  (gestionnaires, produit vérifié dans la période) ; lien vers le bon papier vierge sur la page publique (déjà public par jeton).
+
 - 01/12/2026 (v0.44 → v0.48 validées) : aucun nouvel accès. Abandon d'impayé, paiement partiel (montant revérifié côté serveur :
   positif, ≤ reste dû) : page d'une commande (gestionnaires). « Remettre à passer » : page compta (trésorier).
 

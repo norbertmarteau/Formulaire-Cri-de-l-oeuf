@@ -117,3 +117,12 @@
 - 01/12, 0 h : Norbert peinait à avoir une vue d'ensemble (modifications, changements de mode, remboursements) → principe expliqué : la compta ne regarde que les mouvements d'argent ; ajout du journal des encaissements et de l'historique sur les fiches de retrait (0.39).
 - 01/12, 0 h 25 : « Passer en compta » codé (façon 2) ; Norbert trouve la page « bien conçue ». Questions ouvertes pour le trésorier : impayés (bouton « abandonner ») et créances clients au 31/12 (commandes de décembre payées en janvier). Norbert préfère s'arrêter (« il est tard, peur de faire des bêtises ») : reprise précise dans `A_FAIRE.md` (« REPRENDRE ICI »).
 - 01/12, soir : Norbert « pas assez calé en compta » demande les sources d'erreur → explication (saisie bénévole, caisse à recompter après chaque distribution, journal ; seul vrai piège : écriture supprimée dans Paheko → contrôle ajouté en 0.47). Paiement partiel demandé par Norbert (0.48). Message au trésorier rédigé pour les créances au 31/12.
+- 02/12, nuit : demande de **statistiques** pour les financeurs : un « profil » par commande, noté après coup par les bénévoles seulement
+  (jamais visible du client, ni dans le récap, l'e-mail, les PDF ou l'export CSV ; aucun lien avec la fiche membre) ; deux listes
+  réglables dans Configurer, un choix chacune : « Logement / accompagnement » (Halpades, SA Mont-Blanc, Autre bailleur, Maison des familles,
+  Secours Catholique, Centres sociaux, Extérieur) et « Dispositif » (Ordonnances vertes…) ; menus dans la liste des commandes ;
+  profil reproposé d'après la commande précédente du même e-mail ; on compte des **commandes** (pas des personnes) ; page Statistiques
+  (camemberts SVG : profils, ratios prix payé / prix producteur). Puis **cagnotte annuelle** (année civile) : report N-1 saisi + bilans
+  solidarité des périodes, note sur l'usage d'un excédent. Ordonnances vertes : les bénéficiaires paient eux-mêmes (Gentiane numérique),
+  pas de mode « pris en charge ». Avant cela : 0.49 / 0.50 (produits proposés / masqués, bon papier sur la page de commande).
+
