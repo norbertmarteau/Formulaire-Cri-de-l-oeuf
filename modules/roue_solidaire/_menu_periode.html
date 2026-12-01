@@ -56,6 +56,7 @@
 		{{elseif $actif == "commandes"}}
 			<a class="rs-action outil" href="saisie.html?periode={{$per.id}}">+ Saisir une commande papier</a>
 			<a class="rs-action outil" href="export.html?periode={{$per.id}}">Export tableur (CSV)</a>
+			<a class="rs-action outil" href="statistiques.html?periode={{$per.id}}">Statistiques (profils, prix)</a>
 		{{else}}
 			<a class="rs-action outil" href="reprendre.html?periode={{$per.id}}">Reprendre un producteur d'une période passée (avec ses produits)</a>
 		{{/if}}

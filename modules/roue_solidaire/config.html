@@ -27,9 +27,15 @@
 	{{#select substr(:t, 1, 40) AS tel; :t=$ctel}}{{:assign .="tel_court"}}{{/select}}
 	{{* 0.32 : modèle de l'e-mail de rappel d'adhésion (texte brut ; longueur limitée) *}}
 	{{#select substr(trim(:ro), 1, 150) AS objet, substr(replace(trim(:rc), char(13), ''), 1, 5000) AS corps; :ro=$_POST.rappel_objet :rc=$_POST.rappel_corps}}{{:assign .="rap"}}{{/select}}
+	{{* 0.51 : listes des profils (statistiques) — une ligne = un choix ; lignes vides et doublons retirés ; 30 choix de 60 caractères au plus *}}
+	{{#select (SELECT json_group_array(v) FROM (SELECT substr(trim(value), 1, 60) AS v, MIN(key) AS k FROM json_each(char(91, 34) || replace(replace(replace(replace(replace(:tl, char(13), ''), char(9), ' '), char(92), char(92, 92)), char(34), char(92, 34)), char(10), char(34, 44, 34)) || char(34, 93)) WHERE trim(value) != '' GROUP BY substr(trim(value), 1, 60) ORDER BY k LIMIT 30)) AS log, (SELECT json_group_array(v) FROM (SELECT substr(trim(value), 1, 60) AS v, MIN(key) AS k FROM json_each(char(91, 34) || replace(replace(replace(replace(replace(:td, char(13), ''), char(9), ' '), char(92), char(92, 92)), char(34), char(92, 34)), char(10), char(34, 44, 34)) || char(34, 93)) WHERE trim(value) != '' GROUP BY substr(trim(value), 1, 60) ORDER BY k LIMIT 30)) AS disp;
+		:tl=$_POST.profils_log|or:"" :td=$_POST.profils_disp|or:""}}
+		{{:assign .="prof"}}
+	{{/select}}
 	{{:save key="config" cats_gerer=$cats.liste|json_decode adh_service=$svc.id|intval
 		contact_tel=$tel_court.tel contact_email=$cmail copie_email=$copie
-		rappel_objet=$rap.objet rappel_corps=$rap.corps}}
+		rappel_objet=$rap.objet rappel_corps=$rap.corps
+		profils_log=$prof.log|json_decode profils_disp=$prof.disp|json_decode}}
 	{{:redirect url="./config.html?ok=1"}}
 {{/form}}
 
@@ -127,6 +133,26 @@
 		{{if !$module.config.rappel_corps}}<p class="block alert">Le message n'est pas encore enregistré : relisez le modèle proposé, complétez le lien, puis « Enregistrer ». Tant qu'il n'est pas enregistré, aucun rappel ne peut être envoyé.</p>
 		{{elseif $crochet.a}}<p class="block alert">Le message contient encore des crochets [ ] : supprimez-les et remplacez leur contenu par votre texte (par exemple l'adresse du lien d'adhésion).</p>{{/if}}
 	</fieldset>
+	<fieldset>
+		<legend>Profils des commandes (statistiques)</legend>
+		<p class="help">Dans la liste des commandes, les bénévoles peuvent noter pour chaque commande un profil « Logement / accompagnement »
+		et un « Dispositif », pour les statistiques demandées par les partenaires. Ces informations ne sont vues que des gestionnaires :
+		jamais par la personne qui commande, ni dans le récapitulatif, l'e-mail, les PDF ou l'export tableur.
+		Écrivez <strong>un choix par ligne</strong>. « Aucun » est toujours proposé pour le dispositif.
+		Si vous renommez un choix, les commandes déjà notées gardent l'ancien nom.</p>
+		{{:include file="_profils_listes.html" keep="listes"}}
+		{{#select (SELECT group_concat(value, char(10)) FROM json_each(:l)) AS log, (SELECT group_concat(value, char(10)) FROM json_each(:d) WHERE value != 'Aucun') AS disp;
+			:l=$listes.log :d=$listes.disp}}
+			{{:assign .="txt_prof"}}
+		{{/select}}
+		<dl>
+			<dt><label for="f_plog">Logement / accompagnement</label></dt>
+			<dd><textarea name="profils_log" id="f_plog" cols="40" rows="8">{{$_POST.profils_log|or:$txt_prof.log}}</textarea></dd>
+			<dt><label for="f_pdisp">Dispositif</label></dt>
+			<dd><textarea name="profils_disp" id="f_pdisp" cols="40" rows="4">{{$_POST.profils_disp|or:$txt_prof.disp}}</textarea></dd>
+		</dl>
+		{{if !$listes.reglees}}<p class="block alert">Ces listes sont celles proposées au départ : vérifiez-les puis « Enregistrer ».</p>{{/if}}
+	</fieldset>
 	<p class="submit">{{:button type="submit" name="save" label="Enregistrer" shape="right" class="main"}}</p>
 	<fieldset>
 		<legend>Outil avancé</legend>
@@ -137,5 +163,5 @@
 </form>
 </div>
 
-<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.33</p>
+<p class="help" style="text-align: right; opacity: .5; font-size: .8em;">Roue solidaire — version 0.51</p>
 {{:admin_footer}}

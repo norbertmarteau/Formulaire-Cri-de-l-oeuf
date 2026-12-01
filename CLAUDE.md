@@ -4,9 +4,9 @@ Module Paheko de **commande en ligne à prix libre** pour **La Roue solidaire**,
 **Le Cri de l'œuf**. Responsable du projet : Norbert.
 
 Le dépôt contient :
-- `modules/roue_solidaire/` — le module, **version 0.50 validée par Norbert le 02/12/2026** (56 fichiers) : c'est le code
+- `modules/roue_solidaire/` — le module, **version 0.52 validée par Norbert le 02/12/2026** (59 fichiers) : c'est le code
   de référence à reprendre. Les versions suivantes sont livrées en .zip et n'arrivent ici qu'une fois validées.
-  **Andernach et le Paheko du Cri de l'œuf sont tous les deux en 0.50** (Cri mis à jour par Norbert le 02/12 à 0 h 20).
+  **Andernach en 0.52 ; Paheko du Cri de l'œuf en 0.50** (paquet 0.50 → 0.52 livré le 02/12).
 - `docs/mode_emploi_benevoles_v0.35.pdf` et `docs/comment_commander_clients_v0.35.pdf` (mis à jour le 30/11 au soir) — modes d'emploi avec captures du
   Paheko du Cri de l'œuf (barre du navigateur retirée, noms / e-mails / liens personnels **floutés**, repères numérotés)
 - `outils/mode_emploi/` — sources des modes d'emploi (texte `gen.py`, mise en page `commun.css`, captures floutées `img/`,
@@ -199,7 +199,18 @@ Le catalogue (producteurs, produits, prix, lieux de livraison) est public : il p
 - Après un clic (▲▼ ou bascule), la page revient à la même position (sessionStorage + `scrollTo`, plus d'ancre `#p` qui faisait sauter) ;
   après « Enregistrer » un produit : ancre `#p<id>` (ou `#g<groupe>` pour un nouveau produit, id nettoyé avant la redirection).
 - Page de commande publique : lien « Télécharger le bon de commande à imprimer (PDF) » sous le catalogue.
-- Prochaines : **0.51** profils + statistiques, **0.52** cagnotte annuelle (voir `HISTORIQUE.md`, 02/12).
+
+## Profils et statistiques (0.51 → 0.52, validés le 02/12/2026)
+- Configurer : `config.profils_log` et `config.profils_disp` (listes, un choix par ligne, 30 × 60 car. max, découpées en SQL) ;
+  `_profils_listes.html` (keep="listes") rend `$listes.log` / `$listes.disp` (JSON ; « Aucun » toujours en tête du dispositif ; listes de départ tant que non enregistré).
+- Commande : champs `profil_log`, `profil_disp` (texte du choix ; vide = non renseigné). Saisis dans la liste « Commandes et paiements »
+  (menus `plog[id]` / `pdisp[id]`, enregistrés par le même bouton que les paiements, « Enregistrer les paiements et les profils ») ;
+  valeur acceptée = choix de la liste, vide, ou valeur déjà enregistrée ; reproposé d'après la dernière commande de la même adresse e-mail (« repris (n° X) »).
+  Jamais dans recap / e-mail / PDF / CSV. Colonne masquée à l'impression.
+- `statistiques.html` (`?periode=` et/ou `portee=periode|annee|tout`, `an=`) : année = année de la date limite de la période ;
+  camemberts SVG sans bibliothèque (`_camembert.html`, anneaux `stroke-dasharray` sur un cercle de circonférence 100) ; prix choisis par
+  commande : total vs Σ qte × prix_prod (± 0,10 €) ; tableaux par profil et (année / tout) par période. Source : `outils/gen_stats.py`.
+- Prochaine : **0.53** cagnotte annuelle (année civile ; report N-1 saisi + Σ bilans solidarité ; note sur l'excédent) ; créance au 31/12 (attente du trésorier).
 
 ## Modèle de données (module `roue_solidaire`, table `module_data_roue_solidaire`)
 

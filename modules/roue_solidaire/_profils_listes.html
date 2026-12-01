@@ -1,0 +1,14 @@
+{{*
+	0.51 — Listes des profils (statistiques), réglées dans Configurer. À inclure avec keep="listes".
+	Rend $listes.log (JSON : « Logement / accompagnement ») et $listes.disp (JSON : « Dispositif », « Aucun » toujours en tête).
+	Tant que Configurer n'a pas été enregistré, on prend les listes de départ ci-dessous.
+	Ces profils ne sont vus que des gestionnaires : jamais sur la page client, le récapitulatif, l'e-mail, les PDF ni l'export.
+*}}
+{{:assign listes=null}}
+{{#select
+	CASE WHEN json_type(:pl) = 'array' THEN json(:pl) ELSE json_array('Halpades', 'SA Mont-Blanc', 'Autre bailleur', 'Maison des familles', 'Secours Catholique', 'Centres sociaux', 'Extérieur') END AS log,
+	(SELECT json_group_array(v) FROM (SELECT 'Aucun' AS v, -1 AS k UNION ALL SELECT value AS v, key AS k FROM json_each(CASE WHEN json_type(:pd) = 'array' THEN json(:pd) ELSE json_array('Ordonnances vertes') END) WHERE value != 'Aucun' ORDER BY k)) AS disp,
+	(json_type(:pl) = 'array') AS reglees;
+	:pl=$module.config.profils_log|json_encode :pd=$module.config.profils_disp|json_encode}}
+	{{:assign .="listes"}}
+{{/select}}

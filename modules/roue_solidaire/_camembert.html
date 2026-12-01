@@ -1,0 +1,38 @@
+{{*
+	0.51 — Camembert (anneau) en SVG, sans bibliothèque : un cercle de circonférence 100 par part (stroke-dasharray).
+	Reçoit : titre, parts = JSON [{lib, n, nr}] (nr = 1 pour « Non renseigné », en gris).
+	Aucune donnée personnelle : seulement des libellés et des nombres de commandes.
+*}}
+{{:assign cam=null}}
+{{#select CAST(TOTAL(CAST(json_extract(value, '$.n') AS REAL)) AS INTEGER) AS tot FROM json_each(:p); :p=$parts}}{{:assign .="cam"}}{{/select}}
+<div class="rs-camembert">
+	<h3>{{$titre}}</h3>
+	{{if !$cam.tot}}
+		<p class="help">Rien à afficher pour l'instant.</p>
+	{{else}}
+	<div class="corps">
+	<svg viewBox="0 0 42 42" width="170" height="170" role="img" aria-label="{{$titre}}">
+		<circle cx="21" cy="21" r="15.91549" fill="none" stroke="#eeeeee" stroke-width="8"></circle>
+		{{#select
+			printf('%.3f %.3f', 100.0 * CAST(json_extract(z.value, '$.n') AS REAL) / :t, 100 - 100.0 * CAST(json_extract(z.value, '$.n') AS REAL) / :t) AS dash,
+			printf('%.3f', 25 - 100.0 * (SELECT TOTAL(CAST(json_extract(b.value, '$.n') AS REAL)) FROM json_each(:p) AS b WHERE b.key < z.key) / :t) AS decal,
+			CASE WHEN json_extract(z.value, '$.nr') = 1 THEN '#cfcfcf' ELSE CASE z.key % 8 WHEN 0 THEN '#e8641a' WHEN 1 THEN '#3b7dc4' WHEN 2 THEN '#4a9a3f' WHEN 3 THEN '#d4a017' WHEN 4 THEN '#8a5aa8' WHEN 5 THEN '#c0504d' WHEN 6 THEN '#3a9e9a' ELSE '#a0522d' END END AS coul
+			FROM json_each(:p) AS z WHERE CAST(json_extract(z.value, '$.n') AS REAL) > 0 ORDER BY z.key;
+			:p=$parts :t=$cam.tot}}
+			<circle cx="21" cy="21" r="15.91549" fill="none" stroke="{{$coul}}" stroke-width="8" stroke-dasharray="{{$dash}}" stroke-dashoffset="{{$decal}}"></circle>
+		{{/select}}
+		<text x="21" y="22.5" text-anchor="middle" font-size="5" font-weight="bold" fill="#2b2b2b">{{$cam.tot}}</text>
+		<text x="21" y="27" text-anchor="middle" font-size="2.6" fill="#6b6b6b">commandes</text>
+	</svg>
+	<table class="rs-legende">
+		{{#select json_extract(z.value, '$.lib') AS lib, CAST(json_extract(z.value, '$.n') AS INTEGER) AS n,
+			CAST(round(100.0 * CAST(json_extract(z.value, '$.n') AS REAL) / :t) AS INTEGER) AS pct,
+			CASE WHEN json_extract(z.value, '$.nr') = 1 THEN '#cfcfcf' ELSE CASE z.key % 8 WHEN 0 THEN '#e8641a' WHEN 1 THEN '#3b7dc4' WHEN 2 THEN '#4a9a3f' WHEN 3 THEN '#d4a017' WHEN 4 THEN '#8a5aa8' WHEN 5 THEN '#c0504d' WHEN 6 THEN '#3a9e9a' ELSE '#a0522d' END END AS coul
+			FROM json_each(:p) AS z ORDER BY z.key;
+			:p=$parts :t=$cam.tot}}
+			<tr><td><span class="pastille" style="background: {{$coul}};"></span></td><td>{{$lib}}</td><td class="rs-num">{{$n}}</td><td class="rs-num"><strong>{{$pct}} %</strong></td></tr>
+		{{/select}}
+	</table>
+	</div>
+	{{/if}}
+</div>
