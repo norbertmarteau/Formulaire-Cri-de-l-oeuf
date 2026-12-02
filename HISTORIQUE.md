@@ -135,3 +135,6 @@
   (pas de sa date de commande) : producteurs payés et banque alimentée après livraison ; 3) l'exercice 2027 sera créé avant.
   Il demande si le module repart à zéro à chaque année : non, il garde tout l'historique et ne dépend pas des exercices (réponse donnée).
   → à prévoir : une **vraie date de livraison** par période (aujourd'hui texte libre), utilisée par la créance (et l'année des statistiques / cagnotte).
+- 02/12, 1 h 20 : remarque des bénévoles : **une seule liste** de profils (logement / accompagnement + dispositifs ensemble) et un camembert
+  unique « part de chaque groupe ». Notée, à traiter plus tard ; question ouverte : que faire d'une commande à la fois « Halpades » et « Ordonnances vertes » ?
+

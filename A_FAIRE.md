@@ -106,7 +106,14 @@
   à ce message) » — remarque de Norbert le 02/12 : « Répondre » va vers contact@ (adresse de l'association dans Paheko, non réglable
   par un module, revérifié dans la doc). Configurer du Cri : contact = rouesolidaire@ (vérifié, capture du 02/12). Piste : règle de
   transfert « Roue solidaire » dans la messagerie de contact@.
-- [ ] **Remarques des bénévoles (02/12, 1 h 10)** : Norbert les a annoncées, texte à recopier ici dès qu'il l'aura transmis — à traiter plus tard.
+- [ ] **Remarque des bénévoles (02/12, 1 h 20)** — à traiter plus tard :
+  « Pour le profil des personnes, je mettrai logement/accomp avec la liste dispositif. Une seule liste suffit.
+  Je vois ensuite un camembert qui permet de voir la part de chaque groupe : 10 % avec la Maison des familles,
+  5 % avec Ordonnances vertes, 20 % Halpades, 15 % SA Mont-Blanc… »
+  → À trancher avant de coder (contraire au choix du 02/12 de deux listes) : une personne peut être à la fois dans un logement
+  (ex. Halpades) ET dans un dispositif (ex. Ordonnances vertes) ; avec une seule liste à un choix, il faudrait en choisir un seul
+  (ou passer à plusieurs cases cochées, mais alors les % d'un camembert ne font plus 100 %). Profils déjà saisis à reprendre
+  (fusion `profil_log` / `profil_disp`).
 
 ### Ordre proposé pour la prochaine séance
 1. Remarques des bénévoles (à lire d'abord).
