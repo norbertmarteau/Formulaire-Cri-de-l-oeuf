@@ -106,4 +106,13 @@
   à ce message) » — remarque de Norbert le 02/12 : « Répondre » va vers contact@ (adresse de l'association dans Paheko, non réglable
   par un module, revérifié dans la doc). Configurer du Cri : contact = rouesolidaire@ (vérifié, capture du 02/12). Piste : règle de
   transfert « Roue solidaire » dans la messagerie de contact@.
+- [ ] **Remarques des bénévoles (02/12, 1 h 10)** : Norbert les a annoncées, texte à recopier ici dès qu'il l'aura transmis — à traiter plus tard.
+
+### Ordre proposé pour la prochaine séance
+1. Remarques des bénévoles (à lire d'abord).
+2. 0.53 : date de livraison des périodes (année = livraison, aussi pour les statistiques) + coupe des ventes au 31/12 + bloc « Fin d'exercice »
+   (créance 411 au 31/12, contre-passation au 01/01, exercice 2027 vérifié, paiement en avance d'une commande livrée l'année suivante signalé)
+   + phrase « Pour toute réponse, écrivez à … » en haut des e-mails.
+3. 0.54 : cagnotte annuelle.
+4. Modes d'emploi.
 

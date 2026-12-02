@@ -72,3 +72,4 @@
 - Réponses du trésorier sur la créance au 31/12 (contre-passation, 411, pas de 654, déclenchement au choix) ; 3 précisions redemandées.
 
 - 0 h 50 : Paheko du Cri de l'œuf passé de 0.50 à 0.52 par Norbert (« sans encombre »).
+- 1 h 10 : note aux bénévoles rédigée (nouveautés 0.41 → 0.52 et suite). Fin de séance (« note dans GitHub »).
